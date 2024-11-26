@@ -13,7 +13,7 @@ export const Sidebar = () => {
   const pathname = usePathname();
 
   return (
-    <div className="flex flex-col w-64 min-h-screen border-r-1">
+    <div className="flex flex-col min-w-64 min-h-screen border-r-1">
       <h1 className="font-bold p-4">STANDUP TOKYO</h1>
 
       <ul className="flex flex-col">

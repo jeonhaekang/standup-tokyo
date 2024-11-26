@@ -20,12 +20,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={clsx([NotoSansJP.className])}>
         <Providers>
-          <div className="flex gap-4">
+          <div className="flex">
             <Sidebar />
-            {children}
+            <main className="p-4 px-6 w-full overflow-y-scroll">{children}</main>
           </div>
         </Providers>
       </body>

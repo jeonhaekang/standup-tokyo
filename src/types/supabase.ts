@@ -34,7 +34,117 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      productDescriptions: {
+        Row: {
+          createdAt: string
+          description: string
+          id: number
+          productId: number
+        }
+        Insert: {
+          createdAt?: string
+          description: string
+          id?: number
+          productId: number
+        }
+        Update: {
+          createdAt?: string
+          description?: string
+          id?: number
+          productId?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "productDescriptions_productId_fkey"
+            columns: ["productId"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      productImages: {
+        Row: {
+          createdAt: string
+          id: number
+          productId: number
+          url: string
+        }
+        Insert: {
+          createdAt?: string
+          id?: number
+          productId: number
+          url: string
+        }
+        Update: {
+          createdAt?: string
+          id?: number
+          productId?: number
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "productImages_productId_fkey"
+            columns: ["productId"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      productOptions: {
+        Row: {
+          createdAt: string
+          id: number
+          name: string
+          productId: number
+        }
+        Insert: {
+          createdAt?: string
+          id?: number
+          name: string
+          productId: number
+        }
+        Update: {
+          createdAt?: string
+          id?: number
+          name?: string
+          productId?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "productOptions_productId_fkey"
+            columns: ["productId"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          createdAt: string
+          id: number
+          price: string
+          title: string
+          url: string
+        }
+        Insert: {
+          createdAt?: string
+          id?: number
+          price: string
+          title: string
+          url: string
+        }
+        Update: {
+          createdAt?: string
+          id?: number
+          price?: string
+          title?: string
+          url?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
