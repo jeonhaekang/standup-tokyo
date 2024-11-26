@@ -1,4 +1,5 @@
 import { Providers } from "@/components/Providers";
+import { Sidebar } from "@/components/Sidebar";
 import clsx from "clsx";
 import type { Metadata } from "next";
 import { Noto_Sans_JP } from "next/font/google";
@@ -21,7 +22,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={clsx([NotoSansJP.className])}>
-        <Providers>{children}</Providers>
+        <Providers>
+          <div className="flex gap-4">
+            <Sidebar />
+            {children}
+          </div>
+        </Providers>
       </body>
     </html>
   );

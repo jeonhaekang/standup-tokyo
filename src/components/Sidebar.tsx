@@ -1,0 +1,34 @@
+"use client";
+
+import clsx from "clsx";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const PAGES = [
+  { label: "홈", href: "/" },
+  { label: "상품 관리", href: "/product" },
+] as const;
+
+export const Sidebar = () => {
+  const pathname = usePathname();
+
+  return (
+    <div className="flex flex-col w-64 min-h-screen border-r-1">
+      <h1 className="font-bold p-4">STANDUP TOKYO</h1>
+
+      <ul className="flex flex-col">
+        {PAGES.map(({ label, href }) => (
+          <Link
+            key={href}
+            href={href}
+            className={clsx("px-4 py-3 hover:bg-blue-100", {
+              "text-blue-500 bg-blue-100": pathname === href,
+            })}
+          >
+            {label}
+          </Link>
+        ))}
+      </ul>
+    </div>
+  );
+};
