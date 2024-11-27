@@ -12,7 +12,7 @@ const queryClient = new QueryClient();
 export const Providers = ({ children }: PropsWithChildren) => {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="system">
+      <ThemeProvider attribute="class" defaultTheme="light">
         <NextUIProvider>
           {children}
 
