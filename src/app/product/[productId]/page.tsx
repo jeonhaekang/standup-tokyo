@@ -8,6 +8,8 @@ export default async function productDetail({ params: { productId } }: { params:
 
     return <Content product={product} />;
   } catch (error) {
+    console.log(error);
+
     notFound();
   }
 }

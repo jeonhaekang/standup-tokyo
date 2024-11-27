@@ -1,30 +1,53 @@
 "use client";
 
 import { getProduct } from "@/apis/product";
-import { Image, Tab, Tabs } from "@nextui-org/react";
+import { Tab, Tabs } from "@nextui-org/react";
+import { useQuery } from "@tanstack/react-query";
+import { createContext, useContext } from "react";
+import { ThumbnailForm } from "./components/thumbnail-form";
+import { TitleForm } from "./components/title-form";
 
-export const Content = ({ product }: { product: Awaited<ReturnType<typeof getProduct>> }) => {
-  const { images } = product;
+type Product = Awaited<ReturnType<typeof getProduct>>;
+
+const ProductContext = createContext<{ product: Product } | undefined>(undefined);
+
+export const Content = ({ product: _product }: { product: Product }) => {
+  const { data: product } = useQuery({
+    queryKey: ["productDetail", _product.id],
+    queryFn: () => getProduct(_product.id),
+    initialData: _product,
+  });
+
   return (
-    <div className="p-4">
-      <Tabs>
-        <Tab key="thumbnail" title="이미지">
-          <div className="flex flex-wrap gap-4">
-            {images.map((image) => (
-              <Image src={image.url} width={200} height={200} className="object-contain" shadow="sm" />
-            ))}
-          </div>
-        </Tab>
-        <Tab key="title" title="제목">
-          sample1
-        </Tab>
-        <Tab key="description" title="설명글">
-          sample1
-        </Tab>
-        <Tab key="options" title="옵션">
-          sample1
-        </Tab>
-      </Tabs>
-    </div>
+    <ProductContext.Provider value={{ product }}>
+      <div className="p-4">
+        <Tabs>
+          <Tab key="thumbnail" title="이미지">
+            <ThumbnailForm />
+          </Tab>
+
+          <Tab key="title" title="제목">
+            <TitleForm />
+          </Tab>
+
+          <Tab key="description" title="설명글">
+            sample1
+          </Tab>
+
+          <Tab key="options" title="옵션">
+            sample1
+          </Tab>
+        </Tabs>
+      </div>
+    </ProductContext.Provider>
   );
+};
+
+export const useProduct = () => {
+  const context = useContext(ProductContext);
+
+  if (!context) {
+    throw new Error("useUser must be used within a UserProvider");
+  }
+  return context;
 };

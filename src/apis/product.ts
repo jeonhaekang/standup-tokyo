@@ -12,7 +12,7 @@ export const getAllProduct = async () => {
   return data;
 };
 
-export const getProduct = async (productId: string) => {
+export const getProduct = async (productId: string | number) => {
   const { data, error } = await supabase.from("products").select(productQuery).eq("id", productId).single();
   if (error) throw error;
 
