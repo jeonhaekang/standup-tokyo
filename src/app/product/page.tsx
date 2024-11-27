@@ -88,11 +88,12 @@ export default function Product() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className=" text-2xl font-semibold">상품 관리</h2>
+      <div className="sticky top-0 bg-white z-50">
+        <h2 className=" text-2xl font-semibold p-4">상품 관리</h2>
+        <Divider className="w-full" />
+      </div>
 
-      <Divider className="w-full" />
-
-      <Table layout="fixed" isStriped removeWrapper>
+      <Table layout="fixed" isStriped removeWrapper className="p-4">
         <TableHeader
           columns={[
             { key: "id", label: "인덱스" },
