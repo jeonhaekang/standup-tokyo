@@ -79,7 +79,14 @@ export default function Product() {
 
   return (
     <Wrapper title="상품 관리">
-      <Table layout="fixed" isStriped removeWrapper className="p-4">
+      <Table
+        layout="fixed"
+        removeWrapper
+        isHeaderSticky
+        classNames={{
+          base: "max-h-[calc(100vh-65px)] overflow-y-auto",
+        }}
+      >
         <TableHeader
           columns={[
             { key: "id", label: "인덱스" },
@@ -91,7 +98,16 @@ export default function Product() {
           ]}
         >
           {(column) => (
-            <TableColumn key={column.key} className={clsx([columnWidths[column.key as keyof typeof columnWidths]])}>
+            <TableColumn
+              key={column.key}
+              className={clsx([columnWidths[column.key as keyof typeof columnWidths]])}
+              style={{
+                borderEndStartRadius: 0,
+                borderStartStartRadius: 0,
+                borderStartEndRadius: 0,
+                borderEndEndRadius: 0,
+              }}
+            >
               {column.label}
             </TableColumn>
           )}
@@ -99,7 +115,9 @@ export default function Product() {
 
         <TableBody items={products ?? []} isLoading={isLoading} loadingContent={<Spinner label="now loading..." />}>
           {(items) => (
-            <TableRow key={items.id}>{(columnKey) => <TableCell>{renderCell(items, columnKey)}</TableCell>}</TableRow>
+            <TableRow key={items.id}>
+              {(columnKey) => <TableCell className="p-4">{renderCell(items, columnKey)}</TableCell>}
+            </TableRow>
           )}
         </TableBody>
       </Table>
