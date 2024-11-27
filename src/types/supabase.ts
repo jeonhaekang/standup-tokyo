@@ -40,18 +40,21 @@ export type Database = {
           description: string
           id: number
           productId: number
+          translatedDescription: string | null
         }
         Insert: {
           createdAt?: string
           description: string
           id?: number
           productId: number
+          translatedDescription?: string | null
         }
         Update: {
           createdAt?: string
           description?: string
           id?: number
           productId?: number
+          translatedDescription?: string | null
         }
         Relationships: [
           {
@@ -95,21 +98,30 @@ export type Database = {
       productOptions: {
         Row: {
           createdAt: string
+          group: number
           id: number
           name: string
+          price: number
           productId: number
+          translatedName: string | null
         }
         Insert: {
           createdAt?: string
+          group: number
           id?: number
           name: string
+          price?: number
           productId: number
+          translatedName?: string | null
         }
         Update: {
           createdAt?: string
+          group?: number
           id?: number
           name?: string
+          price?: number
           productId?: number
+          translatedName?: string | null
         }
         Relationships: [
           {
@@ -126,21 +138,27 @@ export type Database = {
           createdAt: string
           id: number
           price: string
+          source: string
           title: string
+          translatedTitle: string | null
           url: string
         }
         Insert: {
           createdAt?: string
           id?: number
           price: string
+          source: string
           title: string
+          translatedTitle?: string | null
           url: string
         }
         Update: {
           createdAt?: string
           id?: number
           price?: string
+          source?: string
           title?: string
+          translatedTitle?: string | null
           url?: string
         }
         Relationships: []

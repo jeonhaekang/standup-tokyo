@@ -1,16 +1,77 @@
 "use client";
 
 import { getAllProduct } from "@/apis/product";
-import { Card, CardBody, Divider } from "@nextui-org/react";
+import {
+  Divider,
+  Image,
+  Spinner,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+} from "@nextui-org/react";
 import { useQuery } from "@tanstack/react-query";
-import Image from "next/image";
+import clsx from "clsx";
+import dayjs from "dayjs";
 import Link from "next/link";
+import { Key, useCallback } from "react";
+import { NonUndefined } from "react-hook-form";
+
+const columnWidths = {
+  id: "w-16",
+  images: "w-20",
+  title: "w-auto",
+  price: "w-24",
+  createdAt: "w-40",
+  url: "w-20",
+} as const;
 
 export default function Product() {
-  const { data: products } = useQuery({
+  const { data: products, isLoading } = useQuery({
     queryKey: ["products"],
     queryFn: () => getAllProduct(),
   });
+
+  const renderCell = useCallback((item: NonUndefined<typeof products>[number], columnKey: Key) => {
+    const cellValue = item[columnKey as keyof typeof item];
+
+    switch (columnKey) {
+      case "images":
+        return (
+          <Image
+            src={item.images[0].url}
+            alt="product_image"
+            className="object-contain min-w-14 max-w-14 min-h-14 max-h-14"
+          />
+        );
+
+      case "title":
+        return (
+          <div className="flex flex-col">
+            <p className="text-xs">{item.source}</p>
+            <p className="truncate">{item.title}</p>
+          </div>
+        );
+
+      case "price":
+        return item.price.toLocaleString();
+
+      case "url":
+        return (
+          <Link href={item.url} target="_blank" className="text-blue-500 hover:underline">
+            이동
+          </Link>
+        );
+
+      case "createdAt":
+        return dayjs(item.createdAt).format("YYYY. MM. DD. HH:mm");
+
+      default:
+        return cellValue as string;
+    }
+  }, []);
 
   return (
     <div className="flex flex-col gap-4">
@@ -18,34 +79,30 @@ export default function Product() {
 
       <Divider className="w-full" />
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
-        {products?.map(({ id, title, images, options, url }) => (
-          <Link key={id} href={"/product"}>
-            <Card key={id}>
-              <CardBody className="flex flex-col gap-3">
-                <h3 className="line-clamp-2 text-sm font-bold">{title}</h3>
+      <Table layout="fixed" isStriped removeWrapper>
+        <TableHeader
+          columns={[
+            { key: "id", label: "인덱스" },
+            { key: "images", label: "썸네일" },
+            { key: "title", label: "제목" },
+            { key: "price", label: "가격(円)" },
+            { key: "createdAt", label: "생성일" },
+            { key: "url", label: "링크" },
+          ]}
+        >
+          {(column) => (
+            <TableColumn key={column.key} className={clsx([columnWidths[column.key as keyof typeof columnWidths]])}>
+              {column.label}
+            </TableColumn>
+          )}
+        </TableHeader>
 
-                <div className="flex flex-wrap gap-1 text-xs">
-                  {options.slice(0, 3).map(({ id, name }) => (
-                    <span key={id} className="bg-yellow-300/50">
-                      {name}
-                    </span>
-                  ))}
-
-                  {options.length > 3 && <span>+{options.length - 3}</span>}
-                </div>
-
-                <Link href={url} target="_blank" className="truncate text-sm text-blue-500 hover:underline">
-                  판매링크 바로가기
-                </Link>
-                <div className="aspect-w-1 aspect-h-1 relative">
-                  <Image fill src={images[0].url} alt="product_image" className="object-contain" />
-                </div>
-              </CardBody>
-            </Card>
-          </Link>
-        ))}
-      </div>
+        <TableBody items={products ?? []} isLoading={isLoading} loadingContent={<Spinner label="now loading..." />}>
+          {(items) => (
+            <TableRow key={items.id}>{(columnKey) => <TableCell>{renderCell(items, columnKey)}</TableCell>}</TableRow>
+          )}
+        </TableBody>
+      </Table>
     </div>
   );
 }

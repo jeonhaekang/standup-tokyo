@@ -23,7 +23,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={clsx([NotoSansJP.className])}>
         <Providers>
-          <div className="flex">
+          <div className="flex min-w-[1100px]">
             <Sidebar />
             <main className="p-4 px-6 w-full overflow-y-scroll">{children}</main>
           </div>
