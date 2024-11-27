@@ -1,12 +1,11 @@
-import { getProduct } from "@/apis/product";
 import { notFound } from "next/navigation";
-import { Content } from "./content";
 
 export default async function productDetail({ params: { productId } }: { params: { productId: string } }) {
   try {
-    const product = await getProduct(productId);
+    // const product = await getProduct(productId);
 
-    return <Content product={product} />;
+    // return <Content product={product} />;
+    return <div>ddd</div>;
   } catch (error) {
     console.log(error);
 
