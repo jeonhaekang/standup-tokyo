@@ -49,9 +49,22 @@ export default function Product() {
 
       case "title":
         return (
-          <div className="flex flex-col">
-            <p className="text-xs">{item.source}</p>
+          <div className="flex flex-col gap-1">
+            <p className="text-xs text-gray-500">{item.source}</p>
             <p className="truncate">{item.title}</p>
+
+            {item.options && (
+              <div className="flex gap-2 flex-wrap text-xs text-gray-500">
+                <span>
+                  {item.options
+                    .slice(0, 3)
+                    .map((option) => option.name)
+                    .join(" / ")}
+                </span>
+
+                {item.options.length > 3 && <span>+{item.options.length - 3}</span>}
+              </div>
+            )}
           </div>
         );
 
