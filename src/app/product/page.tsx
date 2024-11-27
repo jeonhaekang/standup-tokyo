@@ -1,17 +1,8 @@
 "use client";
 
 import { getAllProduct } from "@/apis/product";
-import {
-  Divider,
-  Image,
-  Spinner,
-  Table,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableHeader,
-  TableRow,
-} from "@nextui-org/react";
+import { Wrapper } from "@/components/Wrapper";
+import { Image, Spinner, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@nextui-org/react";
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import dayjs from "dayjs";
@@ -49,7 +40,7 @@ export default function Product() {
 
       case "title":
         return (
-          <div className="flex flex-col gap-1">
+          <Link href={`product/${item.id}`} className="flex flex-col gap-1">
             <p className="text-xs text-gray-500">{item.source}</p>
             <p className="truncate">{item.title}</p>
 
@@ -65,7 +56,7 @@ export default function Product() {
                 {item.options.length > 3 && <span>+{item.options.length - 3}</span>}
               </div>
             )}
-          </div>
+          </Link>
         );
 
       case "price":
@@ -87,12 +78,7 @@ export default function Product() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="sticky top-0 bg-white z-50">
-        <h2 className=" text-2xl font-semibold p-4">상품 관리</h2>
-        <Divider className="w-full" />
-      </div>
-
+    <Wrapper title="상품 관리">
       <Table layout="fixed" isStriped removeWrapper className="p-4">
         <TableHeader
           columns={[
@@ -117,6 +103,6 @@ export default function Product() {
           )}
         </TableBody>
       </Table>
-    </div>
+    </Wrapper>
   );
 }

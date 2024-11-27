@@ -1,0 +1,15 @@
+import { Divider } from "@nextui-org/react";
+import { PropsWithChildren } from "react";
+
+export const Wrapper = ({ title, children }: PropsWithChildren<{ title: string }>) => {
+  return (
+    <>
+      <div className="sticky top-0 bg-white z-50">
+        <h2 className=" text-2xl font-semibold p-4">{title}</h2>
+        <Divider className="w-full" />
+      </div>
+
+      {children}
+    </>
+  );
+};
