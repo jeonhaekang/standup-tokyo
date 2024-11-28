@@ -22,7 +22,7 @@ export const Sidebar = () => {
             key={href}
             href={href}
             className={clsx("px-4 py-3 hover:bg-blue-100", {
-              "text-blue-500 bg-blue-100": pathname === href,
+              "text-blue-500 bg-blue-100": pathname === href || (pathname.startsWith(href) && href !== "/"),
             })}
           >
             {label}
