@@ -1,7 +1,7 @@
-import { deleteOption } from "@/apis/product";
+import { deleteOption, insertOption } from "@/apis/product";
 import { Button, Card, CardBody, Chip, Divider, Input, Radio, RadioGroup } from "@nextui-org/react";
 import { useMutation } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import { useProduct } from "../content";
 
@@ -12,10 +12,10 @@ interface OptionForm {
 
 export const OptionForm = () => {
   const {
-    product: { options },
+    product: { id, options },
   } = useProduct();
 
-  const { register, handleSubmit } = useForm<OptionForm>();
+  const { control, register, handleSubmit, setValue, watch } = useForm<OptionForm>();
 
   const groupedOptions = options.reduce((acc, option) => {
     const { group } = option;
@@ -30,31 +30,47 @@ export const OptionForm = () => {
     onError: () => toast("옵션 삭제에 실패하였습니다.", { type: "error" }),
   });
 
+  const { mutate: insertOptionMutate } = useMutation({
+    mutationFn: insertOption,
+    onSuccess: () => toast("옵션을 추가하였습니다.", { type: "success" }),
+    onError: () => toast("옵션 추가에 실패하였습니다.", { type: "error" }),
+  });
+
   return (
     <div className="flex flex-col gap-8">
-      <form className="flex flex-col gap-6" onSubmit={handleSubmit(() => {})}>
-        <RadioGroup
-          size="sm"
-          label="그룹"
-          description="등록할 옵션을 선택해주세요."
-          orientation="horizontal"
-          isRequired
-          classNames={{ label: "text-sm text-black" }}
-          {...register("group")}
-        >
-          {Object.keys(groupedOptions).map((name) => (
-            <Radio key={name} value={name}>
-              {name}
-            </Radio>
-          ))}
-        </RadioGroup>
+      <form
+        className="flex flex-col gap-6"
+        onSubmit={handleSubmit((option) => insertOptionMutate({ ...option, productId: id }))}
+      >
+        <Controller
+          name="group"
+          control={control}
+          render={({ field }) => (
+            <RadioGroup
+              {...field}
+              size="sm"
+              label="그룹"
+              description="등록할 옵션을 선택해주세요."
+              orientation="horizontal"
+              isRequired
+              classNames={{ label: "text-sm text-black" }}
+            >
+              {Object.keys(groupedOptions).map((name) => (
+                <Radio key={name} value={name}>
+                  {name}
+                </Radio>
+              ))}
+            </RadioGroup>
+          )}
+          rules={{ required: true }}
+        />
 
         <Input
           label="옵션명"
           placeholder="옵션명을 입력해주세요."
           labelPlacement="outside"
           isRequired
-          {...register("name")}
+          {...register("name", { required: true })}
         />
 
         <div>
@@ -67,10 +83,10 @@ export const OptionForm = () => {
       <Divider />
 
       {Object.entries(groupedOptions).map(([group, options]) => (
-        <div className="flex flex-col gap-2">
+        <div key={group} className="flex flex-col gap-2">
           <h3>{group}</h3>
 
-          <Card key={group}>
+          <Card>
             <CardBody>
               <div className="flex flex-wrap gap-2">
                 {options.map(({ id, name, price }) => (

@@ -1,4 +1,5 @@
 import { supabase } from "@/configs/supabase";
+import { OptionTable } from "@/types/common";
 
 const productQuery = "*, options:productOptions(*), images:productImages(*)";
 
@@ -21,5 +22,10 @@ export const getProduct = async (productId: string | number) => {
 
 export const deleteOption = async (optionId: number) => {
   const { error } = await supabase.from("productOptions").delete().eq("id", optionId);
+  if (error) throw error;
+};
+
+export const insertOption = async (data: OptionTable["Insert"]) => {
+  const { error } = await supabase.from("productOptions").insert(data);
   if (error) throw error;
 };
