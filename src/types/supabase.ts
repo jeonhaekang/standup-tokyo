@@ -70,18 +70,21 @@ export type Database = {
         Row: {
           createdAt: string
           id: number
+          index: number
           productId: number
           url: string
         }
         Insert: {
           createdAt?: string
           id?: number
+          index: number
           productId: number
           url: string
         }
         Update: {
           createdAt?: string
           id?: number
+          index?: number
           productId?: number
           url?: string
         }
@@ -98,7 +101,7 @@ export type Database = {
       productOptions: {
         Row: {
           createdAt: string
-          group: number
+          group: string
           id: number
           name: string
           price: number
@@ -107,7 +110,7 @@ export type Database = {
         }
         Insert: {
           createdAt?: string
-          group: number
+          group: string
           id?: number
           name: string
           price?: number
@@ -116,7 +119,7 @@ export type Database = {
         }
         Update: {
           createdAt?: string
-          group?: number
+          group?: string
           id?: number
           name?: string
           price?: number
@@ -136,28 +139,34 @@ export type Database = {
       products: {
         Row: {
           createdAt: string
+          description: string
           id: number
-          price: string
+          price: number
           source: string
           title: string
+          translatedDescription: string | null
           translatedTitle: string | null
           url: string
         }
         Insert: {
           createdAt?: string
+          description?: string
           id?: number
-          price: string
+          price: number
           source: string
           title: string
+          translatedDescription?: string | null
           translatedTitle?: string | null
           url: string
         }
         Update: {
           createdAt?: string
+          description?: string
           id?: number
-          price?: string
+          price?: number
           source?: string
           title?: string
+          translatedDescription?: string | null
           translatedTitle?: string | null
           url?: string
         }

@@ -13,6 +13,6 @@ const config: Config = {
   },
   darkMode: "class",
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  plugins: [nextui(), require("@tailwindcss/aspect-ratio")],
+  plugins: [nextui(), require("@tailwindcss/aspect-ratio"), require("@tailwindcss/typography")],
 };
 export default config;
