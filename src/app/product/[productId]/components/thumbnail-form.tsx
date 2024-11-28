@@ -8,8 +8,8 @@ export const ThumbnailForm = () => {
 
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
-      {images.map((image) => (
-        <AspectImage src={image.url} alt="product-image" />
+      {images.map(({ url, id }) => (
+        <AspectImage key={id} src={url} alt="product-image" />
       ))}
     </div>
   );
