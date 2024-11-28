@@ -49,7 +49,7 @@ export const DescriptionForm = () => {
       </div>
 
       <div>
-        <ReactQuill value={value} onChange={setValue} modules={modules} />
+        <ReactQuill value={value} onChange={setValue} modules={modules} className="h-[calc(100vh-300px)]" />
       </div>
     </div>
   );
