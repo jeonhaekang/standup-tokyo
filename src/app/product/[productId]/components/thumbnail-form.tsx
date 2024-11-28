@@ -1,4 +1,4 @@
-import { Image } from "@nextui-org/react";
+import { AspectImage } from "@/components/AspectImage";
 import { useProduct } from "../content";
 
 export const ThumbnailForm = () => {
@@ -7,17 +7,9 @@ export const ThumbnailForm = () => {
   } = useProduct();
 
   return (
-    <div className="flex flex-wrap gap-4">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
       {images.map((image) => (
-        <Image
-          key={image.id}
-          src={image.url}
-          width={200}
-          height={200}
-          className="object-contain"
-          shadow="sm"
-          alt="product-image"
-        />
+        <AspectImage src={image.url} alt="product-image" />
       ))}
     </div>
   );
