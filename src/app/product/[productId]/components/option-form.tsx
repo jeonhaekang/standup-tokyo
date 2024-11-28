@@ -13,6 +13,7 @@ interface OptionForm {
 export const OptionForm = () => {
   const {
     product: { id, options },
+    // invalidateProduct,
   } = useProduct();
 
   const { control, register, handleSubmit, setValue, watch } = useForm<OptionForm>();
@@ -28,12 +29,14 @@ export const OptionForm = () => {
     mutationFn: deleteOption,
     onSuccess: () => toast("옵션을 삭제하였습니다.", { type: "success" }),
     onError: () => toast("옵션 삭제에 실패하였습니다.", { type: "error" }),
+    // onSettled: invalidateProduct,
   });
 
   const { mutate: insertOptionMutate } = useMutation({
     mutationFn: insertOption,
     onSuccess: () => toast("옵션을 추가하였습니다.", { type: "success" }),
     onError: () => toast("옵션 추가에 실패하였습니다.", { type: "error" }),
+    // onSettled: invalidateProduct,
   });
 
   return (

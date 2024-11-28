@@ -2,8 +2,8 @@
 
 import { getProduct } from "@/apis/product";
 import { Tab, Tabs } from "@nextui-org/react";
-import { useQuery } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
+import { useForm, UseFormReturn } from "react-hook-form";
 import { DescriptionForm } from "./components/description-form";
 import { OptionForm } from "./components/option-form";
 import { ThumbnailForm } from "./components/thumbnail-form";
@@ -11,36 +11,40 @@ import { TitleForm } from "./components/title-form";
 
 type Product = Awaited<ReturnType<typeof getProduct>>;
 
-const ProductContext = createContext<{ product: Product } | undefined>(undefined);
+const ProductContext = createContext<{ product: Product; form: UseFormReturn<Product> } | undefined>(undefined);
 
 export const Content = ({ product: _product }: { product: Product }) => {
-  const { data: product } = useQuery({
-    queryKey: ["productDetail", _product.id],
-    queryFn: () => getProduct(_product.id),
-    initialData: _product,
+  const form = useForm<Product>({
+    defaultValues: _product,
   });
 
   return (
-    <ProductContext.Provider value={{ product }}>
-      <div className="p-4">
-        <Tabs>
-          <Tab key="thumbnail" title="이미지">
-            <ThumbnailForm />
-          </Tab>
+    <ProductContext.Provider value={{ product: _product, form }}>
+      <form
+        onSubmit={form.handleSubmit(() => {
+          console.log("a");
+        })}
+      >
+        <div className="p-4">
+          <Tabs>
+            <Tab key="thumbnail" title="이미지">
+              <ThumbnailForm />
+            </Tab>
 
-          <Tab key="title" title="제목">
-            <TitleForm />
-          </Tab>
+            <Tab key="title" title="제목">
+              <TitleForm />
+            </Tab>
 
-          <Tab key="description" title="설명글">
-            <DescriptionForm />
-          </Tab>
+            <Tab key="description" title="설명글">
+              <DescriptionForm />
+            </Tab>
 
-          <Tab key="options" title="옵션">
-            <OptionForm />
-          </Tab>
-        </Tabs>
-      </div>
+            <Tab key="options" title="옵션">
+              <OptionForm />
+            </Tab>
+          </Tabs>
+        </div>
+      </form>
     </ProductContext.Provider>
   );
 };

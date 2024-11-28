@@ -40,16 +40,16 @@ export const DescriptionForm = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <ReactQuill value={value} onChange={setValue} modules={modules} />
-      </div>
-
       <div className="flex gap-2">
         <Button variant="flat" color="primary">
           저장하기
         </Button>
 
         <Button variant="flat">미리보기</Button>
+      </div>
+
+      <div>
+        <ReactQuill value={value} onChange={setValue} modules={modules} />
       </div>
     </div>
   );
