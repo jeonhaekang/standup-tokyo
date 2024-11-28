@@ -1,7 +1,7 @@
 import { supabase } from "@/configs/supabase";
 import { OptionTable } from "@/types/common";
 
-const productQuery = "*, options:productOptions(*), images:productImages(*)";
+const productQuery = "*, options:productOptions(id, name, group, translatedName), images:productImages(*)";
 
 export const getAllProduct = async () => {
   const { data, error } = await supabase

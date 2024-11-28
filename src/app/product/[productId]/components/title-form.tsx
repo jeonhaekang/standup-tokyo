@@ -6,18 +6,17 @@ import { useProduct } from "../content";
 
 export const TitleForm = () => {
   const {
-    product: { title },
+    product: { title, translatedTitle },
     form: {
       register,
-      watch,
       setValue,
       formState: { errors },
     },
   } = useProduct();
 
   useEffect(() => {
-    if (!watch("translatedTitle")) {
-      setValue("translatedTitle", watch("title"));
+    if (!translatedTitle) {
+      setValue("translatedTitle", title);
     }
   }, []);
 
@@ -38,7 +37,7 @@ export const TitleForm = () => {
             message: "최대 글자를 초과하였습니다.",
           },
         })}
-        endContent={<span className="text-xs text-gray-600">{watch("translatedTitle")?.length}/100</span>}
+        endContent={<span className="text-xs text-gray-600">{translatedTitle?.length}/100</span>}
       />
 
       <Button type="submit" color="primary" variant="flat" className="mt-4">

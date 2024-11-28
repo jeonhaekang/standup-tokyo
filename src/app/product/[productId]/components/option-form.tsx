@@ -1,22 +1,68 @@
-import { deleteOption, insertOption } from "@/apis/product";
-import { Button, Card, CardBody, Chip, Divider, Input, Radio, RadioGroup } from "@nextui-org/react";
-import { useMutation } from "@tanstack/react-query";
-import { Controller, useForm } from "react-hook-form";
-import { toast } from "react-toastify";
+import { OptionTable } from "@/types/common";
+import { Button, Card, CardBody, Chip, Input } from "@nextui-org/react";
+import { useState } from "react";
 import { useProduct } from "../content";
 
 interface OptionForm {
   group: string;
   name: string;
+  price: number;
 }
+
+const OptionGroup = ({
+  group,
+  options,
+}: {
+  group: string;
+  options: Omit<OptionTable["Row"], "createdAt" | "productId" | "price">[];
+}) => {
+  const { form, product } = useProduct();
+
+  const [name, setName] = useState("");
+
+  const addOption = () => {
+    const id = product.options[product.options.length - 1].id + 1;
+
+    form.setValue("options", [...product.options, { id, name, group, translatedName: null }]);
+    setName("");
+  };
+
+  const deleteOption = (optionId: number) => {
+    form.setValue(
+      "options",
+      product.options.filter((option) => option.id !== optionId)
+    );
+  };
+
+  return (
+    <Card>
+      <CardBody>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap gap-2">
+            {options.map(({ id, name }) => (
+              <Chip key={id} color="primary" variant="flat" onClose={() => deleteOption(id)}>
+                {name}
+              </Chip>
+            ))}
+          </div>
+
+          <div className="flex gap-2">
+            <Input size="sm" value={name} onChange={({ target: { value } }) => setName(value)} />
+
+            <Button type="button" size="sm" variant="flat" color="primary" onPress={() => addOption()}>
+              추가
+            </Button>
+          </div>
+        </div>
+      </CardBody>
+    </Card>
+  );
+};
 
 export const OptionForm = () => {
   const {
-    product: { id, options },
-    // invalidateProduct,
+    product: { options },
   } = useProduct();
-
-  const { control, register, handleSubmit, setValue, watch } = useForm<OptionForm>();
 
   const groupedOptions = options.reduce((acc, option) => {
     const { group } = option;
@@ -25,81 +71,13 @@ export const OptionForm = () => {
     return acc;
   }, {} as Record<string, typeof options>);
 
-  const { mutate: deleteOptionMutate } = useMutation({
-    mutationFn: deleteOption,
-    onSuccess: () => toast("옵션을 삭제하였습니다.", { type: "success" }),
-    onError: () => toast("옵션 삭제에 실패하였습니다.", { type: "error" }),
-    // onSettled: invalidateProduct,
-  });
-
-  const { mutate: insertOptionMutate } = useMutation({
-    mutationFn: insertOption,
-    onSuccess: () => toast("옵션을 추가하였습니다.", { type: "success" }),
-    onError: () => toast("옵션 추가에 실패하였습니다.", { type: "error" }),
-    // onSettled: invalidateProduct,
-  });
-
   return (
     <div className="flex flex-col gap-8">
-      <form
-        className="flex flex-col gap-6"
-        onSubmit={handleSubmit((option) => insertOptionMutate({ ...option, productId: id }))}
-      >
-        <Controller
-          name="group"
-          control={control}
-          render={({ field }) => (
-            <RadioGroup
-              {...field}
-              size="sm"
-              label="그룹"
-              description="등록할 옵션을 선택해주세요."
-              orientation="horizontal"
-              isRequired
-              classNames={{ label: "text-sm text-black" }}
-            >
-              {Object.keys(groupedOptions).map((name) => (
-                <Radio key={name} value={name}>
-                  {name}
-                </Radio>
-              ))}
-            </RadioGroup>
-          )}
-          rules={{ required: true }}
-        />
-
-        <Input
-          label="옵션명"
-          placeholder="옵션명을 입력해주세요."
-          labelPlacement="outside"
-          isRequired
-          {...register("name", { required: true })}
-        />
-
-        <div>
-          <Button type="submit" color="primary" variant="flat">
-            등록
-          </Button>
-        </div>
-      </form>
-
-      <Divider />
-
       {Object.entries(groupedOptions).map(([group, options]) => (
         <div key={group} className="flex flex-col gap-2">
           <h3>{group}</h3>
 
-          <Card>
-            <CardBody>
-              <div className="flex flex-wrap gap-2">
-                {options.map(({ id, name, price }) => (
-                  <Chip key={id} color="primary" variant="flat" onClose={() => deleteOptionMutate(id)}>
-                    {name} {price > 0 && price}
-                  </Chip>
-                ))}
-              </div>
-            </CardBody>
-          </Card>
+          <OptionGroup group={group} options={options} />
         </div>
       ))}
     </div>

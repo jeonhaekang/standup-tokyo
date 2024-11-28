@@ -18,8 +18,10 @@ export const Content = ({ product: _product }: { product: Product }) => {
     defaultValues: _product,
   });
 
+  const product = form.watch();
+
   return (
-    <ProductContext.Provider value={{ product: _product, form }}>
+    <ProductContext.Provider value={{ product, form }}>
       <form
         onSubmit={form.handleSubmit(() => {
           console.log("a");
