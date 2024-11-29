@@ -2,7 +2,7 @@
 
 import { updateProduct } from "@/apis/product";
 import { openai } from "@/configs/openai";
-import { Button, Card, CardBody, Checkbox } from "@nextui-org/react";
+import { Button, Card, CardBody, CardHeader, Checkbox } from "@nextui-org/react";
 import { useMutation } from "@tanstack/react-query";
 import parse from "html-react-parser";
 import { useState } from "react";
@@ -63,13 +63,13 @@ export const DescriptionForm = () => {
         </Checkbox>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-4 h-[calc(100vh-300px)]">
         <Card shadow="sm">
           <CardBody>{parse(description)}</CardBody>
         </Card>
 
         <Card shadow="sm">
-          <CardBody className="relative">
+          <CardHeader className="p-0 relative">
             <button
               className="absolute top-4 right-4 bg-gray-200/50 hover:bg-gray-500/50 p-2 rounded-lg text-gray-600 hover:text-gray-800 transition"
               onClick={async () => {
@@ -79,7 +79,8 @@ export const DescriptionForm = () => {
             >
               <BiClipboard />
             </button>
-
+          </CardHeader>
+          <CardBody>
             <div>{parse(_translatedDescription)}</div>
           </CardBody>
         </Card>
