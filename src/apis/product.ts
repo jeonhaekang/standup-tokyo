@@ -8,7 +8,8 @@ const productQuery = "*, options:productOptions(id, name, group, translatedName)
 export const getAllProduct = async () => {
   const { data, error } = await supabase
     .from("products")
-    .select("*, options:productOptions(*), images:productImages(*)");
+    .select("*, options:productOptions(*), images:productImages(*)")
+    .order("id", { ascending: false });
 
   if (error) throw error;
 
