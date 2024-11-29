@@ -20,6 +20,8 @@ export const Content = ({ product: _product }: { product: Product }) => {
 
   const product = form.watch();
 
+  console.log(product);
+
   return (
     <ProductContext.Provider value={{ product, form }}>
       <form

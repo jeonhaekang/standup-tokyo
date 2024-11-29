@@ -42,8 +42,6 @@ export default function Product() {
   const renderCell = useCallback((item: NonUndefined<typeof products>[number], columnKey: Key) => {
     const cellValue = item[columnKey as keyof typeof item];
 
-    console.log(item);
-
     switch (columnKey) {
       case "images":
         return (
