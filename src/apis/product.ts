@@ -1,6 +1,5 @@
 import { supabase } from "@/configs/supabase";
 import { OptionTable } from "@/types/common";
-import { getFileExtension } from "@/utils/common";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
 
@@ -33,28 +32,62 @@ export const insertOption = async (data: OptionTable["Insert"]) => {
   if (error) throw error;
 };
 
+const convertImageToJpg = async (blob: Blob): Promise<Blob> => {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      img.src = reader.result as string;
+    };
+
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      if (!ctx) return reject(new Error("Failed to get canvas context"));
+
+      canvas.width = img.width;
+      canvas.height = img.height;
+      ctx.drawImage(img, 0, 0);
+
+      canvas.toBlob((jpgBlob) => {
+        if (jpgBlob) resolve(jpgBlob);
+        else reject(new Error("Failed to convert image to jpg"));
+      }, "image/jpeg");
+    };
+
+    img.onerror = reject;
+    reader.onerror = reject;
+
+    reader.readAsDataURL(blob);
+  });
+};
+
+// 이미지 다운로드 및 압축 파일 생성 함수
 export const downloadImages = async ({ urls, fileName }: { urls: string[]; fileName: string }): Promise<void> => {
   const zip = new JSZip(); // JSZip 인스턴스 생성
-  const imgFolder = zip.folder("images"); // 압축 파일 내 폴더 생성
+  const imgFolder = zip.folder(fileName); // 압축 파일 내 폴더 생성
 
-  // 이미지 다운로드 및 압축
+  // 이미지 다운로드 및 변환
   const downloadPromises = urls.map(async (url, index) => {
     try {
       const response = await fetch(url);
       if (!response.ok) throw new Error(`Failed to fetch ${url}`);
 
       const blob = await response.blob();
-      const fileName = `image-${index + 1}${getFileExtension(url)}`;
-      imgFolder?.file(fileName, blob); // 폴더에 파일 추가
+      const jpgBlob = await convertImageToJpg(blob); // JPG로 변환
+      const outputFileName = `image-${index + 1}.jpg`; // 확장자를 JPG로 설정
+      imgFolder?.file(outputFileName, jpgBlob); // 폴더에 파일 추가
     } catch (error) {
-      console.error(`Error downloading image from ${url}:`, error);
+      console.error(`Error downloading or converting image from ${url}:`, error);
     }
   });
 
-  // 모든 다운로드 완료 후 압축
+  // 모든 다운로드 및 변환 완료 후 압축
   await Promise.all(downloadPromises);
 
   // 압축 파일 생성 및 다운로드
   const zipBlob = await zip.generateAsync({ type: "blob" });
-  saveAs(zipBlob, fileName);
+  saveAs(zipBlob, `${fileName}.zip`);
 };

@@ -28,11 +28,13 @@ export default function Product() {
   const renderCell = useCallback((item: NonUndefined<typeof products>[number], columnKey: Key) => {
     const cellValue = item[columnKey as keyof typeof item];
 
+    console.log(item);
+
     switch (columnKey) {
       case "images":
         return (
           <Image
-            src={item.images[0].url}
+            src={item.images[0]?.url}
             alt="product_image"
             className="object-contain min-w-14 max-w-14 min-h-14 max-h-14"
           />
