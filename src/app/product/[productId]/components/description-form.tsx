@@ -4,12 +4,17 @@ import { updateProduct } from "@/apis/product";
 import { openai } from "@/configs/openai";
 import { Button, Card, CardBody, CardHeader, Checkbox } from "@nextui-org/react";
 import { useMutation } from "@tanstack/react-query";
+import "draft-js/dist/Draft.css";
 import parse from "html-react-parser";
 import { useState } from "react";
 import { BiClipboard } from "react-icons/bi";
+
+import dynamic from "next/dynamic";
 import "react-quill/dist/quill.snow.css";
 import { toast } from "react-toastify";
 import { useProduct } from "../content";
+
+const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
 
 const defaultPrompt =
   "이 문서를 한국어로 번역해주세요, 쇼핑몰에 설명글로 사용될 예정이에요. 그리고 head태그를 모두 p태그로 변경해주세요. 줄바뀜은 <br/>로 처리해주세요.";
@@ -65,7 +70,10 @@ export const DescriptionForm = () => {
 
       <div className="grid grid-cols-2 gap-4 h-[calc(100vh-300px)]">
         <Card shadow="sm">
-          <CardBody>{parse(description)}</CardBody>
+          <CardBody className="p-0">
+            <ReactQuill theme="bubble" value={description} onChange={(value) => setValue("description", value)} />
+          </CardBody>
+          {/* <CardBody>{parse(description)}</CardBody> */}
         </Card>
 
         <Card shadow="sm">
