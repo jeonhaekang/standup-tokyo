@@ -17,7 +17,7 @@ import { useProduct } from "../content";
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
 
 const defaultPrompt =
-  "이 문서를 한국어로 번역해주세요, 쇼핑몰에 설명글로 사용될 예정이에요. 그리고 head태그를 모두 p태그로 변경해주세요. 줄바뀜은 <br/>로 처리해주세요.";
+  "이 문서를 한국어로 번역해주세요, 쇼핑몰에 설명글로 사용될 예정이에요. 그리고 head태그를 모두 p태그로 변경해주세요. 줄바뀜은 <br/>로 처리해주세요. 사이즈의 경우 테이블 태그로 하면 좋을 것 같아요.";
 const friendlyPrompt = `${defaultPrompt} 친근하게 번역하지만 존댓말을 사용하면 좋겠어요. ios이모지를 적극적으로 사용해주면 좋을 것 같아요.`;
 
 export const DescriptionForm = () => {
@@ -73,7 +73,6 @@ export const DescriptionForm = () => {
           <CardBody className="p-0">
             <ReactQuill theme="bubble" value={description} onChange={(value) => setValue("description", value)} />
           </CardBody>
-          {/* <CardBody>{parse(description)}</CardBody> */}
         </Card>
 
         <Card shadow="sm">
