@@ -22,6 +22,11 @@ export const getProduct = async (productId: string | number) => {
   return data;
 };
 
+export const deleteProduct = async (productId: string | number) => {
+  const { error } = await supabase.from("products").delete().eq("id", productId);
+  if (error) throw error;
+};
+
 export const deleteOption = async (optionId: number) => {
   const { error } = await supabase.from("productOptions").delete().eq("id", optionId);
   if (error) throw error;
