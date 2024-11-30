@@ -1,6 +1,5 @@
 "use client";
 
-import { updateProduct } from "@/apis/product";
 import { openai } from "@/configs/openai";
 import { Button, Checkbox, Input } from "@nextui-org/react";
 import { useMutation } from "@tanstack/react-query";
@@ -15,12 +14,8 @@ export const TitleForm = () => {
   const [useShort, setUseShort] = useState(false);
 
   const {
-    product: { id, title, translatedTitle },
-    form: {
-      register,
-      setValue,
-      formState: { errors },
-    },
+    product: { title, originTitle },
+    form,
   } = useProduct();
 
   const { mutate: translateToGPTMutate, isLoading: isGPTLoading } = useMutation({
@@ -32,16 +27,18 @@ export const TitleForm = () => {
             role: "system",
             content: useShort ? defaultPrompt : shortPrompt,
           },
-          { role: "user", content: title },
+          { role: "user", content: originTitle },
         ],
       });
 
       const translated = choices[0].message.content;
-      setValue("translatedTitle", translated);
 
-      await updateProduct({ id, product: { translatedTitle: translated } });
+      return translated;
     },
-    onSuccess: () => toast("번역에 성공하였습니다.", { type: "success" }),
+    onSuccess: (translated) => {
+      form.setValue("title", translated);
+      toast("번역에 성공하였습니다.", { type: "success" });
+    },
     onError: () => toast("번역에 실패하였습니다.", { type: "error" }),
   });
 
@@ -58,21 +55,22 @@ export const TitleForm = () => {
       </div>
 
       <Input
-        label="상품명"
-        errorMessage={errors.translatedTitle?.message}
-        description={`원본 상품명 : ${title}`}
-        labelPlacement="outside"
-        placeholder="상품명을 입력해 주세요."
-        isRequired
-        isInvalid={!!errors.translatedTitle}
-        {...register("translatedTitle", {
+        {...form.register("title", {
           required: true,
           maxLength: {
             value: 100,
             message: "최대 글자를 초과하였습니다.",
           },
         })}
-        endContent={<span className="text-xs text-gray-600">{translatedTitle?.length}/100</span>}
+        label="상품명"
+        description={`원본 상품명 : ${originTitle}`}
+        labelPlacement="outside"
+        placeholder="상품명을 입력해 주세요."
+        isRequired
+        isInvalid={!!form.formState.errors.title}
+        value={title ?? ""}
+        endContent={<span className="text-xs text-gray-600">{title?.length}/100</span>}
+        errorMessage={form.formState.errors.title?.message}
       />
 
       <div>

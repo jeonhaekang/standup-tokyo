@@ -5,6 +5,7 @@ import { Tab, Tabs } from "@nextui-org/react";
 import { createContext, useContext } from "react";
 import { useForm, UseFormReturn } from "react-hook-form";
 import { ThumbnailForm } from "./components/thumbnail-form";
+import { TitleForm } from "./components/title-form";
 
 type Product = Awaited<ReturnType<typeof getProduct>>;
 
@@ -16,6 +17,8 @@ export const Content = ({ product: _product }: { product: Product }) => {
   });
 
   const product = form.watch();
+
+  console.log(product);
 
   return (
     <ProductContext.Provider value={{ product, form }}>
@@ -31,7 +34,7 @@ export const Content = ({ product: _product }: { product: Product }) => {
             </Tab>
 
             <Tab key="title" title="제목">
-              {/* <TitleForm /> */}
+              <TitleForm />
             </Tab>
 
             <Tab key="description" title="설명글">
