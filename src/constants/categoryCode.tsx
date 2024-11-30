@@ -34313,4 +34313,4 @@ export const CATEGORY_CODE = [
     thired: "헤어케어세트",
     fourth: "",
   },
-];
+] as const;
