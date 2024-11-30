@@ -15,12 +15,9 @@ const deliveryPaymentType = ["착불", "선결제"] as const;
 export const NaverForm = () => {
   const { product, form } = useProduct();
 
-  console.log(product);
-
   return (
     <div className="flex flex-col gap-8 pb-[100px]">
       <RadioGroup
-        isRequired
         label="상품 분류"
         defaultValue={product.status}
         orientation="horizontal"
@@ -35,7 +32,6 @@ export const NaverForm = () => {
       </RadioGroup>
 
       <RadioGroup
-        isRequired
         label="세금 분류"
         defaultValue={product.taxStatus}
         orientation="horizontal"
@@ -56,7 +52,7 @@ export const NaverForm = () => {
         labelPlacement="outside"
         placeholder="상품 가격을 입력해주세요."
         description="상품 가격은 10원 단위로 입력해주세요."
-        {...form.register("naverPrice", { required: true })}
+        {...form.register("naverPrice", { required: { value: true, message: "네이버: 상품 가격을 입력해주세요." } })}
       />
 
       <Input
@@ -64,11 +60,10 @@ export const NaverForm = () => {
         label="브랜드명"
         labelPlacement="outside"
         placeholder="브랜드명을 입력해주세요."
-        {...form.register("brand", { required: true })}
+        {...form.register("brand", { required: { value: true, message: "네이버: 브랜드명을 입력해주세요." } })}
       />
 
       <Select
-        isRequired
         selectionMode="single"
         label="원산지 코드"
         labelPlacement="outside"
@@ -85,7 +80,7 @@ export const NaverForm = () => {
         label="수입사"
         labelPlacement="outside"
         placeholder="수입사를 입력해주세요."
-        {...form.register("importCompany", { required: true })}
+        {...form.register("importCompany", { required: { value: true, message: "네이버: 수입사를 입력해주세요." } })}
       />
 
       <div className="flex flex-col gap-2">
@@ -96,7 +91,7 @@ export const NaverForm = () => {
         <Controller
           name="categoryCode"
           control={form.control}
-          rules={{ required: true }}
+          rules={{ required: { value: true, message: "네이버: 카테고리를 선택해주세요." } }}
           render={({ field }) => <NestingSelector {...field} selectedId={product.categoryCode} />}
         ></Controller>
       </div>
@@ -104,7 +99,6 @@ export const NaverForm = () => {
       <Divider />
 
       <RadioGroup
-        isRequired
         label="옵션 분류"
         defaultValue={product.optionStatus}
         orientation="horizontal"
@@ -124,7 +118,7 @@ export const NaverForm = () => {
         labelPlacement="outside"
         placeholder={`ex)\n컬러\n사이즈`}
         description="옵션은 줄바꿈으로 구분합니다."
-        {...form.register("optionName")}
+        {...form.register("optionName", { required: { value: true, message: "네이버: 옵션명을 입력해주세요." } })}
       />
 
       <Textarea
@@ -133,7 +127,7 @@ export const NaverForm = () => {
         labelPlacement="outside"
         placeholder={`ex)\nBEIGE,DARK,BROWN\nXS,S,M,L,XL,XXL`}
         description="옵션명과 동일하게 작성합니다."
-        {...form.register("optionValues")}
+        {...form.register("optionValues", { required: { value: true, message: "네이버: 옵션 상세를 입력해주세요." } })}
       />
 
       <Textarea
@@ -141,13 +135,14 @@ export const NaverForm = () => {
         labelPlacement="outside"
         placeholder={`ex)\n10,20\n30,40`}
         description="옵션명과 동일하게 작성합니다."
-        {...form.register("optionInventoryCount")}
+        {...form.register("optionInventoryCount", {
+          required: { value: true, message: "네이버: 옵션 재고를 입력해주세요." },
+        })}
       />
 
       <Divider />
 
       <RadioGroup
-        isRequired
         label="배송 분류"
         defaultValue={product.deliveryType}
         orientation="horizontal"
@@ -162,7 +157,6 @@ export const NaverForm = () => {
       </RadioGroup>
 
       <RadioGroup
-        isRequired
         label="배송 옵션"
         defaultValue={product.deliveryOption}
         orientation="horizontal"
@@ -177,7 +171,6 @@ export const NaverForm = () => {
       </RadioGroup>
 
       <RadioGroup
-        isRequired
         label="배송 지불"
         defaultValue={product.deliveryPaymentType}
         orientation="horizontal"
@@ -192,7 +185,6 @@ export const NaverForm = () => {
       </RadioGroup>
 
       <Select
-        isRequired
         selectionMode="single"
         label="배송사 코드"
         labelPlacement="outside"
@@ -210,7 +202,7 @@ export const NaverForm = () => {
         label="배송료"
         labelPlacement="outside"
         placeholder="배송료를 입력해주세요."
-        {...form.register("deliveryPrice", { required: true })}
+        {...form.register("deliveryPrice", { required: { value: true, message: "네이버: 배송료를 입력해주세요." } })}
       />
 
       <Input
@@ -219,7 +211,9 @@ export const NaverForm = () => {
         label="환불 배송료"
         labelPlacement="outside"
         placeholder="환불 배송료를 입력해주세요."
-        {...form.register("deliveryReturnPrice", { required: true })}
+        {...form.register("deliveryReturnPrice", {
+          required: { value: true, message: "네이버: 환불 배송료를 입력해주세요." },
+        })}
       />
 
       <Input
@@ -228,7 +222,9 @@ export const NaverForm = () => {
         label="교환 배송료"
         labelPlacement="outside"
         placeholder="교환 배송료를 입력해주세요."
-        {...form.register("deliveryExchangePrice", { required: true })}
+        {...form.register("deliveryExchangePrice", {
+          required: { value: true, message: "네이버: 교환 배송료를 입력해주세요." },
+        })}
       />
 
       <Divider />
@@ -238,7 +234,7 @@ export const NaverForm = () => {
         label="A/S연락처"
         labelPlacement="outside"
         placeholder="A/S연락처를 입력해주세요."
-        {...form.register("AsPhone", { required: true })}
+        {...form.register("AsPhone", { required: { value: true, message: "네이버: A/S연락처를 입력해주세요." } })}
       />
 
       <Textarea
@@ -246,7 +242,7 @@ export const NaverForm = () => {
         label="A/S설명"
         labelPlacement="outside"
         placeholder="A/S설명을 입력해주세요."
-        {...form.register("AsDescription", { required: true })}
+        {...form.register("AsDescription", { required: { value: true, message: "네이버: A/S설명을 입력해주세요." } })}
       />
     </div>
   );

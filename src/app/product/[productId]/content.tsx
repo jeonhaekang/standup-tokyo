@@ -31,7 +31,14 @@ export const Content = ({ product: _product }: { product: Product }) => {
 
   return (
     <ProductContext.Provider value={{ product, form }}>
-      <form onSubmit={form.handleSubmit((product) => updateProductMutate(product))}>
+      <form
+        onSubmit={form.handleSubmit(
+          (product) => updateProductMutate(product),
+          (errors) => {
+            toast(Object.values(errors)[0].message, { type: "warning" });
+          }
+        )}
+      >
         <div className="p-4">
           <Tabs>
             <Tab key="naver" title="네이버">
