@@ -5,7 +5,7 @@ import { Button, Card, CardBody, CardHeader, Checkbox } from "@nextui-org/react"
 import { useMutation } from "@tanstack/react-query";
 import parse from "html-react-parser";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { BiClipboard } from "react-icons/bi";
 import "react-quill/dist/quill.snow.css";
 import { toast } from "react-toastify";
@@ -19,8 +19,8 @@ const friendlyPrompt = `${defaultPrompt} 친근하게 번역하지만 존댓말�
 
 export const DescriptionForm = () => {
   const {
-    product: { id, description, originDescription },
-    form: { setValue },
+    product: { description, originDescription },
+    form: { setValue, register },
   } = useProduct();
 
   const [useFriendly, setUseFriendly] = useState(false);
@@ -47,7 +47,9 @@ export const DescriptionForm = () => {
     onError: () => toast("번역에 실패하였습니다.", { type: "error" }),
   });
 
-  const _description = description ?? "번역된 설명글이 없습니다.";
+  const _description = useMemo(() => description ?? "번역된 설명글이 없습니다.", []);
+
+  console.log(_description);
 
   return (
     <div className="flex flex-col gap-4">

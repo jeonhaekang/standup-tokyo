@@ -41,10 +41,6 @@ export const Content = ({ product: _product }: { product: Product }) => {
       >
         <div className="p-4">
           <Tabs>
-            <Tab key="naver" title="네이버">
-              <NaverForm />
-            </Tab>
-
             <Tab key="thumbnail" title="이미지">
               <ThumbnailForm />
             </Tab>
@@ -55,6 +51,10 @@ export const Content = ({ product: _product }: { product: Product }) => {
 
             <Tab key="description" title="설명글">
               <DescriptionForm />
+            </Tab>
+
+            <Tab key="naver" title="네이버">
+              <NaverForm />
             </Tab>
           </Tabs>
         </div>
