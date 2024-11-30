@@ -1,15 +1,12 @@
 "use client";
 
-import { updateProduct } from "@/apis/product";
 import { openai } from "@/configs/openai";
 import { Button, Card, CardBody, CardHeader, Checkbox } from "@nextui-org/react";
 import { useMutation } from "@tanstack/react-query";
-import "draft-js/dist/Draft.css";
 import parse from "html-react-parser";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { BiClipboard } from "react-icons/bi";
-
-import dynamic from "next/dynamic";
 import "react-quill/dist/quill.snow.css";
 import { toast } from "react-toastify";
 import { useProduct } from "../content";
@@ -22,7 +19,7 @@ const friendlyPrompt = `${defaultPrompt} 친근하게 번역하지만 존댓말�
 
 export const DescriptionForm = () => {
   const {
-    product: { id, description, translatedDescription },
+    product: { id, description, originDescription },
     form: { setValue },
   } = useProduct();
 
@@ -37,20 +34,20 @@ export const DescriptionForm = () => {
             role: "system",
             content: useFriendly ? friendlyPrompt : defaultPrompt,
           },
-          { role: "user", content: description },
+          { role: "user", content: originDescription },
         ],
       });
 
-      const translated = choices[0].message.content;
-      setValue("translatedDescription", translated);
-
-      await updateProduct({ id, product: { translatedDescription: translated } });
+      return choices[0].message.content;
     },
-    onSuccess: () => toast("번역에 성공하였습니다.", { type: "success" }),
+    onSuccess: (translated) => {
+      setValue("description", translated);
+      toast("번역에 성공하였습니다.", { type: "success" });
+    },
     onError: () => toast("번역에 실패하였습니다.", { type: "error" }),
   });
 
-  const _translatedDescription = translatedDescription ?? "번역된 설명글이 없습니다.";
+  const _description = description ?? "번역된 설명글이 없습니다.";
 
   return (
     <div className="flex flex-col gap-4">
@@ -71,7 +68,11 @@ export const DescriptionForm = () => {
       <div className="grid grid-cols-2 gap-4 h-[calc(100vh-300px)]">
         <Card shadow="sm">
           <CardBody className="p-0">
-            <ReactQuill theme="bubble" value={description} onChange={(value) => setValue("description", value)} />
+            <ReactQuill
+              theme="bubble"
+              value={originDescription}
+              onChange={(value) => setValue("originDescription", value)}
+            />
           </CardBody>
         </Card>
 
@@ -80,7 +81,7 @@ export const DescriptionForm = () => {
             <button
               className="absolute top-4 right-4 bg-gray-200/50 hover:bg-gray-500/50 p-2 rounded-lg text-gray-600 hover:text-gray-800 transition"
               onClick={async () => {
-                await navigator.clipboard.writeText(_translatedDescription);
+                await navigator.clipboard.writeText(_description);
                 toast("복사하였습니다!", { type: "success" });
               }}
             >
@@ -88,7 +89,7 @@ export const DescriptionForm = () => {
             </button>
           </CardHeader>
           <CardBody>
-            <div>{parse(_translatedDescription)}</div>
+            <div>{parse(_description)}</div>
           </CardBody>
         </Card>
       </div>

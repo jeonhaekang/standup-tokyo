@@ -4,6 +4,7 @@ import { getProduct } from "@/apis/product";
 import { Tab, Tabs } from "@nextui-org/react";
 import { createContext, useContext } from "react";
 import { useForm, UseFormReturn } from "react-hook-form";
+import { DescriptionForm } from "./components/description-form";
 import { ThumbnailForm } from "./components/thumbnail-form";
 import { TitleForm } from "./components/title-form";
 
@@ -38,7 +39,7 @@ export const Content = ({ product: _product }: { product: Product }) => {
             </Tab>
 
             <Tab key="description" title="설명글">
-              {/* <DescriptionForm /> */}
+              <DescriptionForm />
             </Tab>
 
             <Tab key="options" title="옵션">

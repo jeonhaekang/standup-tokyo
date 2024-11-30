@@ -31,9 +31,7 @@ export const TitleForm = () => {
         ],
       });
 
-      const translated = choices[0].message.content;
-
-      return translated;
+      return choices[0].message.content;
     },
     onSuccess: (translated) => {
       form.setValue("title", translated);
@@ -72,12 +70,6 @@ export const TitleForm = () => {
         endContent={<span className="text-xs text-gray-600">{title?.length}/100</span>}
         errorMessage={form.formState.errors.title?.message}
       />
-
-      <div>
-        <Button type="submit" color="primary" variant="flat">
-          제목 수정
-        </Button>
-      </div>
     </div>
   );
 };
