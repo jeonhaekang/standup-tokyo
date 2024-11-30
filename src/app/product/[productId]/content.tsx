@@ -8,6 +8,7 @@ import { useForm, UseFormReturn } from "react-hook-form";
 import { BiSolidSave } from "react-icons/bi";
 import { toast } from "react-toastify";
 import { DescriptionForm } from "./components/description-form";
+import { NaverForm } from "./components/naver-form";
 import { ThumbnailForm } from "./components/thumbnail-form";
 import { TitleForm } from "./components/title-form";
 
@@ -33,6 +34,10 @@ export const Content = ({ product: _product }: { product: Product }) => {
       <form onSubmit={form.handleSubmit((product) => updateProductMutate(product))}>
         <div className="p-4">
           <Tabs>
+            <Tab key="naver" title="네이버">
+              <NaverForm />
+            </Tab>
+
             <Tab key="thumbnail" title="이미지">
               <ThumbnailForm />
             </Tab>
