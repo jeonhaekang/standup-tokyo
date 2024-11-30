@@ -18,7 +18,7 @@ export const NaverForm = () => {
   console.log(product);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 pb-[100px]">
       <RadioGroup
         isRequired
         label="상품 분류"
@@ -229,6 +229,24 @@ export const NaverForm = () => {
         labelPlacement="outside"
         placeholder="교환 배송료를 입력해주세요."
         {...form.register("deliveryExchangePrice", { required: true })}
+      />
+
+      <Divider />
+
+      <Input
+        isRequired
+        label="A/S연락처"
+        labelPlacement="outside"
+        placeholder="A/S연락처를 입력해주세요."
+        {...form.register("AsPhone", { required: true })}
+      />
+
+      <Textarea
+        isRequired
+        label="A/S설명"
+        labelPlacement="outside"
+        placeholder="A/S설명을 입력해주세요."
+        {...form.register("AsDescription", { required: true })}
       />
     </div>
   );
