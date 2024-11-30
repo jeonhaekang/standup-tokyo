@@ -13,7 +13,7 @@ export interface NaverProductUpload {
   status: "신상품" | "중고상품";
   price: string;
   taxStatus: "과세상품" | "면세상품" | "영세싱품";
-  inventoryCount: string; // 옵션이 단독형일 경우 필수
+  inventoryCount?: string; // 옵션이 단독형일 경우 필수
   optionStatus: "단독형" | "조합형";
   optionName: string;
   optionValues: string;
