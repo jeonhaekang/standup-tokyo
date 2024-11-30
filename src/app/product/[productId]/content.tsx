@@ -1,10 +1,12 @@
 "use client";
 
-import { getProduct } from "@/apis/product";
+import { getProduct, updateProduct } from "@/apis/product";
 import { Button, Tab, Tabs } from "@nextui-org/react";
+import { useMutation } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 import { useForm, UseFormReturn } from "react-hook-form";
 import { BiSolidSave } from "react-icons/bi";
+import { toast } from "react-toastify";
 import { DescriptionForm } from "./components/description-form";
 import { ThumbnailForm } from "./components/thumbnail-form";
 import { TitleForm } from "./components/title-form";
@@ -20,15 +22,15 @@ export const Content = ({ product: _product }: { product: Product }) => {
 
   const product = form.watch();
 
-  console.log(product);
+  const { mutate: updateProductMutate, isLoading } = useMutation({
+    mutationFn: (product: Product) => updateProduct({ id: product.id, product }),
+    onSuccess: () => toast("상품을 저장하였습니다.", { type: "success" }),
+    onError: () => toast("상품을 저장하는데 실패하였습니다..", { type: "error" }),
+  });
 
   return (
     <ProductContext.Provider value={{ product, form }}>
-      <form
-        onSubmit={form.handleSubmit(() => {
-          console.log("a");
-        })}
-      >
+      <form onSubmit={form.handleSubmit((product) => updateProductMutate(product))}>
         <div className="p-4">
           <Tabs>
             <Tab key="thumbnail" title="이미지">
@@ -48,17 +50,18 @@ export const Content = ({ product: _product }: { product: Product }) => {
             </Tab>
           </Tabs>
         </div>
-      </form>
 
-      <Button
-        type="submit"
-        className="fixed bottom-12 right-12"
-        variant="shadow"
-        color="primary"
-        endContent={<BiSolidSave size={16} />}
-      >
-        저장하기
-      </Button>
+        <Button
+          type="submit"
+          className="fixed bottom-12 right-12"
+          variant="shadow"
+          color="primary"
+          isLoading={isLoading}
+          endContent={<BiSolidSave size={16} />}
+        >
+          저장하기
+        </Button>
+      </form>
     </ProductContext.Provider>
   );
 };

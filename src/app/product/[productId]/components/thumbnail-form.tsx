@@ -15,22 +15,20 @@ export const ThumbnailForm = () => {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
-        <div className="relative">
-          <div className="absolute top-2 right-2 z-50 bg-blue-300/50 p-1.5 rounded-lg text-blue-500/80">
-            <BiSolidBookmarkStar />
-          </div>
-
-          <AspectImage src={mainImage} alt="product-image" />
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
+      <div className="relative">
+        <div className="absolute top-2 right-2 z-50 bg-blue-300/50 p-1.5 rounded-lg text-blue-500/80">
+          <BiSolidBookmarkStar />
         </div>
 
-        {subImages?.split(",").map((url) => (
-          <button onClick={() => handleChangeMainImage(url)}>
-            <AspectImage key={url} src={url} alt="product-image" />
-          </button>
-        ))}
+        <AspectImage src={mainImage} alt="product-image" />
       </div>
+
+      {subImages?.split(",").map((url) => (
+        <button key={url} onClick={() => handleChangeMainImage(url)}>
+          <AspectImage src={url} alt="product-image" />
+        </button>
+      ))}
     </div>
   );
 };

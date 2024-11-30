@@ -52,10 +52,6 @@ export const DescriptionForm = () => {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex gap-2">
-        <Button variant="flat" color="primary">
-          저장하기
-        </Button>
-
         <Button variant="flat" color="secondary" isLoading={isGPTLoading} onPress={() => translateToGPTMutate()}>
           GPT번역
         </Button>
