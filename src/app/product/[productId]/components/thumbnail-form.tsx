@@ -17,7 +17,7 @@ export const ThumbnailForm = () => {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
       <div className="relative">
-        <div className="absolute top-2 right-2 z-50 bg-blue-300/50 p-1.5 rounded-lg text-blue-500/80">
+        <div className="absolute top-2 right-2 z-40 bg-blue-300/50 p-1.5 rounded-lg text-blue-500/80">
           <BiSolidBookmarkStar />
         </div>
 
