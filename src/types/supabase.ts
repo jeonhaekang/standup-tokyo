@@ -138,37 +138,100 @@ export type Database = {
       }
       products: {
         Row: {
+          AsDescription: string
+          AsPhone: string
+          brand: string | null
           createdAt: string
-          description: string
+          deliveryCode: string
+          deliveryExchangePrice: string | null
+          deliveryOption: string
+          deliveryPaymentType: string
+          deliveryPrice: string | null
+          deliveryReturnPrice: string | null
+          deliveryType: string
+          description: string | null
           id: number
-          price: number
+          importCompany: string | null
+          inventoryCount: string | null
+          mainImage: string
+          optionInventoryCount: string | null
+          optionName: string | null
+          optionStatus: string | null
+          optionValues: string | null
+          originCode: string | null
+          originDescription: string
+          originTitle: string
+          originUrl: string
+          price: string
           source: string
-          title: string
-          translatedDescription: string | null
-          translatedTitle: string | null
-          url: string
+          status: string
+          subImages: string | null
+          taxStatus: string | null
+          title: string | null
         }
         Insert: {
+          AsDescription?: string
+          AsPhone?: string
+          brand?: string | null
           createdAt?: string
-          description?: string
+          deliveryCode?: string
+          deliveryExchangePrice?: string | null
+          deliveryOption?: string
+          deliveryPaymentType?: string
+          deliveryPrice?: string | null
+          deliveryReturnPrice?: string | null
+          deliveryType?: string
+          description?: string | null
           id?: number
-          price: number
+          importCompany?: string | null
+          inventoryCount?: string | null
+          mainImage: string
+          optionInventoryCount?: string | null
+          optionName?: string | null
+          optionStatus?: string | null
+          optionValues?: string | null
+          originCode?: string | null
+          originDescription: string
+          originTitle: string
+          originUrl: string
+          price: string
           source: string
-          title: string
-          translatedDescription?: string | null
-          translatedTitle?: string | null
-          url: string
+          status?: string
+          subImages?: string | null
+          taxStatus?: string | null
+          title?: string | null
         }
         Update: {
+          AsDescription?: string
+          AsPhone?: string
+          brand?: string | null
           createdAt?: string
-          description?: string
+          deliveryCode?: string
+          deliveryExchangePrice?: string | null
+          deliveryOption?: string
+          deliveryPaymentType?: string
+          deliveryPrice?: string | null
+          deliveryReturnPrice?: string | null
+          deliveryType?: string
+          description?: string | null
           id?: number
-          price?: number
+          importCompany?: string | null
+          inventoryCount?: string | null
+          mainImage?: string
+          optionInventoryCount?: string | null
+          optionName?: string | null
+          optionStatus?: string | null
+          optionValues?: string | null
+          originCode?: string | null
+          originDescription?: string
+          originTitle?: string
+          originUrl?: string
+          price?: string
           source?: string
-          title?: string
-          translatedDescription?: string | null
-          translatedTitle?: string | null
-          url?: string
+          status?: string
+          subImages?: string | null
+          taxStatus?: string | null
+          title?: string | null
         }
         Relationships: []
       }

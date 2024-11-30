@@ -42,46 +42,38 @@ export default function Product() {
   const renderCell = useCallback((item: NonUndefined<typeof products>[number], columnKey: Key) => {
     const cellValue = item[columnKey as keyof typeof item];
 
+    const { mainImage, title, originTitle, optionValues } = item;
+
     switch (columnKey) {
       case "images":
         return (
-          <Image
-            src={item.images[0]?.url}
-            alt="product_image"
-            className="object-contain min-w-14 max-w-14 min-h-14 max-h-14"
-          />
+          <Image src={mainImage} alt="product_image" className="object-contain min-w-14 max-w-14 min-h-14 max-h-14" />
         );
 
       case "title":
         return (
           <Link href={`product/${item.id}`} className="flex flex-col gap-1">
             <p className="text-xs text-gray-500">{item.source}</p>
-            <p className="truncate">{item.title}</p>
+            <p className="truncate">{title ?? originTitle}</p>
 
-            {item.options && (
+            {optionValues && (
               <div className="flex gap-2 flex-wrap text-xs text-gray-500">
-                <span>
-                  {item.options
-                    .slice(0, 3)
-                    .map((option) => option.name)
-                    .join(" / ")}
-                </span>
-
-                {item.options.length > 3 && <span>+{item.options.length - 3}</span>}
+                {optionValues.split(",").slice(0, 3).join(" / ")}
+                {optionValues.split(",").length > 3 && <span>+{optionValues.split(",").length - 3}</span>}
               </div>
             )}
           </Link>
         );
 
       case "price":
-        return item.price.toLocaleString();
+        return Number(item.price).toLocaleString();
 
       case "createdAt":
         return dayjs(item.createdAt).format("YYYY. MM. DD. HH:mm");
 
       case "url":
         return (
-          <Link href={item.url} target="_blank" className="text-blue-500 hover:underline">
+          <Link href={item.originUrl} target="_blank" className="text-blue-500 hover:underline">
             이동
           </Link>
         );

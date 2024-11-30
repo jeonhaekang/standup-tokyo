@@ -3,13 +3,8 @@ import { OptionTable, ProductTable } from "@/types/common";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
 
-const productQuery = "*, options:productOptions(id, name, group, translatedName), images:productImages(*)";
-
 export const getAllProduct = async () => {
-  const { data, error } = await supabase
-    .from("products")
-    .select("*, options:productOptions(*), images:productImages(*)")
-    .order("id", { ascending: false });
+  const { data, error } = await supabase.from("products").select("*").order("id", { ascending: false });
 
   if (error) throw error;
 
@@ -17,7 +12,7 @@ export const getAllProduct = async () => {
 };
 
 export const getProduct = async (productId: string | number) => {
-  const { data, error } = await supabase.from("products").select(productQuery).eq("id", productId).single();
+  const { data, error } = await supabase.from("products").select("*").eq("id", productId).single();
   if (error) throw error;
 
   return data;
