@@ -56,10 +56,6 @@ export const Content = ({ product: _product }: { product: Product }) => {
             <Tab key="description" title="설명글">
               <DescriptionForm />
             </Tab>
-
-            <Tab key="options" title="옵션">
-              {/* <OptionForm /> */}
-            </Tab>
           </Tabs>
         </div>
 

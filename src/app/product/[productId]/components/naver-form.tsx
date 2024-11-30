@@ -15,6 +15,17 @@ const deliveryPaymentType = ["착불", "선결제"] as const;
 export const NaverForm = () => {
   const { product, form } = useProduct();
 
+  const getErrorProps = (key: keyof typeof product) => {
+    const error = form.formState.errors[key];
+
+    if (error) {
+      return {
+        isInvalid: !!error,
+        errorMessage: error.message,
+      };
+    }
+  };
+
   return (
     <div className="flex flex-col gap-8 pb-[100px]">
       <RadioGroup
@@ -52,7 +63,8 @@ export const NaverForm = () => {
         labelPlacement="outside"
         placeholder="상품 가격을 입력해주세요."
         description="상품 가격은 10원 단위로 입력해주세요."
-        {...form.register("naverPrice", { required: { value: true, message: "네이버: 상품 가격을 입력해주세요." } })}
+        {...getErrorProps("naverPrice")}
+        {...form.register("naverPrice", { required: { value: true, message: "상품 가격을 입력해주세요." } })}
       />
 
       <Input
@@ -60,7 +72,8 @@ export const NaverForm = () => {
         label="브랜드명"
         labelPlacement="outside"
         placeholder="브랜드명을 입력해주세요."
-        {...form.register("brand", { required: { value: true, message: "네이버: 브랜드명을 입력해주세요." } })}
+        {...getErrorProps("brand")}
+        {...form.register("brand", { required: { value: true, message: "브랜드명을 입력해주세요." } })}
       />
 
       <Select
@@ -80,7 +93,8 @@ export const NaverForm = () => {
         label="수입사"
         labelPlacement="outside"
         placeholder="수입사를 입력해주세요."
-        {...form.register("importCompany", { required: { value: true, message: "네이버: 수입사를 입력해주세요." } })}
+        {...getErrorProps("importCompany")}
+        {...form.register("importCompany", { required: { value: true, message: "수입사를 입력해주세요." } })}
       />
 
       <div className="flex flex-col gap-2">
@@ -91,9 +105,9 @@ export const NaverForm = () => {
         <Controller
           name="categoryCode"
           control={form.control}
-          rules={{ required: { value: true, message: "네이버: 카테고리를 선택해주세요." } }}
+          rules={{ required: { value: true, message: "카테고리를 선택해주세요." } }}
           render={({ field }) => <NestingSelector {...field} selectedId={product.categoryCode} />}
-        ></Controller>
+        />
       </div>
 
       <Divider />
@@ -103,6 +117,7 @@ export const NaverForm = () => {
         defaultValue={product.optionStatus}
         orientation="horizontal"
         classNames={{ label: "text-sm text-gray-800" }}
+        {...getErrorProps("optionStatus")}
         {...form.register("optionStatus", { required: true })}
       >
         {optionStatus.map((label) => (
@@ -118,7 +133,8 @@ export const NaverForm = () => {
         labelPlacement="outside"
         placeholder={`ex)\n컬러\n사이즈`}
         description="옵션은 줄바꿈으로 구분합니다."
-        {...form.register("optionName", { required: { value: true, message: "네이버: 옵션명을 입력해주세요." } })}
+        {...getErrorProps("optionName")}
+        {...form.register("optionName", { required: { value: true, message: "옵션명을 입력해주세요." } })}
       />
 
       <Textarea
@@ -127,7 +143,8 @@ export const NaverForm = () => {
         labelPlacement="outside"
         placeholder={`ex)\nBEIGE,DARK,BROWN\nXS,S,M,L,XL,XXL`}
         description="옵션명과 동일하게 작성합니다."
-        {...form.register("optionValues", { required: { value: true, message: "네이버: 옵션 상세를 입력해주세요." } })}
+        {...getErrorProps("optionValues")}
+        {...form.register("optionValues", { required: { value: true, message: "옵션 상세를 입력해주세요." } })}
       />
 
       <Textarea
@@ -135,8 +152,9 @@ export const NaverForm = () => {
         labelPlacement="outside"
         placeholder={`ex)\n10,20\n30,40`}
         description="옵션명과 동일하게 작성합니다."
+        {...getErrorProps("optionInventoryCount")}
         {...form.register("optionInventoryCount", {
-          required: { value: true, message: "네이버: 옵션 재고를 입력해주세요." },
+          required: { value: true, message: "옵션 재고를 입력해주세요." },
         })}
       />
 
@@ -202,7 +220,8 @@ export const NaverForm = () => {
         label="배송료"
         labelPlacement="outside"
         placeholder="배송료를 입력해주세요."
-        {...form.register("deliveryPrice", { required: { value: true, message: "네이버: 배송료를 입력해주세요." } })}
+        {...getErrorProps("deliveryPrice")}
+        {...form.register("deliveryPrice", { required: { value: true, message: "배송료를 입력해주세요." } })}
       />
 
       <Input
@@ -211,8 +230,9 @@ export const NaverForm = () => {
         label="환불 배송료"
         labelPlacement="outside"
         placeholder="환불 배송료를 입력해주세요."
+        {...getErrorProps("deliveryReturnPrice")}
         {...form.register("deliveryReturnPrice", {
-          required: { value: true, message: "네이버: 환불 배송료를 입력해주세요." },
+          required: { value: true, message: "환불 배송료를 입력해주세요." },
         })}
       />
 
@@ -222,8 +242,9 @@ export const NaverForm = () => {
         label="교환 배송료"
         labelPlacement="outside"
         placeholder="교환 배송료를 입력해주세요."
+        {...getErrorProps("deliveryExchangePrice")}
         {...form.register("deliveryExchangePrice", {
-          required: { value: true, message: "네이버: 교환 배송료를 입력해주세요." },
+          required: { value: true, message: "교환 배송료를 입력해주세요." },
         })}
       />
 
@@ -234,7 +255,8 @@ export const NaverForm = () => {
         label="A/S연락처"
         labelPlacement="outside"
         placeholder="A/S연락처를 입력해주세요."
-        {...form.register("AsPhone", { required: { value: true, message: "네이버: A/S연락처를 입력해주세요." } })}
+        {...getErrorProps("AsPhone")}
+        {...form.register("AsPhone", { required: { value: true, message: "A/S연락처를 입력해주세요." } })}
       />
 
       <Textarea
@@ -242,7 +264,8 @@ export const NaverForm = () => {
         label="A/S설명"
         labelPlacement="outside"
         placeholder="A/S설명을 입력해주세요."
-        {...form.register("AsDescription", { required: { value: true, message: "네이버: A/S설명을 입력해주세요." } })}
+        {...getErrorProps("AsDescription")}
+        {...form.register("AsDescription", { required: { value: true, message: "A/S설명을 입력해주세요." } })}
       />
     </div>
   );

@@ -54,7 +54,10 @@ export const TitleForm = () => {
 
       <Input
         {...form.register("title", {
-          required: true,
+          required: {
+            value: true,
+            message: "제목: 상품명을 입력해주세요.",
+          },
           maxLength: {
             value: 100,
             message: "최대 글자를 초과하였습니다.",
