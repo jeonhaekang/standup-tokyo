@@ -1,13 +1,234 @@
 import { NestingSelector } from "@/components/nesting-selector";
+import { DELIVERY_CODE } from "@/constants/deliveryCode";
+import { ORIGIN_CODE } from "@/constants/originCode";
+import { Divider, Input, Radio, RadioGroup, Select, SelectItem, Textarea } from "@nextui-org/react";
+import { Controller } from "react-hook-form";
+import { useProduct } from "../content";
+
+const status = ["신상품", "중고상품"] as const;
+const taxStatus = ["과세상품", "면세상품", "영세상품"] as const;
+const optionStatus = ["단독형", "조합형"] as const;
+const deliveryType = ["택배, 소포, 등기", "직접배송(화물배달)"] as const;
+const deliveryOption = ["무료", "조건부 무료", "유료", "수량별", "구간별"] as const;
+const deliveryPaymentType = ["착불", "선결제"] as const;
 
 export const NaverForm = () => {
+  const { product, form } = useProduct();
+
+  console.log(product);
+
   return (
-    <div>
-      <NestingSelector
-        selectedId={50002961}
-        onChange={(value) => {
-          console.log(value);
-        }}
+    <div className="flex flex-col gap-8">
+      <RadioGroup
+        isRequired
+        label="상품 분류"
+        defaultValue={product.status}
+        orientation="horizontal"
+        classNames={{ label: "text-sm text-gray-800" }}
+        {...form.register("status")}
+      >
+        {status.map((label) => (
+          <Radio key={label} value={label}>
+            {label}
+          </Radio>
+        ))}
+      </RadioGroup>
+
+      <RadioGroup
+        isRequired
+        label="세금 분류"
+        defaultValue={product.taxStatus}
+        orientation="horizontal"
+        classNames={{ label: "text-sm text-gray-800" }}
+        {...form.register("taxStatus", { required: true })}
+      >
+        {taxStatus.map((label) => (
+          <Radio key={label} value={label}>
+            {label}
+          </Radio>
+        ))}
+      </RadioGroup>
+
+      <Input
+        isRequired
+        type="number"
+        label="상품가격"
+        labelPlacement="outside"
+        placeholder="상품 가격을 입력해주세요."
+        description="상품 가격은 10원 단위로 입력해주세요."
+        {...form.register("naverPrice", { required: true })}
+      />
+
+      <Input
+        isRequired
+        label="브랜드명"
+        labelPlacement="outside"
+        placeholder="브랜드명을 입력해주세요."
+        {...form.register("brand", { required: true })}
+      />
+
+      <Select
+        isRequired
+        selectionMode="single"
+        label="원산지 코드"
+        labelPlacement="outside"
+        defaultSelectedKeys={[product.originCode]}
+        onChange={({ target: { value } }) => form.setValue("originCode", value)}
+      >
+        {ORIGIN_CODE.map(({ code, label }) => (
+          <SelectItem key={code}>{label}</SelectItem>
+        ))}
+      </Select>
+
+      <Input
+        isRequired
+        label="수입사"
+        labelPlacement="outside"
+        placeholder="수입사를 입력해주세요."
+        {...form.register("importCompany", { required: true })}
+      />
+
+      <div className="flex flex-col gap-2">
+        <p className="text-sm">
+          카테고리 <span className="text-red-500">*</span>
+        </p>
+
+        <Controller
+          name="categoryCode"
+          control={form.control}
+          rules={{ required: true }}
+          render={({ field }) => <NestingSelector {...field} selectedId={product.categoryCode} />}
+        ></Controller>
+      </div>
+
+      <Divider />
+
+      <RadioGroup
+        isRequired
+        label="옵션 분류"
+        defaultValue={product.optionStatus}
+        orientation="horizontal"
+        classNames={{ label: "text-sm text-gray-800" }}
+        {...form.register("optionStatus", { required: true })}
+      >
+        {optionStatus.map((label) => (
+          <Radio key={label} value={label}>
+            {label}
+          </Radio>
+        ))}
+      </RadioGroup>
+
+      <Textarea
+        isRequired
+        label="옵션명"
+        labelPlacement="outside"
+        placeholder={`ex)\n컬러\n사이즈`}
+        description="옵션은 줄바꿈으로 구분합니다."
+        {...form.register("optionName")}
+      />
+
+      <Textarea
+        isRequired
+        label="옵션 상세"
+        labelPlacement="outside"
+        placeholder={`ex)\nBEIGE,DARK,BROWN\nXS,S,M,L,XL,XXL`}
+        description="옵션명과 동일하게 작성합니다."
+        {...form.register("optionValues")}
+      />
+
+      <Textarea
+        label="옵션 재고"
+        labelPlacement="outside"
+        placeholder={`ex)\n10,20\n30,40`}
+        description="옵션명과 동일하게 작성합니다."
+        {...form.register("optionInventoryCount")}
+      />
+
+      <Divider />
+
+      <RadioGroup
+        isRequired
+        label="배송 분류"
+        defaultValue={product.deliveryType}
+        orientation="horizontal"
+        classNames={{ label: "text-sm text-gray-800" }}
+        {...form.register("deliveryType")}
+      >
+        {deliveryType.map((label) => (
+          <Radio key={label} value={label}>
+            {label}
+          </Radio>
+        ))}
+      </RadioGroup>
+
+      <RadioGroup
+        isRequired
+        label="배송 옵션"
+        defaultValue={product.deliveryOption}
+        orientation="horizontal"
+        classNames={{ label: "text-sm text-gray-800" }}
+        {...form.register("deliveryOption")}
+      >
+        {deliveryOption.map((label) => (
+          <Radio key={label} value={label}>
+            {label}
+          </Radio>
+        ))}
+      </RadioGroup>
+
+      <RadioGroup
+        isRequired
+        label="배송 지불"
+        defaultValue={product.deliveryPaymentType}
+        orientation="horizontal"
+        classNames={{ label: "text-sm text-gray-800" }}
+        {...form.register("deliveryPaymentType")}
+      >
+        {deliveryPaymentType.map((label) => (
+          <Radio key={label} value={label}>
+            {label}
+          </Radio>
+        ))}
+      </RadioGroup>
+
+      <Select
+        isRequired
+        selectionMode="single"
+        label="배송사 코드"
+        labelPlacement="outside"
+        defaultSelectedKeys={[product.deliveryCode]}
+        onChange={({ target: { value } }) => form.setValue("deliveryCode", value)}
+      >
+        {DELIVERY_CODE.map(({ code, label }) => (
+          <SelectItem key={code}>{label}</SelectItem>
+        ))}
+      </Select>
+
+      <Input
+        isRequired
+        type="number"
+        label="배송료"
+        labelPlacement="outside"
+        placeholder="배송료를 입력해주세요."
+        {...form.register("deliveryPrice", { required: true })}
+      />
+
+      <Input
+        isRequired
+        type="number"
+        label="환불 배송료"
+        labelPlacement="outside"
+        placeholder="환불 배송료를 입력해주세요."
+        {...form.register("deliveryReturnPrice", { required: true })}
+      />
+
+      <Input
+        isRequired
+        type="number"
+        label="교환 배송료"
+        labelPlacement="outside"
+        placeholder="교환 배송료를 입력해주세요."
+        {...form.register("deliveryExchangePrice", { required: true })}
       />
     </div>
   );

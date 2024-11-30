@@ -34,113 +34,12 @@ export type Database = {
   }
   public: {
     Tables: {
-      productDescriptions: {
-        Row: {
-          createdAt: string
-          description: string
-          id: number
-          productId: number
-          translatedDescription: string | null
-        }
-        Insert: {
-          createdAt?: string
-          description: string
-          id?: number
-          productId: number
-          translatedDescription?: string | null
-        }
-        Update: {
-          createdAt?: string
-          description?: string
-          id?: number
-          productId?: number
-          translatedDescription?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "productDescriptions_productId_fkey"
-            columns: ["productId"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      productImages: {
-        Row: {
-          createdAt: string
-          id: number
-          index: number
-          productId: number
-          url: string
-        }
-        Insert: {
-          createdAt?: string
-          id?: number
-          index: number
-          productId: number
-          url: string
-        }
-        Update: {
-          createdAt?: string
-          id?: number
-          index?: number
-          productId?: number
-          url?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "productImages_productId_fkey"
-            columns: ["productId"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      productOptions: {
-        Row: {
-          createdAt: string
-          group: string
-          id: number
-          name: string
-          price: number
-          productId: number
-          translatedName: string | null
-        }
-        Insert: {
-          createdAt?: string
-          group: string
-          id?: number
-          name: string
-          price?: number
-          productId: number
-          translatedName?: string | null
-        }
-        Update: {
-          createdAt?: string
-          group?: string
-          id?: number
-          name?: string
-          price?: number
-          productId?: number
-          translatedName?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "productOptions_productId_fkey"
-            columns: ["productId"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       products: {
         Row: {
           AsDescription: string
           AsPhone: string
           brand: string | null
+          categoryCode: string | null
           createdAt: string
           deliveryCode: string
           deliveryExchangePrice: string | null
@@ -154,11 +53,12 @@ export type Database = {
           importCompany: string | null
           inventoryCount: string | null
           mainImage: string
+          naverPrice: string | null
           optionInventoryCount: string | null
           optionName: string | null
-          optionStatus: string | null
+          optionStatus: string
           optionValues: string | null
-          originCode: string | null
+          originCode: string
           originDescription: string
           originTitle: string
           originUrl: string
@@ -166,13 +66,14 @@ export type Database = {
           source: string
           status: string
           subImages: string | null
-          taxStatus: string | null
+          taxStatus: string
           title: string | null
         }
         Insert: {
           AsDescription?: string
           AsPhone?: string
           brand?: string | null
+          categoryCode?: string | null
           createdAt?: string
           deliveryCode?: string
           deliveryExchangePrice?: string | null
@@ -186,11 +87,12 @@ export type Database = {
           importCompany?: string | null
           inventoryCount?: string | null
           mainImage: string
+          naverPrice?: string | null
           optionInventoryCount?: string | null
           optionName?: string | null
-          optionStatus?: string | null
+          optionStatus?: string
           optionValues?: string | null
-          originCode?: string | null
+          originCode?: string
           originDescription: string
           originTitle: string
           originUrl: string
@@ -198,13 +100,14 @@ export type Database = {
           source: string
           status?: string
           subImages?: string | null
-          taxStatus?: string | null
+          taxStatus?: string
           title?: string | null
         }
         Update: {
           AsDescription?: string
           AsPhone?: string
           brand?: string | null
+          categoryCode?: string | null
           createdAt?: string
           deliveryCode?: string
           deliveryExchangePrice?: string | null
@@ -218,11 +121,12 @@ export type Database = {
           importCompany?: string | null
           inventoryCount?: string | null
           mainImage?: string
+          naverPrice?: string | null
           optionInventoryCount?: string | null
           optionName?: string | null
-          optionStatus?: string | null
+          optionStatus?: string
           optionValues?: string | null
-          originCode?: string | null
+          originCode?: string
           originDescription?: string
           originTitle?: string
           originUrl?: string
@@ -230,7 +134,7 @@ export type Database = {
           source?: string
           status?: string
           subImages?: string | null
-          taxStatus?: string | null
+          taxStatus?: string
           title?: string | null
         }
         Relationships: []
