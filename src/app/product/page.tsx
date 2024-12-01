@@ -71,12 +71,14 @@ export default function Product() {
       return `${url.split("/")[url.split("/").length - 1].replace(fileExtension, "")}.jpg`;
     };
 
+    const _selectedProduct = products.filter((product) => selectedProductId.includes(String(product.id)));
+
     // 이미지 다운로드 처리
     const zip = new JSZip();
     const imgFolder = zip.folder("images") as JSZip;
 
-    const mainImageUrls = products.map((product) => product.mainImage);
-    const subImageUrls = products.flatMap((product) => product.subImages?.split("\n") ?? []);
+    const mainImageUrls = _selectedProduct.map((product) => product.mainImage);
+    const subImageUrls = _selectedProduct.flatMap((product) => product.subImages?.split("\n") ?? []);
 
     const imageUrls = [...mainImageUrls, ...subImageUrls];
 
@@ -100,7 +102,7 @@ export default function Product() {
     const workSheet = workbook.Sheets[sheetName];
 
     // 데이터 추가
-    products.forEach((product, index) => {
+    _selectedProduct.forEach((product, index) => {
       const r = index + 2;
 
       const subImageNames =
@@ -109,7 +111,7 @@ export default function Product() {
           .map((url) => getImageFileName(url))
           .join("\n") ?? "";
 
-      const imageToTag = [mainImageUrls, ...(product.subImages?.split("\n") ?? [])]
+      const imageToTag = [getImageFileName(product.mainImage), ...(product.subImages?.split("\n") ?? [])]
         .map(
           (url) => `
           <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
