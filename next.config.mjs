@@ -3,6 +3,7 @@ const nextConfig = {
   images: {
     domains: ["chpkevscjwfpjwanpmow.supabase.co"],
   },
+  reactStrictMode: false,
 };
 
 export default nextConfig;
