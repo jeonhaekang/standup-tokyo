@@ -1,8 +1,9 @@
 "use client";
 
-import { deleteProduct, getAllProduct } from "@/apis/product";
+import { convertImageToJpg, deleteProduct, getAllProduct } from "@/apis/product";
 import { Wrapper } from "@/components/Wrapper";
-import { findLastRowWithData, setCellValues } from "@/utils/excel";
+import { getFileExtension } from "@/utils/common";
+import { setCellValues } from "@/utils/excel";
 import {
   Button,
   Image,
@@ -19,6 +20,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import dayjs from "dayjs";
 import { saveAs } from "file-saver";
+import JSZip from "jszip";
 import Link from "next/link";
 import { Key, useCallback, useState } from "react";
 import { NonUndefined } from "react-hook-form";
@@ -63,6 +65,32 @@ export default function Product() {
     if (selectedProductId?.length === 0) {
       return toast("상품을 선택해주세요.", { type: "error" });
     }
+
+    const getImageFileName = (url: string) => {
+      const fileExtension = getFileExtension(url);
+      return `${url.split("/")[url.split("/").length - 1].replace(fileExtension, "")}.jpg`;
+    };
+
+    // 이미지 다운로드 처리
+    const zip = new JSZip();
+    const imgFolder = zip.folder("images") as JSZip;
+
+    const mainImageUrls = products.map((product) => product.mainImage);
+    const subImageUrls = products.flatMap((product) => product.subImages?.split("\n") ?? []);
+
+    const imageUrls = [...mainImageUrls, ...subImageUrls];
+
+    const downloadPromises = imageUrls.map(async (url) => {
+      const response = await fetch(url);
+
+      const blob = await response.blob();
+      const jpgBlob = await convertImageToJpg(blob);
+
+      imgFolder.file(getImageFileName(url), jpgBlob);
+    });
+
+    await Promise.all(downloadPromises);
+
     // 엑셀 데이터 로드
     const response = await fetch("/templates/naver_template.xlsx");
     const arrayBuffer = await response.arrayBuffer();
@@ -72,12 +100,14 @@ export default function Product() {
     const workSheet = workbook.Sheets[sheetName];
 
     // 데이터 추가
-    const lastRow = findLastRowWithData(workSheet);
-
-    console.log(lastRow);
-
     products.forEach((product, index) => {
       const r = index + 2;
+
+      const subImageNames =
+        product.subImages
+          ?.split("\n")
+          .map((url) => getImageFileName(url))
+          .join("\n") ?? "";
 
       setCellValues(workSheet, [
         { r, c: 1, value: product.categoryCode },
@@ -90,8 +120,8 @@ export default function Product() {
         { r, c: 8, value: product.optionName },
         { r, c: 9, value: product.optionValues },
         { r, c: 11, value: product.optionInventoryCount },
-        { r, c: 17, value: product.mainImage },
-        { r, c: 18, value: product.subImages },
+        { r, c: 17, value: getImageFileName(product.mainImage) },
+        { r, c: 18, value: subImageNames },
         { r, c: 19, value: product.description },
         { r, c: 20, value: product.brand },
         { r, c: 24, value: product.originCode },
@@ -108,10 +138,16 @@ export default function Product() {
       ]);
     });
 
-    //  엑셀 다운로드
+    // 이미지 다운로드
+
+    // 엑셀 다운로드
     const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
     const blob = new Blob([excelBuffer], { type: "application/octet-stream" });
-    saveAs(blob, "naver_product.xlsx");
+
+    zip.file("data.xlsx", blob);
+    const zipBlob = await zip.generateAsync({ type: "blob" });
+
+    saveAs(zipBlob, "products.zip");
   };
 
   const renderCell = useCallback((item: NonUndefined<typeof products>[number], columnKey: Key) => {

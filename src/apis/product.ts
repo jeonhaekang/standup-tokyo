@@ -28,7 +28,7 @@ export const deleteProduct = async (productId: string | number) => {
   if (error) throw error;
 };
 
-const convertImageToJpg = async (blob: Blob): Promise<Blob> => {
+export const convertImageToJpg = async (blob: Blob): Promise<Blob> => {
   return new Promise((resolve, reject) => {
     const img = new Image();
     const reader = new FileReader();
