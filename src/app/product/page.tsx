@@ -212,59 +212,62 @@ export default function Product() {
     }
   };
 
-  const renderCell = useCallback((item: NonUndefined<typeof products>[number], columnKey: Key) => {
-    const cellValue = item[columnKey as keyof typeof item];
+  const renderCell = useCallback(
+    (item: NonUndefined<typeof products>[number], columnKey: Key) => {
+      const cellValue = item[columnKey as keyof typeof item];
 
-    const { mainImage, title, originTitle, optionValues } = item;
+      const { mainImage, title, originTitle, optionValues } = item;
 
-    switch (columnKey) {
-      case "images":
-        return (
-          <Image src={mainImage} alt="product_image" className="object-contain min-w-14 max-w-14 min-h-14 max-h-14" />
-        );
+      switch (columnKey) {
+        case "images":
+          return (
+            <Image src={mainImage} alt="product_image" className="object-contain min-w-14 max-w-14 min-h-14 max-h-14" />
+          );
 
-      case "title":
-        return (
-          <Link href={`product/${item.id}`} className="flex flex-col gap-1">
-            <p className="text-xs text-gray-500">{item.source}</p>
-            <p className="truncate">{title ?? originTitle}</p>
+        case "title":
+          return (
+            <Link href={`product/${item.id}`} className="flex flex-col gap-1">
+              <p className="text-xs text-gray-500">{item.source}</p>
+              <p className="truncate">{title ?? originTitle}</p>
 
-            {optionValues && (
-              <div className="flex gap-2 flex-wrap text-xs text-gray-500">
-                {optionValues.split(",").slice(0, 3).join(" / ")}
-                {optionValues.split(",").length > 3 && <span>+{optionValues.split(",").length - 3}</span>}
-              </div>
-            )}
-          </Link>
-        );
+              {optionValues && (
+                <div className="flex gap-2 flex-wrap text-xs text-gray-500">
+                  {optionValues.split(",").slice(0, 3).join(" / ")}
+                  {optionValues.split(",").length > 3 && <span>+{optionValues.split(",").length - 3}</span>}
+                </div>
+              )}
+            </Link>
+          );
 
-      case "price":
-        return Number(item.price).toLocaleString();
+        case "price":
+          return Number(item.price).toLocaleString();
 
-      case "createdAt":
-        return dayjs(item.createdAt).format("YYYY. MM. DD. HH:mm");
+        case "createdAt":
+          return dayjs(item.createdAt).format("YYYY. MM. DD. HH:mm");
 
-      case "url":
-        return (
-          <Link href={item.originUrl} target="_blank" className="text-blue-500 hover:underline">
-            이동
-          </Link>
-        );
+        case "url":
+          return (
+            <Link href={item.originUrl} target="_blank" className="text-blue-500 hover:underline">
+              이동
+            </Link>
+          );
 
-      case "actions":
-        return (
-          <BiSolidTrashAlt
-            className="cursor-pointe text-gray-600 hover:text-red-600"
-            onClick={() => {
-              if (confirm("정말로 삭제하시겠습니까?")) deleteProductMutate(item.id);
-            }}
-          />
-        );
+        case "actions":
+          return (
+            <BiSolidTrashAlt
+              className="cursor-pointe text-gray-600 hover:text-red-600"
+              onClick={() => {
+                if (confirm("정말로 삭제하시겠습니까?")) deleteProductMutate(item.id);
+              }}
+            />
+          );
 
-      default:
-        return cellValue as string;
-    }
-  }, []);
+        default:
+          return cellValue as string;
+      }
+    },
+    [deleteProductMutate]
+  );
 
   return (
     <Wrapper title="상품 관리">
