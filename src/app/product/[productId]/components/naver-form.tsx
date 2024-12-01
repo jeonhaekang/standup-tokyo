@@ -220,7 +220,10 @@ export const NaverForm = () => {
         labelPlacement="outside"
         placeholder="배송료를 입력해주세요."
         {...getErrorProps("deliveryPrice")}
-        {...form.register("deliveryPrice", { required: { value: true, message: "배송료를 입력해주세요." } })}
+        {...form.register("deliveryPrice", {
+          required: { value: true, message: "배송료를 입력해주세요." },
+          max: { value: 100000, message: "최대 10만원까지 입력할 수 있습니다." },
+        })}
       />
 
       <Input
@@ -232,6 +235,7 @@ export const NaverForm = () => {
         {...getErrorProps("deliveryReturnPrice")}
         {...form.register("deliveryReturnPrice", {
           required: { value: true, message: "환불 배송료를 입력해주세요." },
+          max: { value: 100000, message: "최대 10만원까지 입력할 수 있습니다." },
         })}
       />
 
@@ -244,6 +248,7 @@ export const NaverForm = () => {
         {...getErrorProps("deliveryExchangePrice")}
         {...form.register("deliveryExchangePrice", {
           required: { value: true, message: "교환 배송료를 입력해주세요." },
+          max: { value: 100000, message: "최대 10만원까지 입력할 수 있습니다." },
         })}
       />
 
