@@ -33,7 +33,7 @@ export const NaverForm = () => {
         defaultValue={product.status}
         orientation="horizontal"
         classNames={{ label: "text-sm text-gray-800" }}
-        {...form.register("status")}
+        onChange={({ target: { value } }) => form.setValue("status", value)}
       >
         {status.map((label) => (
           <Radio key={label} value={label}>
@@ -47,7 +47,7 @@ export const NaverForm = () => {
         defaultValue={product.taxStatus}
         orientation="horizontal"
         classNames={{ label: "text-sm text-gray-800" }}
-        {...form.register("taxStatus", { required: true })}
+        onChange={({ target: { value } }) => form.setValue("taxStatus", value)}
       >
         {taxStatus.map((label) => (
           <Radio key={label} value={label}>
@@ -117,8 +117,7 @@ export const NaverForm = () => {
         defaultValue={product.optionStatus}
         orientation="horizontal"
         classNames={{ label: "text-sm text-gray-800" }}
-        {...getErrorProps("optionStatus")}
-        {...form.register("optionStatus", { required: true })}
+        onChange={({ target: { value } }) => form.setValue("optionStatus", value)}
       >
         {optionStatus.map((label) => (
           <Radio key={label} value={label}>
@@ -165,7 +164,7 @@ export const NaverForm = () => {
         defaultValue={product.deliveryType}
         orientation="horizontal"
         classNames={{ label: "text-sm text-gray-800" }}
-        {...form.register("deliveryType")}
+        onChange={({ target: { value } }) => form.setValue("deliveryType", value)}
       >
         {deliveryType.map((label) => (
           <Radio key={label} value={label}>
@@ -179,7 +178,7 @@ export const NaverForm = () => {
         defaultValue={product.deliveryOption}
         orientation="horizontal"
         classNames={{ label: "text-sm text-gray-800" }}
-        {...form.register("deliveryOption")}
+        onChange={({ target: { value } }) => form.setValue("deliveryOption", value)}
       >
         {deliveryOption.map((label) => (
           <Radio key={label} value={label}>
@@ -193,7 +192,7 @@ export const NaverForm = () => {
         defaultValue={product.deliveryPaymentType}
         orientation="horizontal"
         classNames={{ label: "text-sm text-gray-800" }}
-        {...form.register("deliveryPaymentType")}
+        onChange={({ target: { value } }) => form.setValue("deliveryPaymentType", value)}
       >
         {deliveryPaymentType.map((label) => (
           <Radio key={label} value={label}>

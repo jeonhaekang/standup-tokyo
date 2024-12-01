@@ -2,20 +2,33 @@
 
 import { deleteProduct, getAllProduct } from "@/apis/product";
 import { Wrapper } from "@/components/Wrapper";
-import { Image, Spinner, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@nextui-org/react";
+import { findLastRowWithData, setCellValues } from "@/utils/excel";
+import {
+  Button,
+  Image,
+  Selection,
+  Spinner,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+} from "@nextui-org/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import dayjs from "dayjs";
+import { saveAs } from "file-saver";
 import Link from "next/link";
-import { Key, useCallback } from "react";
+import { Key, useCallback, useState } from "react";
 import { NonUndefined } from "react-hook-form";
 import { BiSolidTrashAlt } from "react-icons/bi";
 import { toast } from "react-toastify";
+import * as XLSX from "xlsx";
 
 const columnWidths = {
   id: "w-16",
   images: "w-20",
-  title: "w-auto",
   price: "w-24",
   createdAt: "w-40",
   url: "w-20",
@@ -24,6 +37,8 @@ const columnWidths = {
 
 export default function Product() {
   const queryClient = useQueryClient();
+
+  const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
 
   const { data: products, isLoading } = useQuery({
     queryKey: ["products"],
@@ -38,6 +53,66 @@ export default function Product() {
       queryClient.invalidateQueries({ queryKey: ["products"] });
     },
   });
+
+  const exportNaverProduct = async () => {
+    if (!products) return;
+
+    const selectedProductId =
+      selectedKeys === "all" ? products?.map((product) => String(product.id)) : [...selectedKeys];
+
+    if (selectedProductId?.length === 0) {
+      return toast("상품을 선택해주세요.", { type: "error" });
+    }
+    // 엑셀 데이터 로드
+    const response = await fetch("/templates/naver_template.xlsx");
+    const arrayBuffer = await response.arrayBuffer();
+
+    const workbook = XLSX.read(arrayBuffer, { type: "array" });
+    const sheetName = workbook.SheetNames[0];
+    const workSheet = workbook.Sheets[sheetName];
+
+    // 데이터 추가
+    const lastRow = findLastRowWithData(workSheet);
+
+    console.log(lastRow);
+
+    products.forEach((product, index) => {
+      const r = index + 2;
+
+      setCellValues(workSheet, [
+        { r, c: 1, value: product.categoryCode },
+        { r, c: 2, value: product.title },
+        { r, c: 3, value: product.status },
+        { r, c: 4, value: product.price },
+        { r, c: 5, value: product.taxStatus },
+        { r, c: 6, value: product.inventoryCount ?? "" },
+        { r, c: 7, value: product.optionStatus },
+        { r, c: 8, value: product.optionName },
+        { r, c: 9, value: product.optionValues },
+        { r, c: 11, value: product.optionInventoryCount },
+        { r, c: 17, value: product.mainImage },
+        { r, c: 18, value: product.subImages },
+        { r, c: 19, value: product.description },
+        { r, c: 20, value: product.brand },
+        { r, c: 24, value: product.originCode },
+        { r, c: 25, value: product.importCompany },
+        { r, c: 30, value: product.deliveryType },
+        { r, c: 31, value: product.deliveryCode },
+        { r, c: 32, value: product.deliveryOption },
+        { r, c: 33, value: product.deliveryPrice },
+        { r, c: 34, value: product.deliveryPaymentType },
+        { r, c: 41, value: product.deliveryReturnPrice },
+        { r, c: 42, value: product.deliveryExchangePrice },
+        { r, c: 51, value: product.AsPhone },
+        { r, c: 52, value: product.AsDescription },
+      ]);
+    });
+
+    //  엑셀 다운로드
+    const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+    const blob = new Blob([excelBuffer], { type: "application/octet-stream" });
+    saveAs(blob, "naver_product.xlsx");
+  };
 
   const renderCell = useCallback((item: NonUndefined<typeof products>[number], columnKey: Key) => {
     const cellValue = item[columnKey as keyof typeof item];
@@ -96,11 +171,15 @@ export default function Product() {
   return (
     <Wrapper title="상품 관리">
       <Table
-        layout="fixed"
+        aria-label="product-table"
         removeWrapper
         isHeaderSticky
+        selectionMode="multiple"
+        selectedKeys={selectedKeys}
+        onSelectionChange={setSelectedKeys}
         classNames={{
           base: "max-h-[calc(100vh-65px)] overflow-y-auto",
+          th: "first:w-[50px] first:rounded-none",
         }}
       >
         <TableHeader
@@ -138,6 +217,10 @@ export default function Product() {
           )}
         </TableBody>
       </Table>
+
+      <Button className="fixed bottom-4 right-4" color="success" onClick={exportNaverProduct}>
+        네이버 상품리스트 추출
+      </Button>
     </Wrapper>
   );
 }

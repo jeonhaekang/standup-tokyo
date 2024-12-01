@@ -1,5 +1,5 @@
 import { supabase } from "@/configs/supabase";
-import { OptionTable, ProductTable } from "@/types/common";
+import { ProductTable } from "@/types/common";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
 
@@ -25,16 +25,6 @@ export const updateProduct = async ({ id, product }: { id: number; product: Prod
 
 export const deleteProduct = async (productId: string | number) => {
   const { error } = await supabase.from("products").delete().eq("id", productId);
-  if (error) throw error;
-};
-
-export const deleteOption = async (optionId: number) => {
-  const { error } = await supabase.from("productOptions").delete().eq("id", optionId);
-  if (error) throw error;
-};
-
-export const insertOption = async (data: OptionTable["Insert"]) => {
-  const { error } = await supabase.from("productOptions").insert(data);
   if (error) throw error;
 };
 
