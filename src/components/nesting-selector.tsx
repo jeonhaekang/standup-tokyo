@@ -142,9 +142,15 @@ export const NestingSelector = forwardRef(
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="검색어를 입력해주세요."
             className="w-full p-2 border-none rounded text-sm outline-none"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleSearch();
+              }
+            }}
+            onChange={(e) => setSearchQuery(e.target.value)}
           />
 
           <Button type="button" color="primary" variant="flat" className="rounded-none" onPress={handleSearch}>
