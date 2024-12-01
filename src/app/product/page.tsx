@@ -173,8 +173,8 @@ export default function Product() {
             value: `
           <div style="text-align:center; font-size:16px;">
             <div>${imageToTag}</div>
-            <div style="margin-top:16px">${product.description}</div>
-            <div style="margin-top:16px">
+            <div style="margin-top:100px">${product.description}</div>
+            <div style="margin-top:200px">
               <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
                 <img src="https://chpkevscjwfpjwanpmow.supabase.co/storage/v1/object/public/product/images/information.png" class="se-image-resource"/>
               </div>
