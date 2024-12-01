@@ -3,9 +3,8 @@
 import { openai } from "@/configs/openai";
 import { Button, Card, CardBody, CardHeader, Checkbox } from "@nextui-org/react";
 import { useMutation } from "@tanstack/react-query";
-import parse from "html-react-parser";
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { BiClipboard } from "react-icons/bi";
 import "react-quill/dist/quill.snow.css";
 import { toast } from "react-toastify";
@@ -20,7 +19,7 @@ const friendlyPrompt = `${defaultPrompt} 친근하게 번역하지만 존댓말�
 export const DescriptionForm = () => {
   const {
     product: { description, originDescription },
-    form: { setValue, register },
+    form: { setValue },
   } = useProduct();
 
   const [useFriendly, setUseFriendly] = useState(false);
@@ -46,10 +45,6 @@ export const DescriptionForm = () => {
     },
     onError: () => toast("번역에 실패하였습니다.", { type: "error" }),
   });
-
-  const _description = useMemo(() => description ?? "번역된 설명글이 없습니다.", []);
-
-  console.log(_description);
 
   return (
     <div className="flex flex-col gap-4">
@@ -77,17 +72,22 @@ export const DescriptionForm = () => {
         <Card shadow="sm">
           <CardHeader className="p-0 relative">
             <button
+              type="button"
               className="absolute top-4 right-4 bg-gray-200/50 hover:bg-gray-500/50 p-2 rounded-lg text-gray-600 hover:text-gray-800 transition"
               onClick={async () => {
-                await navigator.clipboard.writeText(_description);
-                toast("복사하였습니다!", { type: "success" });
+                if (description) {
+                  await navigator.clipboard.writeText(description);
+                  toast("복사하였습니다!", { type: "success" });
+                } else {
+                  toast("설명글을 입력해주세요.", { type: "error" });
+                }
               }}
             >
               <BiClipboard />
             </button>
           </CardHeader>
           <CardBody>
-            <div>{parse(_description)}</div>
+            <ReactQuill theme="bubble" value={description} onChange={(value) => setValue("description", value)} />
           </CardBody>
         </Card>
       </div>
