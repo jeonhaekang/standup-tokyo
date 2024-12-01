@@ -111,7 +111,7 @@ export default function Product() {
           .map((url) => getImageFileName(url))
           .join("\n") ?? "";
 
-      const imageToTag = [getImageFileName(product.mainImage), ...(product.subImages?.split("\n") ?? [])]
+      const imageToTag = [mainImageUrls, ...(product.subImages?.split("\n") ?? [])]
         .map(
           (url) => `
           <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
