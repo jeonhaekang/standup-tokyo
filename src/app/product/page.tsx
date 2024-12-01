@@ -109,12 +109,14 @@ export default function Product() {
           .map((url) => getImageFileName(url))
           .join("\n") ?? "";
 
-      const imageToTag = [mainImageUrls, ...(product.subImages?.split("\n") ?? [])].map(
-        (url) => `
+      const imageToTag = [mainImageUrls, ...(product.subImages?.split("\n") ?? [])]
+        .map(
+          (url) => `
           <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
             <img src="${url}" class="se-image-resource"/>
           </div>`
-      ).join("");
+        )
+        .join("");
 
       setCellValues(workSheet, [
         { r, c: 1, value: product.categoryCode },
@@ -129,7 +131,20 @@ export default function Product() {
         { r, c: 11, value: product.optionInventoryCount },
         { r, c: 17, value: getImageFileName(product.mainImage) },
         { r, c: 18, value: subImageNames },
-        { r, c: 19, value: `<div style="text-align:center; font-size:16px;"><div>${imageToTag}</div> ${product.description}</div>` },
+        {
+          r,
+          c: 19,
+          value: `
+          <div style="text-align:center; font-size:16px;">
+            <div>${imageToTag}</div>
+            <div style="margin-top:16px">${product.description}</div>
+            <div style="margin-top:16px">
+              <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
+                <img src="https://chpkevscjwfpjwanpmow.supabase.co/storage/v1/object/public/product/images/information.png" class="se-image-resource"/>
+              </div>
+            </div>
+          </div>`,
+        },
         { r, c: 20, value: product.brand },
         { r, c: 24, value: product.originCode },
         { r, c: 25, value: product.importCompany },
