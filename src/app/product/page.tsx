@@ -109,6 +109,13 @@ export default function Product() {
           .map((url) => getImageFileName(url))
           .join("\n") ?? "";
 
+      const imageToTag = [mainImageUrls, ...(product.subImages?.split("\n") ?? [])].map(
+        (url) => `
+          <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
+            <img src="${url}" class="se-image-resource"/>
+          </div>`
+      ).join("");
+
       setCellValues(workSheet, [
         { r, c: 1, value: product.categoryCode },
         { r, c: 2, value: product.title },
@@ -122,7 +129,7 @@ export default function Product() {
         { r, c: 11, value: product.optionInventoryCount },
         { r, c: 17, value: getImageFileName(product.mainImage) },
         { r, c: 18, value: subImageNames },
-        { r, c: 19, value: product.description },
+        { r, c: 19, value: `<div style="text-align:center; font-size:16px;"><div>${imageToTag}</div> ${product.description}</div>` },
         { r, c: 20, value: product.brand },
         { r, c: 24, value: product.originCode },
         { r, c: 25, value: product.importCompany },
