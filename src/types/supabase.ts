@@ -42,11 +42,11 @@ export type Database = {
           categoryCode: string | null
           createdAt: string
           deliveryCode: string
-          deliveryExchangePrice: string | null
+          deliveryExchangePrice: string
           deliveryOption: string
           deliveryPaymentType: string
           deliveryPrice: string | null
-          deliveryReturnPrice: string | null
+          deliveryReturnPrice: string
           deliveryType: string
           description: string | null
           id: number
@@ -76,11 +76,11 @@ export type Database = {
           categoryCode?: string | null
           createdAt?: string
           deliveryCode?: string
-          deliveryExchangePrice?: string | null
+          deliveryExchangePrice?: string
           deliveryOption?: string
           deliveryPaymentType?: string
           deliveryPrice?: string | null
-          deliveryReturnPrice?: string | null
+          deliveryReturnPrice?: string
           deliveryType?: string
           description?: string | null
           id?: number
@@ -110,11 +110,11 @@ export type Database = {
           categoryCode?: string | null
           createdAt?: string
           deliveryCode?: string
-          deliveryExchangePrice?: string | null
+          deliveryExchangePrice?: string
           deliveryOption?: string
           deliveryPaymentType?: string
           deliveryPrice?: string | null
-          deliveryReturnPrice?: string | null
+          deliveryReturnPrice?: string
           deliveryType?: string
           description?: string | null
           id?: number
