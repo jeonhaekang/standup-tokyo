@@ -237,7 +237,7 @@ export default function Product() {
         onSelectionChange={setSelectedKeys}
         classNames={{
           base: "max-h-[calc(100vh-65px)] overflow-y-auto",
-          th: "first:w-[50px] first:rounded-none",
+          th: "first:w-[50px] first:rounded-none last:rounded-none",
         }}
       >
         <TableHeader
@@ -252,16 +252,7 @@ export default function Product() {
           ]}
         >
           {(column) => (
-            <TableColumn
-              key={column.key}
-              className={clsx([columnWidths[column.key as keyof typeof columnWidths]])}
-              style={{
-                borderEndStartRadius: 0,
-                borderStartStartRadius: 0,
-                borderStartEndRadius: 0,
-                borderEndEndRadius: 0,
-              }}
-            >
+            <TableColumn key={column.key} className={clsx([columnWidths[column.key as keyof typeof columnWidths]])}>
               {column.label}
             </TableColumn>
           )}
