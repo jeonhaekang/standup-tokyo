@@ -19,7 +19,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import dayjs from "dayjs";
-// import { saveAs } from "file-saver";
+import { saveAs } from "file-saver";
 import JSZip from "jszip";
 import Link from "next/link";
 import { Key, useCallback, useState } from "react";
@@ -27,6 +27,31 @@ import { NonUndefined } from "react-hook-form";
 import { BiSolidTrashAlt } from "react-icons/bi";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
+
+const requiredKeys = [
+  "categoryCode",
+  "status",
+  "title",
+  "price",
+  "taxStatus",
+  "optionStatus",
+  "optionName",
+  "optionValues",
+  "mainImage",
+  "description",
+  "brand",
+  "originCode",
+  "importCompany",
+  "deliveryType",
+  "deliveryCode",
+  "deliveryOption",
+  "deliveryPrice",
+  "deliveryPaymentType",
+  "deliveryReturnPrice",
+  "deliveryExchangePrice",
+  "AsPhone",
+  "AsDescription",
+] as const;
 
 const columnWidths = {
   id: "w-16",
@@ -73,70 +98,79 @@ export default function Product() {
 
     const _selectedProduct = products.filter((product) => selectedProductId.includes(String(product.id)));
 
-    // 이미지 다운로드 처리
-    const zip = new JSZip();
-    const imgFolder = zip.folder("images") as JSZip;
+    try {
+      _selectedProduct.forEach((product) => {
+        requiredKeys.forEach((key) => {
+          if (!product[key]) {
+            throw new Error(`입력되지 않은 정보가 있습니다.\n${product.title ?? product.originTitle}`);
+          }
+        });
+      });
 
-    const mainImageUrls = _selectedProduct.map((product) => product.mainImage);
-    const subImageUrls = _selectedProduct.flatMap((product) => product.subImages?.split("\n") ?? []);
+      // 이미지 다운로드 처리
+      const zip = new JSZip();
+      const imgFolder = zip.folder("images") as JSZip;
 
-    const imageUrls = [...mainImageUrls, ...subImageUrls];
+      const mainImageUrls = _selectedProduct.map((product) => product.mainImage);
+      const subImageUrls = _selectedProduct.flatMap((product) => product.subImages?.split("\n") ?? []);
 
-    const downloadPromises = imageUrls.map(async (url) => {
-      const response = await fetch(url);
+      const imageUrls = [...mainImageUrls, ...subImageUrls];
 
-      const blob = await response.blob();
-      const jpgBlob = await convertImageToJpg(blob);
+      const downloadPromises = imageUrls.map(async (url) => {
+        const response = await fetch(url);
 
-      imgFolder.file(getImageFileName(url), jpgBlob);
-    });
+        const blob = await response.blob();
+        const jpgBlob = await convertImageToJpg(blob);
 
-    await Promise.all(downloadPromises);
+        imgFolder.file(getImageFileName(url), jpgBlob);
+      });
 
-    // 엑셀 데이터 로드
-    const response = await fetch("/templates/naver_template.xlsx");
-    const arrayBuffer = await response.arrayBuffer();
+      await Promise.all(downloadPromises);
 
-    const workbook = XLSX.read(arrayBuffer, { type: "array" });
-    const sheetName = workbook.SheetNames[0];
-    const workSheet = workbook.Sheets[sheetName];
+      // 엑셀 데이터 로드
+      const response = await fetch("/templates/naver_template.xlsx");
+      const arrayBuffer = await response.arrayBuffer();
 
-    // 데이터 추가
-    _selectedProduct.forEach((product, index) => {
-      const r = index + 2;
+      const workbook = XLSX.read(arrayBuffer, { type: "array" });
+      const sheetName = workbook.SheetNames[0];
+      const workSheet = workbook.Sheets[sheetName];
 
-      const subImageNames =
-        product.subImages
-          ?.split("\n")
-          .map((url) => getImageFileName(url))
-          .join("\n") ?? "";
+      // 데이터 추가
+      _selectedProduct.forEach((product, index) => {
+        const r = index + 2;
 
-      const imageToTag = [product.mainImage, ...(product.subImages?.split("\n") ?? [])]
-        .map(
-          (url) => `
+        const subImageNames =
+          product.subImages
+            ?.split("\n")
+            .map((url) => getImageFileName(url))
+            .join("\n") ?? "";
+
+        const imageToTag = [product.mainImage, ...(product.subImages?.split("\n") ?? [])]
+          .map(
+            (url) => `
           <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
             <img src="${url}" class="se-image-resource"/>
           </div>`
-        )
-        .join("");
+          )
+          .join("");
 
-      setCellValues(workSheet, [
-        { r, c: 1, value: product.categoryCode },
-        { r, c: 2, value: product.title },
-        { r, c: 3, value: product.status },
-        { r, c: 4, value: product.price },
-        { r, c: 5, value: product.taxStatus },
-        { r, c: 6, value: product.inventoryCount ?? "" },
-        { r, c: 7, value: product.optionStatus },
-        { r, c: 8, value: product.optionName },
-        { r, c: 9, value: product.optionValues },
-        { r, c: 11, value: product.optionInventoryCount },
-        { r, c: 17, value: getImageFileName(product.mainImage) },
-        { r, c: 18, value: subImageNames },
-        {
-          r,
-          c: 19,
-          value: `
+        setCellValues(workSheet, [
+          { r, c: 1, value: product.categoryCode },
+          { r, c: 2, value: product.title },
+          { r, c: 3, value: product.status },
+          { r, c: 4, value: product.price },
+          { r, c: 5, value: product.taxStatus },
+          { r, c: 6, value: product.inventoryCount ?? "" },
+          { r, c: 7, value: product.optionStatus },
+          { r, c: 8, value: product.optionName },
+          { r, c: 9, value: product.optionValues },
+          { r, c: 11, value: product.optionInventoryCount },
+          { r, c: 17, value: getImageFileName(product.mainImage) },
+          { r, c: 18, value: subImageNames },
+          {
+            r,
+            c: 19,
+            value: `
           <div style="text-align:center; font-size:16px;">
             <div>${imageToTag}</div>
             <div style="margin-top:16px">${product.description}</div>
@@ -146,32 +180,36 @@ export default function Product() {
               </div>
             </div>
           </div>`,
-        },
-        { r, c: 20, value: product.brand },
-        { r, c: 24, value: product.originCode },
-        { r, c: 25, value: product.importCompany },
-        { r, c: 30, value: product.deliveryType },
-        { r, c: 31, value: product.deliveryCode },
-        { r, c: 32, value: product.deliveryOption },
-        { r, c: 33, value: product.deliveryPrice },
-        { r, c: 34, value: product.deliveryPaymentType },
-        { r, c: 41, value: product.deliveryReturnPrice },
-        { r, c: 42, value: product.deliveryExchangePrice },
-        { r, c: 51, value: product.AsPhone },
-        { r, c: 52, value: product.AsDescription },
-      ]);
-    });
+          },
+          { r, c: 20, value: product.brand },
+          { r, c: 24, value: product.originCode },
+          { r, c: 25, value: product.importCompany },
+          { r, c: 30, value: product.deliveryType },
+          { r, c: 31, value: product.deliveryCode },
+          { r, c: 32, value: product.deliveryOption },
+          { r, c: 33, value: product.deliveryPrice },
+          { r, c: 34, value: product.deliveryPaymentType },
+          { r, c: 41, value: product.deliveryReturnPrice },
+          { r, c: 42, value: product.deliveryExchangePrice },
+          { r, c: 51, value: product.AsPhone },
+          { r, c: 52, value: product.AsDescription },
+        ]);
+      });
 
-    // 이미지 다운로드
+      // 이미지 다운로드
 
-    // 엑셀 다운로드
-    const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
-    const blob = new Blob([excelBuffer], { type: "application/octet-stream" });
+      // 엑셀 다운로드
+      const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+      const blob = new Blob([excelBuffer], { type: "application/octet-stream" });
 
-    zip.file("data.xlsx", blob);
-    const zipBlob = await zip.generateAsync({ type: "blob" });
+      zip.file("data.xlsx", blob);
+      const zipBlob = await zip.generateAsync({ type: "blob" });
 
-    // saveAs(zipBlob, "products.zip");
+      saveAs(zipBlob, "products.zip");
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "알 수 없는 오류가 발생했습니다.";
+      toast(errorMessage, { type: "error" });
+    }
   };
 
   const renderCell = useCallback((item: NonUndefined<typeof products>[number], columnKey: Key) => {
