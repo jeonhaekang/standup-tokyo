@@ -11,7 +11,7 @@ export const ThumbnailForm = () => {
 
   const handleChangeMainImage = (imageUrl: string) => {
     form.setValue("mainImage", imageUrl);
-    form.setValue("subImages", [mainImage, ...removeValueInArray(subImages?.split(",") ?? [], imageUrl)].join(","));
+    form.setValue("subImages", [mainImage, ...removeValueInArray(subImages?.split("\n") ?? [], imageUrl)].join("\n"));
   };
 
   return (
@@ -24,7 +24,7 @@ export const ThumbnailForm = () => {
         <AspectImage src={mainImage} alt="product-image" />
       </div>
 
-      {subImages?.split(",").map((url) => (
+      {subImages?.split("\n").map((url) => (
         <button key={url} onClick={() => handleChangeMainImage(url)}>
           <AspectImage src={url} alt="product-image" />
         </button>
