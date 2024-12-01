@@ -121,7 +121,14 @@ const SortableImage = ({
 
       {showButtons && !isMain && (
         <div className="absolute bottom-2 w-full flex flex-col gap-2 px-2">
-          <Button size="sm" color="danger" className="opacity-70" onPress={onDelete}>
+          <Button
+            size="sm"
+            color="danger"
+            className="opacity-70"
+            onPress={() => {
+              if (confirm("이미지를 삭제하시겠습니까?")) onDelete();
+            }}
+          >
             이미지 삭제
           </Button>
         </div>

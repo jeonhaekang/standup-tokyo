@@ -19,7 +19,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import dayjs from "dayjs";
-import { saveAs } from "file-saver";
+// import { saveAs } from "file-saver";
 import JSZip from "jszip";
 import Link from "next/link";
 import { Key, useCallback, useState } from "react";
@@ -111,7 +111,7 @@ export default function Product() {
           .map((url) => getImageFileName(url))
           .join("\n") ?? "";
 
-      const imageToTag = [mainImageUrls, ...(product.subImages?.split("\n") ?? [])]
+      const imageToTag = [product.mainImage, ...(product.subImages?.split("\n") ?? [])]
         .map(
           (url) => `
           <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
@@ -171,7 +171,7 @@ export default function Product() {
     zip.file("data.xlsx", blob);
     const zipBlob = await zip.generateAsync({ type: "blob" });
 
-    saveAs(zipBlob, "products.zip");
+    // saveAs(zipBlob, "products.zip");
   };
 
   const renderCell = useCallback((item: NonUndefined<typeof products>[number], columnKey: Key) => {
