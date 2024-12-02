@@ -6,6 +6,11 @@ import { getFileExtension } from "@/utils/common";
 import { setCellValues } from "@/utils/excel";
 import {
   Button,
+  Chip,
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
   Image,
   Selection,
   Spinner,
@@ -21,10 +26,9 @@ import clsx from "clsx";
 import dayjs from "dayjs";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
-import Link from "next/link";
-import { Key, useCallback, useState } from "react";
+import { Key, useCallback, useMemo, useState } from "react";
 import { NonUndefined } from "react-hook-form";
-import { BiSolidTrashAlt } from "react-icons/bi";
+import { BiDotsVerticalRounded } from "react-icons/bi";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 
@@ -57,8 +61,8 @@ const columnWidths = {
   id: "w-16",
   images: "w-20",
   price: "w-24",
+  naver: "w-24",
   createdAt: "w-40",
-  url: "w-20",
   actions: "w-20",
 } as const;
 
@@ -81,13 +85,25 @@ export default function Product() {
     },
   });
 
-  const exportNaverProduct = async () => {
-    if (!products) return;
+  const selectedProduct = useMemo(() => {
+    if (!products) return [];
 
     const selectedProductId =
       selectedKeys === "all" ? products?.map((product) => String(product.id)) : [...selectedKeys];
 
-    if (selectedProductId?.length === 0) {
+    const _selectedProduct = products.filter((product) => selectedProductId.includes(String(product.id)));
+
+    return _selectedProduct;
+  }, [products, selectedKeys]);
+
+  const checkNaverFormValidation = useCallback((product: NonUndefined<typeof products>[number]) => {
+    return requiredKeys.find((key) => !product[key]);
+  }, []);
+
+  const exportNaverProduct = async () => {
+    if (!products) return;
+
+    if (selectedProduct.length === 0) {
       return toast("상품을 선택해주세요.", { type: "error" });
     }
 
@@ -96,23 +112,19 @@ export default function Product() {
       return `${url.split("/")[url.split("/").length - 1].replace(fileExtension, "")}.jpg`;
     };
 
-    const _selectedProduct = products.filter((product) => selectedProductId.includes(String(product.id)));
-
     try {
-      _selectedProduct.forEach((product) => {
-        requiredKeys.forEach((key) => {
-          if (!product[key]) {
-            throw new Error(`입력되지 않은 정보가 있습니다.\n${product.title ?? product.originTitle}`);
-          }
-        });
+      selectedProduct.forEach((product) => {
+        if (checkNaverFormValidation(product)) {
+          throw new Error(`입력되지 않은 정보가 있습니다.\n${product.title ?? product.originTitle}`);
+        }
       });
 
       // 이미지 다운로드 처리
       const zip = new JSZip();
       const imgFolder = zip.folder("images") as JSZip;
 
-      const mainImageUrls = _selectedProduct.map((product) => product.mainImage);
-      const subImageUrls = _selectedProduct.flatMap((product) => product.subImages?.split("\n") ?? []);
+      const mainImageUrls = selectedProduct.map((product) => product.mainImage);
+      const subImageUrls = selectedProduct.flatMap((product) => product.subImages?.split("\n") ?? []);
 
       const imageUrls = [...mainImageUrls, ...subImageUrls];
 
@@ -136,7 +148,7 @@ export default function Product() {
       const workSheet = workbook.Sheets[sheetName];
 
       // 데이터 추가
-      _selectedProduct.forEach((product, index) => {
+      selectedProduct.forEach((product, index) => {
         const r = index + 2;
 
         const subImageNames =
@@ -221,12 +233,16 @@ export default function Product() {
       switch (columnKey) {
         case "images":
           return (
-            <Image src={mainImage} alt="product_image" className="object-contain min-w-14 max-w-14 min-h-14 max-h-14" />
+            <Image
+              src={mainImage}
+              alt="product_image"
+              className="object-contain min-w-14 max-w-14 min-h-14 max-h-14 pointer-events-auto"
+            />
           );
 
         case "title":
           return (
-            <Link href={`product/${item.id}`} className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1">
               <p className="text-xs text-gray-500">{item.source}</p>
               <p className="truncate">{title ?? originTitle}</p>
 
@@ -236,37 +252,57 @@ export default function Product() {
                   {optionValues.split(",").length > 3 && <span>+{optionValues.split(",").length - 3}</span>}
                 </div>
               )}
-            </Link>
+            </div>
           );
 
         case "price":
           return Number(item.price).toLocaleString();
 
+        case "naver":
+          const validation = checkNaverFormValidation(item);
+
+          return (
+            <Chip variant="flat" color={validation ? "warning" : "primary"}>
+              {validation ? "미입력" : "입력"}
+            </Chip>
+          );
+
         case "createdAt":
           return dayjs(item.createdAt).format("YYYY. MM. DD. HH:mm");
 
-        case "url":
-          return (
-            <Link href={item.originUrl} target="_blank" className="text-blue-500 hover:underline">
-              이동
-            </Link>
-          );
-
         case "actions":
           return (
-            <BiSolidTrashAlt
-              className="cursor-pointe text-gray-600 hover:text-red-600"
-              onClick={() => {
-                if (confirm("정말로 삭제하시겠습니까?")) deleteProductMutate(item.id);
-              }}
-            />
+            <Dropdown>
+              <DropdownTrigger>
+                <Button isIconOnly size="sm" variant="light" className="text-lg">
+                  <BiDotsVerticalRounded />
+                </Button>
+              </DropdownTrigger>
+
+              <DropdownMenu variant="light">
+                <DropdownItem href={`product/${item.id}`}>상품 수정</DropdownItem>
+
+                <DropdownItem href={item.originUrl} target="_blank">
+                  원본 페이지 이동
+                </DropdownItem>
+
+                <DropdownItem
+                  color="danger"
+                  onClick={() => {
+                    if (confirm("정말로 삭제하시겠습니까?")) deleteProductMutate(item.id);
+                  }}
+                >
+                  상품 삭제
+                </DropdownItem>
+              </DropdownMenu>
+            </Dropdown>
           );
 
         default:
           return cellValue as string;
       }
     },
-    [deleteProductMutate]
+    [checkNaverFormValidation, deleteProductMutate]
   );
 
   return (
@@ -289,8 +325,8 @@ export default function Product() {
             { key: "images", label: "썸네일" },
             { key: "title", label: "제목" },
             { key: "price", label: "가격(円)" },
+            { key: "naver", label: "네이버" },
             { key: "createdAt", label: "생성일" },
-            { key: "url", label: "링크" },
             { key: "actions", label: "동작" },
           ]}
         >
