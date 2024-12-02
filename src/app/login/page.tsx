@@ -1,7 +1,7 @@
 "use client";
 
+import { supabase } from "@/configs/supabase";
 import { Button, Card, CardBody, Input } from "@nextui-org/react";
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -15,8 +15,6 @@ interface Account {
 export default function Login() {
   const router = useRouter();
   const { register, handleSubmit } = useForm<{ email: string; password: string }>();
-
-  const supabase = createClientComponentClient();
 
   const { mutate: loginMutate } = useMutation({
     mutationFn: async (account: Account) => {
