@@ -11,7 +11,7 @@ const NotoSansJP = Noto_Sans_JP({
 });
 
 export const metadata: Metadata = {
-  title: "standup-tokyo",
+  title: "스탠드업 도쿄",
   icons: {
     icon: "/favicon.png",
   },
