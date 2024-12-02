@@ -12,6 +12,9 @@ const NotoSansJP = Noto_Sans_JP({
 
 export const metadata: Metadata = {
   title: "standup-tokyo",
+  icons: {
+    icon: "/favicon.png",
+  },
 };
 
 export default function RootLayout({
