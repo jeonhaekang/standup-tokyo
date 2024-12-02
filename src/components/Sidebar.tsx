@@ -12,6 +12,8 @@ const PAGES = [
 export const Sidebar = () => {
   const pathname = usePathname();
 
+  if (pathname === "/login") return null;
+
   return (
     <div className="flex flex-col min-w-64 min-h-screen border-r-1">
       <h1 className="font-bold p-4">STANDUP TOKYO</h1>
