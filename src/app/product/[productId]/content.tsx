@@ -15,6 +15,7 @@ const ProductContext = createContext<
   | {
       product: Product;
       form: UseFormReturn<Product>;
+      getErrorProps: (keys: keyof Product) => { isInvalid: boolean; errorMessage: string | undefined } | undefined;
     }
   | undefined
 >(undefined);
@@ -26,8 +27,19 @@ export const Content = ({ product: _product }: { product: Product }) => {
 
   const product = form.watch();
 
+  const getErrorProps = (key: keyof Product) => {
+    const error = form.formState.errors[key];
+
+    if (error) {
+      return {
+        isInvalid: !!error,
+        errorMessage: error.message,
+      };
+    }
+  };
+
   return (
-    <ProductContext.Provider value={{ product, form }}>
+    <ProductContext.Provider value={{ product, form, getErrorProps }}>
       <div className="p-4">
         <Tabs>
           <Tab key="thumbnail" title="이미지">

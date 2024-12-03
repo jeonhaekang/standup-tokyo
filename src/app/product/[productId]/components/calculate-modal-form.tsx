@@ -1,0 +1,102 @@
+import {
+    Button,
+    Divider,
+    Input,
+    Modal,
+    ModalBody,
+    ModalContent,
+    ModalFooter,
+    ModalHeader,
+    useDisclosure,
+} from "@nextui-org/react";
+import { useForm } from "react-hook-form";
+import { BiSolidCalculator } from "react-icons/bi";
+import { useProduct } from "../content";
+
+interface CalculateForm {
+  rate: string;
+  delivery: string;
+  deliveryJapan: string;
+  margin: string;
+}
+
+export const CalculateModalForm = ({ isOpen, onOpenChange, onClose }: ReturnType<typeof useDisclosure>) => {
+  const {
+    product: { price },
+    form,
+  } = useProduct();
+
+  const { handleSubmit, register } = useForm<CalculateForm>();
+
+  return (
+    <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="sm">
+      <ModalContent>
+        {() => (
+          <form
+            onSubmit={handleSubmit(({ rate, delivery, deliveryJapan, margin }) => {
+              const _price = ((Number(price) + Number(margin) + Number(deliveryJapan)) / 100) * Number(rate);
+
+              form.setValue("naverPrice", String(_price - Number(delivery)));
+              form.setValue("deliveryPrice", delivery);
+
+              onClose();
+            })}
+          >
+            <ModalHeader>가격 계산</ModalHeader>
+
+            <ModalBody>
+              <div className="flex flex-col gap-4">
+                <Input isReadOnly type="number" label="상품 가격" value={price} isRequired labelPlacement="outside" />
+
+                <Input
+                  {...register("rate", { required: true })}
+                  type="number"
+                  label="환율"
+                  defaultValue="930"
+                  isRequired
+                  labelPlacement="outside"
+                  placeholder="환율을 입력해주세요."
+                />
+                <Input
+                  {...register("margin", { required: true })}
+                  type="number"
+                  label="마진"
+                  isRequired
+                  labelPlacement="outside"
+                  placeholder="마진을 입력해주세요."
+                  description="퍼센트가 아닌 엔화로 입력해주세요."
+                />
+                <Input
+                  {...register("deliveryJapan", { required: true })}
+                  type="number"
+                  label="국내 배송비"
+                  isRequired
+                  labelPlacement="outside"
+                  placeholder="국내 배송비를 입력해주세요."
+                />
+
+                <Divider />
+
+                <Input
+                  {...register("delivery", { required: true })}
+                  type="number"
+                  label="배송비"
+                  isRequired
+                  labelPlacement="outside"
+                  placeholder="배송비를 입력해주세요."
+                  description="스토어에 입력될 배송비입니다."
+                />
+              </div>
+            </ModalBody>
+
+            <ModalFooter>
+              <Button isIconOnly type="submit" color="primary" className="text-lg">
+                <BiSolidCalculator />
+              </Button>
+            </ModalFooter>
+          </form>
+        )}
+      </ModalContent>
+    </Modal>
+  );
+};
