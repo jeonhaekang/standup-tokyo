@@ -170,7 +170,7 @@ export default function Product() {
           { r, c: 1, value: product.categoryCode },
           { r, c: 2, value: product.title },
           { r, c: 3, value: product.status },
-          { r, c: 4, value: product.price },
+          { r, c: 4, value: product.naverPrice },
           { r, c: 5, value: product.taxStatus },
           { r, c: 6, value: product.inventoryCount ?? "" },
           { r, c: 7, value: product.optionStatus },
