@@ -1,7 +1,6 @@
 import { NestingSelector } from "@/components/nesting-selector";
 import { DELIVERY_CODE } from "@/constants/deliveryCode";
 import { ORIGIN_CODE } from "@/constants/originCode";
-import { ProductTable } from "@/types/common";
 import {
   Button,
   Divider,
@@ -13,7 +12,6 @@ import {
   Textarea,
   useDisclosure,
 } from "@nextui-org/react";
-import { useEffect } from "react";
 import { Controller } from "react-hook-form";
 import { BiSolidCalculator } from "react-icons/bi";
 import { useProduct } from "../content";
@@ -27,76 +25,9 @@ const deliveryType = ["택배‚ 소포‚ 등기", "직접배송(화물배달)"
 const deliveryOption = ["무료", "조건부 무료", "유료", "수량별", "구간별"] as const;
 const deliveryPaymentType = ["선결제", "착불"] as const;
 
-const generateDynamicCombinations = (input: string = "") => {
-  const categories = input.split("\n").map((line) => line.split(","));
-  const combinations: string[] = [];
-
-  const combine = (currentCombination: string[], depth: number): void => {
-    if (depth === categories.length) {
-      combinations.push(currentCombination.join(","));
-      return;
-    }
-
-    categories[depth].forEach((item) => {
-      combine([...currentCombination, item], depth + 1);
-    });
-  };
-
-  combine([], 0);
-  return combinations;
-};
-
 export const NaverForm = () => {
-  const { product, originProduct, form, getErrorProps } = useProduct();
+  const { product, form, getErrorProps } = useProduct();
   const calculateModal = useDisclosure();
-
-  const updateInventoryCount = (values: string[]): string => {
-    return Array.from({ length: values.length })
-      .map(() => 100)
-      .join("\n");
-  };
-
-  const parseInventoryFromOptionValues = (optionValues: string | undefined, defaultCount: number = 100): string => {
-    return (
-      optionValues
-        ?.split("\n")
-        .map((line) =>
-          line
-            .split(",")
-            .map(() => defaultCount)
-            .join(",")
-        )
-        .join("\n") ?? ""
-    );
-  };
-
-  const updateOptionValuesForStandalone = (product: ProductTable["Row"]) => {
-    form.setValue("optionValues", product.optionValues);
-    form.setValue("optionInventoryCount", parseInventoryFromOptionValues(product.optionValues ?? ""));
-  };
-
-  const updateOptionValuesForCombination = (product: ProductTable["Row"]) => {
-    const values = generateDynamicCombinations(product.optionValues ?? "");
-    form.setValue("optionValues", values.join("\n"));
-    form.setValue("optionInventoryCount", updateInventoryCount(values));
-  };
-
-  const updateProductOption = (value: string) => {
-    switch (value) {
-      case "단독형":
-        updateOptionValuesForStandalone(originProduct);
-        break;
-
-      case "조합형":
-        updateOptionValuesForCombination(originProduct);
-        break;
-    }
-  };
-
-  useEffect(() => {
-    if (!product.optionInventoryCount) updateProductOption(product.optionStatus);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   return (
     <div>
@@ -211,10 +142,7 @@ export const NaverForm = () => {
           defaultValue={product.optionStatus}
           orientation="horizontal"
           classNames={{ label: "text-sm text-gray-800" }}
-          onChange={({ target: { value } }) => {
-            updateProductOption(value);
-            form.setValue("optionStatus", value);
-          }}
+          onChange={({ target: { value } }) => form.setValue("optionStatus", value)}
         >
           {optionStatus.map((label) => (
             <Radio key={label} value={label}>
@@ -224,7 +152,6 @@ export const NaverForm = () => {
         </RadioGroup>
 
         <Textarea
-          value={product.optionName ?? ""}
           isRequired
           label="옵션명"
           labelPlacement="outside"
@@ -235,7 +162,6 @@ export const NaverForm = () => {
         />
 
         <Textarea
-          value={product.optionValues ?? ""}
           isRequired
           label="옵션 상세"
           labelPlacement="outside"
@@ -245,31 +171,16 @@ export const NaverForm = () => {
           {...form.register("optionValues", { required: { value: true, message: "옵션 상세를 입력해주세요." } })}
         />
 
-        <div>
-          <Textarea
-            value={product.optionInventoryCount ?? ""}
-            label="옵션 재고"
-            labelPlacement="outside"
-            placeholder={`ex)\n10,20\n30,40`}
-            description="재고 동기화는 조합형에서만 작동합니다."
-            {...getErrorProps("optionInventoryCount")}
-            {...form.register("optionInventoryCount", {
-              required: { value: true, message: "옵션 재고를 입력해주세요." },
-            })}
-          />
-
-          <button
-            type="button"
-            className="text-blue-500 text-xs"
-            onClick={() => {
-              if (product.optionStatus === "조합형") {
-                form.setValue("optionInventoryCount", updateInventoryCount(product.optionValues?.split("\n") ?? []));
-              }
-            }}
-          >
-            재고 동기화
-          </button>
-        </div>
+        <Textarea
+          label="옵션 재고"
+          labelPlacement="outside"
+          placeholder={`ex)\n10,20\n30,40`}
+          description="옵션명과 동일하게 작성합니다."
+          {...getErrorProps("optionInventoryCount")}
+          {...form.register("optionInventoryCount", {
+            required: { value: true, message: "옵션 재고를 입력해주세요." },
+          })}
+        />
 
         <Divider />
 
