@@ -13,6 +13,7 @@ import { useForm } from "react-hook-form";
 import { BiSolidCalculator } from "react-icons/bi";
 
 interface CalculateForm {
+  price: string;
   rate: string;
   delivery: string;
   deliveryJapan: string;
@@ -29,7 +30,7 @@ export const CalculateModalForm = ({
   price?: string;
   onSubmit: (values: { price: string; deliveryPrice: string }) => void;
 }) => {
-  const { handleSubmit, register } = useForm<CalculateForm>();
+  const { handleSubmit, register } = useForm<CalculateForm>({ defaultValues: { price } });
 
   return (
     <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="sm">
@@ -47,7 +48,14 @@ export const CalculateModalForm = ({
 
             <ModalBody>
               <div className="flex flex-col gap-4">
-                <Input isReadOnly type="number" label="상품 가격" value={price} isRequired labelPlacement="outside" />
+                <Input
+                  {...register("price", { required: true })}
+                  type="number"
+                  label="상품 가격"
+                  value={price}
+                  isRequired
+                  labelPlacement="outside"
+                />
 
                 <Input
                   {...register("rate", { required: true })}
