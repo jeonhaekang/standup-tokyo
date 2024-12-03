@@ -346,7 +346,7 @@ export default function Product() {
         </TableBody>
       </Table>
 
-      <Button className="fixed bottom-4 right-4" color="success" onClick={exportNaverProduct}>
+      <Button className="fixed bottom-4 right-4 z-30" color="success" onClick={exportNaverProduct}>
         네이버 상품리스트 추출
       </Button>
     </Wrapper>
