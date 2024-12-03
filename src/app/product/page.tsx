@@ -1,6 +1,6 @@
 "use client";
 
-import { convertImageToJpg, deleteProduct, getAllProduct } from "@/apis/product";
+import { convertImageToJpg, deleteProduct, deleteProducts, getAllProduct } from "@/apis/product";
 import { Wrapper } from "@/components/Wrapper";
 import { getFileExtension } from "@/utils/common";
 import { setCellValues } from "@/utils/excel";
@@ -81,6 +81,15 @@ export default function Product() {
 
   const { mutate: deleteProductMutate } = useMutation({
     mutationFn: deleteProduct,
+    onSuccess: () => toast("상품을 삭제하였습니다.", { type: "success" }),
+    onError: () => toast("상품을 삭제하는데 실패하였습니다.", { type: "error" }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+    },
+  });
+
+  const { mutate: deleteProductsMutate } = useMutation({
+    mutationFn: deleteProducts,
     onSuccess: () => toast("상품을 삭제하였습니다.", { type: "success" }),
     onError: () => toast("상품을 삭제하는데 실패하였습니다.", { type: "error" }),
     onSettled: () => {
@@ -311,12 +320,40 @@ export default function Product() {
   return (
     <Wrapper title="상품 관리">
       <div className="h-[45px] flex gap-2 items-center px-2">
-        <Button size="sm" color="success" variant="flat" onClick={batchProductUpdate.onOpen}>
+        <Button size="sm" color="success" variant="flat" onClick={exportNaverProduct}>
+          상품 리스트 추출
+        </Button>
+
+        <Button
+          size="sm"
+          color="success"
+          variant="flat"
+          onClick={() => {
+            if (selectedProduct.length === 0) {
+              return toast("상품을 선택해주세요.", { type: "warning" });
+            }
+
+            batchProductUpdate.onOpen();
+          }}
+        >
           일괄 편집
         </Button>
 
-        <Button size="sm" color="success" variant="flat" onClick={exportNaverProduct}>
-          상품 리스트 추출
+        <Button
+          size="sm"
+          color="danger"
+          variant="flat"
+          onClick={() => {
+            if (selectedProduct.length === 0) {
+              return toast("상품을 선택해주세요.", { type: "warning" });
+            }
+
+            if (confirm("정말 삭제하시겠습니까?")) {
+              deleteProductsMutate(selectedProduct.map((product) => product.id));
+            }
+          }}
+        >
+          일괄 삭제
         </Button>
       </div>
 

@@ -33,6 +33,11 @@ export const deleteProduct = async (productId: string | number) => {
   if (error) throw error;
 };
 
+export const deleteProducts = async (productIds: (string | number)[]) => {
+  const { error } = await supabase.from("products").delete().in("id", productIds);
+  if (error) throw error;
+};
+
 export const convertImageToJpg = async (blob: Blob): Promise<Blob> => {
   return new Promise((resolve, reject) => {
     const img = new Image();
