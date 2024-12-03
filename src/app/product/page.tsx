@@ -310,6 +310,16 @@ export default function Product() {
 
   return (
     <Wrapper title="상품 관리">
+      <div className="h-[45px] flex gap-2 items-center px-2">
+        <Button size="sm" color="success" variant="flat" onClick={batchProductUpdate.onOpen}>
+          일괄 편집
+        </Button>
+
+        <Button size="sm" color="success" variant="flat" onClick={exportNaverProduct}>
+          상품 리스트 추출
+        </Button>
+      </div>
+
       <Table
         aria-label="product-table"
         removeWrapper
@@ -318,7 +328,7 @@ export default function Product() {
         selectedKeys={selectedKeys}
         onSelectionChange={setSelectedKeys}
         classNames={{
-          base: "max-h-[calc(100vh-65px)] overflow-y-auto pb-[50px]",
+          base: "max-h-[calc(100vh-110px)] overflow-y-auto",
           th: "first:w-[50px] first:rounded-none last:rounded-none",
         }}
       >
@@ -348,16 +358,6 @@ export default function Product() {
           )}
         </TableBody>
       </Table>
-
-      <div className="fixed bottom-4 right-4 z-30 flex gap-4">
-        <Button color="success" onClick={batchProductUpdate.onOpen}>
-          일괄 편집
-        </Button>
-
-        <Button color="success" onClick={exportNaverProduct}>
-          상품 리스트 추출
-        </Button>
-      </div>
 
       <BatchProductUpdate productIds={selectedProduct.map((product) => product.id)} {...batchProductUpdate} />
     </Wrapper>
