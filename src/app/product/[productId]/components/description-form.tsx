@@ -1,7 +1,7 @@
 "use client";
 
 import { openai } from "@/configs/openai";
-import { Button, Card, CardBody, CardHeader, Checkbox } from "@nextui-org/react";
+import { Button, Checkbox } from "@nextui-org/react";
 import { useMutation } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { useState } from "react";
@@ -14,8 +14,32 @@ import { ContainerForm } from "./container-form";
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
 
 const defaultPrompt =
-  "이 문서를 한국어로 번역해주세요, 쇼핑몰에 설명글로 사용될 예정이에요. 그리고 head태그를 모두 p태그로 변경해주세요. 줄바뀜은 <br/>로 처리해주세요. 사이즈의 경우 테이블 태그로 하면 좋을 것 같아요.";
+  "이 문서를 한국어로 번역해주세요, 쇼핑몰에 설명글로 사용될 예정이에요. 그리고 head태그를 모두 p태그로 변경해주세요. 줄바뀜은 <br/>로 처리해주세요. 사이즈의 경우 테이블 태그로, 태이블 태그의 class에 se-l-table_layout1를 추가해주세요.";
 const friendlyPrompt = `${defaultPrompt} 친근하게 번역하지만 존댓말을 사용하면 좋겠어요. ios이모지를 적극적으로 사용해주면 좋을 것 같아요.`;
+
+const modules = {
+  toolbar: [
+    // 스타일
+    [{ header: [1, 2, 3, 4, 5, 6, false] }], // 헤더
+
+    // 텍스트 꾸미기
+    ["bold", "italic", "underline", "strike"], // 굵게, 기울임, 밑줄, 취소선
+    [{ color: [] }, { background: [] }], // 텍스트 색상, 배경색
+    [{ script: "sub" }, { script: "super" }], // 아래첨자, 위첨자
+    ["blockquote", "code-block"], // 인용구, 코드 블록
+
+    // 리스트 및 정렬
+    [{ list: "ordered" }, { list: "bullet" }], // 순서 리스트, 점 리스트
+    [{ indent: "-1" }, { indent: "+1" }], // 들여쓰기, 내어쓰기
+    [{ align: [] }], // 텍스트 정렬
+
+    // 삽입
+    ["link", "image"], // 링크, 이미지, 비디오
+
+    // 기타
+    ["clean"], // 포맷 초기화
+  ],
+};
 
 export const DescriptionForm = () => {
   const {
@@ -60,37 +84,34 @@ export const DescriptionForm = () => {
       </div>
 
       <ContainerForm className="grid grid-cols-2 gap-4 h-[calc(100vh-300px)]">
-        <Card shadow="sm">
-          <CardBody className="p-0">
-            <ReactQuill
-              theme="bubble"
-              value={originDescription}
-              onChange={(value) => setValue("originDescription", value)}
-            />
-          </CardBody>
-        </Card>
+        <ReactQuill
+          modules={modules}
+          value={originDescription}
+          onChange={(value) => setValue("originDescription", value)}
+        />
 
-        <Card shadow="sm">
-          <CardHeader className="p-0 relative">
-            <button
-              type="button"
-              className="absolute top-4 right-4 bg-gray-200/50 hover:bg-gray-500/50 p-2 rounded-lg text-gray-600 hover:text-gray-800 transition"
-              onClick={async () => {
-                if (description) {
-                  await navigator.clipboard.writeText(description);
-                  toast("복사하였습니다!", { type: "success" });
-                } else {
-                  toast("설명글을 입력해주세요.", { type: "error" });
-                }
-              }}
-            >
-              <BiClipboard />
-            </button>
-          </CardHeader>
-          <CardBody>
-            <ReactQuill theme="bubble" value={description} onChange={(value) => setValue("description", value)} />
-          </CardBody>
-        </Card>
+        <div className="relative">
+          <button
+            type="button"
+            className="absolute top-[6px] right-[6px]  bg-gray-200/50 hover:bg-gray-500/50 p-2 rounded-lg text-gray-600 hover:text-gray-800 transition"
+            onClick={async () => {
+              if (description) {
+                await navigator.clipboard.writeText(description);
+                toast("복사하였습니다!", { type: "success" });
+              } else {
+                toast("설명글을 입력해주세요.", { type: "error" });
+              }
+            }}
+          >
+            <BiClipboard />
+          </button>
+          <ReactQuill
+            modules={modules}
+            className="h-full"
+            value={description}
+            onChange={(value) => setValue("description", value)}
+          />
+        </div>
       </ContainerForm>
     </div>
   );
