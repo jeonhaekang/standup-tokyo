@@ -34,6 +34,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      constants: {
+        Row: {
+          createdAt: string
+          id: number
+          name: string
+          value: string
+        }
+        Insert: {
+          createdAt?: string
+          id?: number
+          name: string
+          value: string
+        }
+        Update: {
+          createdAt?: string
+          id?: number
+          name?: string
+          value?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           AsDescription: string

@@ -9,6 +9,7 @@ import { BiClipboard } from "react-icons/bi";
 import "react-quill/dist/quill.snow.css";
 import { toast } from "react-toastify";
 import { useProduct } from "../content";
+import { ContainerForm } from "./container-form";
 
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
 
@@ -58,7 +59,7 @@ export const DescriptionForm = () => {
         </Checkbox>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 h-[calc(100vh-300px)]">
+      <ContainerForm className="grid grid-cols-2 gap-4 h-[calc(100vh-300px)]">
         <Card shadow="sm">
           <CardBody className="p-0">
             <ReactQuill
@@ -90,7 +91,7 @@ export const DescriptionForm = () => {
             <ReactQuill theme="bubble" value={description} onChange={(value) => setValue("description", value)} />
           </CardBody>
         </Card>
-      </div>
+      </ContainerForm>
     </div>
   );
 };

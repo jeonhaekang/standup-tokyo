@@ -7,12 +7,12 @@ import { Button } from "@nextui-org/react";
 import { useState } from "react";
 import { BiSolidBookmarkStar, BiSolidImageAlt } from "react-icons/bi";
 import { useProduct } from "../content";
+import { ContainerForm } from "./container-form";
 
 export const ThumbnailForm = () => {
-  const {
-    product: { mainImage, subImages },
-    form,
-  } = useProduct();
+  const { product, form } = useProduct();
+
+  const { mainImage, subImages } = product;
 
   const _subImages = subImages?.split("\n") ?? [];
   const [images, setImages] = useState([mainImage, ..._subImages]);
@@ -51,28 +51,30 @@ export const ThumbnailForm = () => {
   };
 
   return (
-    <DndContext
-      collisionDetection={closestCenter} // 드래그된 요소와 가장 가까운 대상 감지
-      onDragEnd={handleDragEnd} // 드래그 종료 시 실행
-    >
-      <SortableContext
-        items={images} // 드래그 가능한 항목
-        strategy={verticalListSortingStrategy} // 정렬 전략
+    <ContainerForm>
+      <DndContext
+        collisionDetection={closestCenter} // 드래그된 요소와 가장 가까운 대상 감지
+        onDragEnd={handleDragEnd} // 드래그 종료 시 실행
       >
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
-          {images.map((url, index) => (
-            <SortableImage
-              key={url}
-              id={url}
-              url={url}
-              isMain={url === images[0]} // 첫 번째 이미지를 메인으로 처리
-              isThumbnail={index < 9}
-              onDelete={() => handleDelete(url)} // 삭제 핸들러 전달
-            />
-          ))}
-        </div>
-      </SortableContext>
-    </DndContext>
+        <SortableContext
+          items={images} // 드래그 가능한 항목
+          strategy={verticalListSortingStrategy} // 정렬 전략
+        >
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
+            {images.map((url, index) => (
+              <SortableImage
+                key={url}
+                id={url}
+                url={url}
+                isMain={url === images[0]} // 첫 번째 이미지를 메인으로 처리
+                isThumbnail={index < 9}
+                onDelete={() => handleDelete(url)} // 삭제 핸들러 전달
+              />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+    </ContainerForm>
   );
 };
 

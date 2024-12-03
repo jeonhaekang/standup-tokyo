@@ -1,9 +1,20 @@
 import { NestingSelector } from "@/components/nesting-selector";
 import { DELIVERY_CODE } from "@/constants/deliveryCode";
 import { ORIGIN_CODE } from "@/constants/originCode";
-import { Divider, Input, Radio, RadioGroup, Select, SelectItem, Textarea } from "@nextui-org/react";
+import {
+  Accordion,
+  AccordionItem,
+  Divider,
+  Input,
+  Radio,
+  RadioGroup,
+  Select,
+  SelectItem,
+  Textarea,
+} from "@nextui-org/react";
 import { Controller } from "react-hook-form";
 import { useProduct } from "../content";
+import { ContainerForm } from "./container-form";
 
 const status = ["신상품", "중고상품"] as const;
 const taxStatus = ["과세상품", "면세상품", "영세상품"] as const;
@@ -27,7 +38,7 @@ export const NaverForm = () => {
   };
 
   return (
-    <div className="flex flex-col gap-8 pb-[100px]">
+    <ContainerForm className="flex flex-col gap-8 pb-[100px]">
       <RadioGroup
         label="상품 분류"
         defaultValue={product.status}
@@ -56,16 +67,39 @@ export const NaverForm = () => {
         ))}
       </RadioGroup>
 
-      <Input
-        isRequired
-        type="number"
-        label="상품가격"
-        labelPlacement="outside"
-        placeholder="상품 가격을 입력해주세요."
-        description="상품 가격은 10원 단위로 입력해주세요."
-        {...getErrorProps("naverPrice")}
-        {...form.register("naverPrice", { required: { value: true, message: "상품 가격을 입력해주세요." } })}
-      />
+      <div>
+        <Input
+          isRequired
+          type="number"
+          label="상품가격"
+          labelPlacement="outside"
+          placeholder="상품 가격을 입력해주세요."
+          description="상품 가격은 10원 단위로 입력해주세요."
+          {...getErrorProps("naverPrice")}
+          {...form.register("naverPrice", { required: { value: true, message: "상품 가격을 입력해주세요." } })}
+        />
+
+        <Accordion isCompact>
+          <AccordionItem key="calculate" subtitle="가격 계산">
+            <div className="flex gap-2">
+              <Input
+                variant="underlined"
+                size="sm"
+                label="환율"
+                labelPlacement="outside"
+                placeholder="환율을 입력해주세요."
+              />
+              <Input
+                variant="underlined"
+                size="sm"
+                label="마진율"
+                labelPlacement="outside"
+                placeholder="환율을 입력해주세요."
+              />
+            </div>
+          </AccordionItem>
+        </Accordion>
+      </div>
 
       <Input
         isRequired
@@ -271,6 +305,6 @@ export const NaverForm = () => {
         {...getErrorProps("AsDescription")}
         {...form.register("AsDescription", { required: { value: true, message: "A/S설명을 입력해주세요." } })}
       />
-    </div>
+    </ContainerForm>
   );
 };

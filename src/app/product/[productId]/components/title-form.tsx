@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { useProduct } from "../content";
+import { ContainerForm } from "./container-form";
 
 const defaultPrompt = "이 제목을 한국어로 번역해주세요. 쇼핑몰에 상품 제목으로 등록될 예정이에요.";
 const shortPrompt = `${defaultPrompt} 상품명과 핵심 키워드만 남기고 번역해주세요.`;
@@ -52,27 +53,29 @@ export const TitleForm = () => {
         </Checkbox>
       </div>
 
-      <Input
-        {...form.register("title", {
-          required: {
-            value: true,
-            message: "제목: 상품명을 입력해주세요.",
-          },
-          maxLength: {
-            value: 100,
-            message: "최대 글자를 초과하였습니다.",
-          },
-        })}
-        label="상품명"
-        description={`원본 상품명 : ${originTitle}`}
-        labelPlacement="outside"
-        placeholder="상품명을 입력해 주세요."
-        isRequired
-        isInvalid={!!form.formState.errors.title}
-        value={title ?? ""}
-        endContent={<span className="text-xs text-gray-600">{title?.length}/100</span>}
-        errorMessage={form.formState.errors.title?.message}
-      />
+      <ContainerForm>
+        <Input
+          {...form.register("title", {
+            required: {
+              value: true,
+              message: "제목: 상품명을 입력해주세요.",
+            },
+            maxLength: {
+              value: 100,
+              message: "최대 글자를 초과하였습니다.",
+            },
+          })}
+          label="상품명"
+          description={`원본 상품명 : ${originTitle}`}
+          labelPlacement="outside"
+          placeholder="상품명을 입력해 주세요."
+          isRequired
+          isInvalid={!!form.formState.errors.title}
+          value={title ?? ""}
+          endContent={<span className="text-xs text-gray-600">{title?.length}/100</span>}
+          errorMessage={form.formState.errors.title?.message}
+        />
+      </ContainerForm>
     </div>
   );
 };
