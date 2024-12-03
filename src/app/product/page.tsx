@@ -20,6 +20,7 @@ import {
   TableColumn,
   TableHeader,
   TableRow,
+  useDisclosure,
 } from "@nextui-org/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
@@ -31,6 +32,7 @@ import { NonUndefined } from "react-hook-form";
 import { BiDotsVerticalRounded } from "react-icons/bi";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
+import { BatchProductUpdate } from "./components/batch-product-update";
 
 const requiredKeys = [
   "categoryCode",
@@ -70,6 +72,7 @@ export default function Product() {
   const queryClient = useQueryClient();
 
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
+  const batchProductUpdate = useDisclosure();
 
   const { data: products, isLoading } = useQuery({
     queryKey: ["products"],
@@ -346,9 +349,17 @@ export default function Product() {
         </TableBody>
       </Table>
 
-      <Button className="fixed bottom-4 right-4 z-30" color="success" onClick={exportNaverProduct}>
-        네이버 상품리스트 추출
-      </Button>
+      <div className="fixed bottom-4 right-4 z-30 flex gap-4">
+        <Button color="success" onClick={batchProductUpdate.onOpen}>
+          일괄 편집
+        </Button>
+
+        <Button color="success" onClick={exportNaverProduct}>
+          상품 리스트 추출
+        </Button>
+      </div>
+
+      <BatchProductUpdate productIds={selectedProduct.map((product) => product.id)} {...batchProductUpdate} />
     </Wrapper>
   );
 }

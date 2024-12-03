@@ -69,30 +69,28 @@ export const NaverForm = () => {
           ))}
         </RadioGroup>
 
-        <div>
-          <Input
-            isRequired
-            value={product.naverPrice ?? ""}
-            type="number"
-            label="상품가격"
-            labelPlacement="outside"
-            placeholder="상품 가격을 입력해주세요."
-            description="상품 가격은 10원 단위로 입력해주세요."
-            {...getErrorProps("naverPrice")}
-            {...form.register("naverPrice", { required: { value: true, message: "상품 가격을 입력해주세요." } })}
-            endContent={
-              <Button
-                size="sm"
-                isIconOnly
-                variant="light"
-                className="text-lg text-gray-500"
-                onPress={calculateModal.onOpen}
-              >
-                <BiSolidCalculator />
-              </Button>
-            }
-          />
-        </div>
+        <Input
+          isRequired
+          value={product.naverPrice ?? ""}
+          type="number"
+          label="상품가격"
+          labelPlacement="outside"
+          placeholder="상품 가격을 입력해주세요."
+          description="상품 가격은 10원 단위로 입력해주세요."
+          {...getErrorProps("naverPrice")}
+          {...form.register("naverPrice", { required: { value: true, message: "상품 가격을 입력해주세요." } })}
+          endContent={
+            <Button
+              size="sm"
+              isIconOnly
+              variant="light"
+              className="text-lg text-gray-500"
+              onPress={calculateModal.onOpen}
+            >
+              <BiSolidCalculator />
+            </Button>
+          }
+        />
 
         <Input
           isRequired

@@ -18,8 +18,8 @@ export const getProduct = async (productId: string | number) => {
   return data;
 };
 
-export const updateProduct = async ({ id, product }: { id: number; product: ProductTable["Update"] }) => {
-  const { error } = await supabase.from("products").update(product).eq("id", id);
+export const updateProducts = async ({ ids, product }: { ids: number[]; product: ProductTable["Update"] }) => {
+  const { error } = await supabase.from("products").update(product).in("id", ids);
   if (error) throw error;
 };
 
