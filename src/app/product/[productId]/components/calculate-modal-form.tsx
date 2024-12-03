@@ -30,7 +30,7 @@ export const CalculateModalForm = ({
   price?: string;
   onSubmit: (values: { price: string; deliveryPrice: string }) => void;
 }) => {
-  const { handleSubmit, register, watch } = useForm<CalculateForm>({ defaultValues: { price } });
+  const { handleSubmit, register, watch, reset } = useForm<CalculateForm>({ defaultValues: { price } });
 
   return (
     <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="sm">
@@ -40,7 +40,8 @@ export const CalculateModalForm = ({
             onSubmit={handleSubmit(({ price, rate, delivery, deliveryJapan, margin }) => {
               const _price = ((Number(price) + Number(margin) + Number(deliveryJapan)) / 100) * Number(rate);
 
-              onSubmit({ price: String(_price), deliveryPrice: delivery });
+              onSubmit({ price: String(_price - Number(delivery)), deliveryPrice: delivery });
+              reset();
               onClose();
             })}
           >
