@@ -1,17 +1,16 @@
 import {
-    Button,
-    Divider,
-    Input,
-    Modal,
-    ModalBody,
-    ModalContent,
-    ModalFooter,
-    ModalHeader,
-    useDisclosure,
+  Button,
+  Divider,
+  Input,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  useDisclosure,
 } from "@nextui-org/react";
 import { useForm } from "react-hook-form";
 import { BiSolidCalculator } from "react-icons/bi";
-import { useProduct } from "../content";
 
 interface CalculateForm {
   rate: string;
@@ -20,12 +19,16 @@ interface CalculateForm {
   margin: string;
 }
 
-export const CalculateModalForm = ({ isOpen, onOpenChange, onClose }: ReturnType<typeof useDisclosure>) => {
-  const {
-    product: { price },
-    form,
-  } = useProduct();
-
+export const CalculateModalForm = ({
+  price = "0",
+  isOpen,
+  onOpenChange,
+  onClose,
+  onSubmit,
+}: ReturnType<typeof useDisclosure> & {
+  price?: string;
+  onSubmit: (values: { price: string; deliveryPrice: string }) => void;
+}) => {
   const { handleSubmit, register } = useForm<CalculateForm>();
 
   return (
@@ -36,9 +39,7 @@ export const CalculateModalForm = ({ isOpen, onOpenChange, onClose }: ReturnType
             onSubmit={handleSubmit(({ rate, delivery, deliveryJapan, margin }) => {
               const _price = ((Number(price) + Number(margin) + Number(deliveryJapan)) / 100) * Number(rate);
 
-              form.setValue("naverPrice", String(_price - Number(delivery)));
-              form.setValue("deliveryPrice", delivery);
-
+              onSubmit({ price: String(_price), deliveryPrice: delivery });
               onClose();
             })}
           >

@@ -31,7 +31,14 @@ export const NaverForm = () => {
 
   return (
     <div>
-      <CalculateModalForm {...calculateModal} />
+      <CalculateModalForm
+        price={product.price}
+        onSubmit={({ price, deliveryPrice }) => {
+          form.setValue("naverPrice", price);
+          form.setValue("deliveryPrice", deliveryPrice);
+        }}
+        {...calculateModal}
+      />
 
       <ContainerForm className="flex flex-col gap-8 pb-[100px]">
         <RadioGroup
