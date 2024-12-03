@@ -14,6 +14,7 @@ type Product = Awaited<ReturnType<typeof getProduct>>;
 const ProductContext = createContext<
   | {
       product: Product;
+      originProduct: Product;
       form: UseFormReturn<Product>;
       getErrorProps: (keys: keyof Product) => { isInvalid: boolean; errorMessage: string | undefined } | undefined;
     }
@@ -39,7 +40,7 @@ export const Content = ({ product: _product }: { product: Product }) => {
   };
 
   return (
-    <ProductContext.Provider value={{ product, form, getErrorProps }}>
+    <ProductContext.Provider value={{ product, originProduct: _product, form, getErrorProps }}>
       <div className="p-4">
         <Tabs>
           <Tab key="thumbnail" title="이미지">

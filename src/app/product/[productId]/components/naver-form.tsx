@@ -25,9 +25,63 @@ const deliveryType = ["택배‚ 소포‚ 등기", "직접배송(화물배달)"
 const deliveryOption = ["무료", "조건부 무료", "유료", "수량별", "구간별"] as const;
 const deliveryPaymentType = ["선결제", "착불"] as const;
 
+const generateDynamicCombinations = (input: string = "") => {
+  const categories = input.split("\n").map((line) => line.split(","));
+  const combinations: string[] = [];
+
+  const combine = (currentCombination: string[], depth: number): void => {
+    if (depth === categories.length) {
+      combinations.push(currentCombination.join(","));
+      return;
+    }
+
+    categories[depth].forEach((item) => {
+      combine([...currentCombination, item], depth + 1);
+    });
+  };
+
+  combine([], 0);
+  return combinations;
+};
+
 export const NaverForm = () => {
-  const { product, form, getErrorProps } = useProduct();
+  const { product, originProduct, form, getErrorProps } = useProduct();
   const calculateModal = useDisclosure();
+
+  const updateProductOption = (value: string) => {
+    switch (value) {
+      case "단독형":
+        form.setValue("optionValues", originProduct.optionValues);
+        form.setValue(
+          "optionInventoryCount",
+          originProduct.optionValues
+            ?.split("\n")
+            .map((line) =>
+              line
+                .split(",")
+                .map(() => 100)
+                .join(",")
+            )
+            .join("\n") ?? ""
+        );
+
+        break;
+
+      case "조합형":
+        const values = generateDynamicCombinations(originProduct.optionValues ?? "");
+        form.setValue("optionValues", values.join("\n"));
+        form.setValue(
+          "optionInventoryCount",
+          Array.from({ length: values.length })
+            .map(() => 100)
+            .join("\n")
+        );
+        break;
+
+      default:
+        break;
+    }
+  };
 
   return (
     <div>
@@ -142,7 +196,10 @@ export const NaverForm = () => {
           defaultValue={product.optionStatus}
           orientation="horizontal"
           classNames={{ label: "text-sm text-gray-800" }}
-          onChange={({ target: { value } }) => form.setValue("optionStatus", value)}
+          onChange={({ target: { value } }) => {
+            updateProductOption(value);
+            form.setValue("optionStatus", value);
+          }}
         >
           {optionStatus.map((label) => (
             <Radio key={label} value={label}>
@@ -152,6 +209,7 @@ export const NaverForm = () => {
         </RadioGroup>
 
         <Textarea
+          value={product.optionName ?? ""}
           isRequired
           label="옵션명"
           labelPlacement="outside"
@@ -162,6 +220,7 @@ export const NaverForm = () => {
         />
 
         <Textarea
+          value={product.optionValues ?? ""}
           isRequired
           label="옵션 상세"
           labelPlacement="outside"
@@ -172,6 +231,7 @@ export const NaverForm = () => {
         />
 
         <Textarea
+          value={product.optionInventoryCount ?? ""}
           label="옵션 재고"
           labelPlacement="outside"
           placeholder={`ex)\n10,20\n30,40`}
