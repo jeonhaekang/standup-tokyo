@@ -30,14 +30,14 @@ export const CalculateModalForm = ({
   price?: string;
   onSubmit: (values: { price: string; deliveryPrice: string }) => void;
 }) => {
-  const { handleSubmit, register } = useForm<CalculateForm>({ defaultValues: { price } });
+  const { handleSubmit, register, watch } = useForm<CalculateForm>({ defaultValues: { price } });
 
   return (
     <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="sm">
       <ModalContent>
         {() => (
           <form
-            onSubmit={handleSubmit(({ rate, delivery, deliveryJapan, margin }) => {
+            onSubmit={handleSubmit(({ price, rate, delivery, deliveryJapan, margin }) => {
               const _price = ((Number(price) + Number(margin) + Number(deliveryJapan)) / 100) * Number(rate);
 
               onSubmit({ price: String(_price), deliveryPrice: delivery });
@@ -52,9 +52,10 @@ export const CalculateModalForm = ({
                   {...register("price", { required: true })}
                   type="number"
                   label="상품 가격"
-                  value={price}
+                  value={watch("price")}
                   isRequired
                   labelPlacement="outside"
+                  placeholder="상품 가격을 입력해주세요."
                 />
 
                 <Input
