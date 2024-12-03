@@ -60,7 +60,6 @@ const requiredKeys = [
 ] as const;
 
 const columnWidths = {
-  id: "w-16",
   images: "w-20",
   price: "w-24",
   naver: "w-24",
@@ -371,7 +370,6 @@ export default function Product() {
       >
         <TableHeader
           columns={[
-            { key: "id", label: "인덱스" },
             { key: "images", label: "썸네일" },
             { key: "title", label: "제목" },
             { key: "price", label: "가격(円)" },
