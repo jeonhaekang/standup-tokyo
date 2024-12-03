@@ -1,6 +1,7 @@
 import { NestingSelector } from "@/components/nesting-selector";
 import { DELIVERY_CODE } from "@/constants/deliveryCode";
 import { ORIGIN_CODE } from "@/constants/originCode";
+import { ProductTable } from "@/types/common";
 import {
   Button,
   Divider,
@@ -49,37 +50,45 @@ export const NaverForm = () => {
   const { product, originProduct, form, getErrorProps } = useProduct();
   const calculateModal = useDisclosure();
 
+  const updateInventoryCount = (values: string[], defaultCount: number = 100): string => {
+    return Array.from({ length: values.length })
+      .map(() => defaultCount)
+      .join("\n");
+  };
+
+  const parseInventoryFromOptionValues = (optionValues: string | undefined, defaultCount: number = 100): string => {
+    return (
+      optionValues
+        ?.split("\n")
+        .map((line) =>
+          line
+            .split(",")
+            .map(() => defaultCount)
+            .join(",")
+        )
+        .join("\n") ?? ""
+    );
+  };
+
+  const updateOptionValuesForStandalone = (product: ProductTable["Row"]) => {
+    form.setValue("optionValues", product.optionValues);
+    form.setValue("optionInventoryCount", parseInventoryFromOptionValues(product.optionValues ?? ""));
+  };
+
+  const updateOptionValuesForCombination = (product: ProductTable["Row"]) => {
+    const values = generateDynamicCombinations(product.optionValues ?? "");
+    form.setValue("optionValues", values.join("\n"));
+    form.setValue("optionInventoryCount", updateInventoryCount(values));
+  };
+
   const updateProductOption = (value: string) => {
     switch (value) {
       case "단독형":
-        form.setValue("optionValues", originProduct.optionValues);
-        form.setValue(
-          "optionInventoryCount",
-          originProduct.optionValues
-            ?.split("\n")
-            .map((line) =>
-              line
-                .split(",")
-                .map(() => 100)
-                .join(",")
-            )
-            .join("\n") ?? ""
-        );
-
+        updateOptionValuesForStandalone(originProduct);
         break;
 
       case "조합형":
-        const values = generateDynamicCombinations(originProduct.optionValues ?? "");
-        form.setValue("optionValues", values.join("\n"));
-        form.setValue(
-          "optionInventoryCount",
-          Array.from({ length: values.length })
-            .map(() => 100)
-            .join("\n")
-        );
-        break;
-
-      default:
+        updateOptionValuesForCombination(originProduct);
         break;
     }
   };
@@ -236,17 +245,23 @@ export const NaverForm = () => {
           {...form.register("optionValues", { required: { value: true, message: "옵션 상세를 입력해주세요." } })}
         />
 
-        <Textarea
-          value={product.optionInventoryCount ?? ""}
-          label="옵션 재고"
-          labelPlacement="outside"
-          placeholder={`ex)\n10,20\n30,40`}
-          description="옵션명과 동일하게 작성합니다."
-          {...getErrorProps("optionInventoryCount")}
-          {...form.register("optionInventoryCount", {
-            required: { value: true, message: "옵션 재고를 입력해주세요." },
-          })}
-        />
+        <div>
+          <Textarea
+            value={product.optionInventoryCount ?? ""}
+            label="옵션 재고"
+            labelPlacement="outside"
+            placeholder={`ex)\n10,20\n30,40`}
+            description="옵션명과 동일하게 작성합니다."
+            {...getErrorProps("optionInventoryCount")}
+            {...form.register("optionInventoryCount", {
+              required: { value: true, message: "옵션 재고를 입력해주세요." },
+            })}
+          />
+
+          <button type="button" className="text-blue-500 text-xs" onClick={() => {}}>
+            재고 동기화
+          </button>
+        </div>
 
         <Divider />
 
