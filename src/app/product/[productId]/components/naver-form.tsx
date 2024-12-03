@@ -12,6 +12,7 @@ import {
   Textarea,
   useDisclosure,
 } from "@nextui-org/react";
+import { useEffect } from "react";
 import { Controller } from "react-hook-form";
 import { BiSolidCalculator } from "react-icons/bi";
 import { useProduct } from "../content";
@@ -82,6 +83,11 @@ export const NaverForm = () => {
         break;
     }
   };
+
+  useEffect(() => {
+    if (!product.optionInventoryCount) updateProductOption(product.optionStatus);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div>

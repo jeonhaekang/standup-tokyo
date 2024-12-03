@@ -3,6 +3,7 @@
 import { openai } from "@/configs/openai";
 import { Button, Checkbox, Input } from "@nextui-org/react";
 import { useMutation } from "@tanstack/react-query";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { useProduct } from "../content";
@@ -15,7 +16,7 @@ export const TitleForm = () => {
   const [useShort, setUseShort] = useState(false);
 
   const {
-    product: { title, originTitle },
+    product: { title, originTitle, originUrl },
     form,
   } = useProduct();
 
@@ -76,6 +77,10 @@ export const TitleForm = () => {
           errorMessage={form.formState.errors.title?.message}
         />
       </ContainerForm>
+
+      <Link href={originUrl} target="_blank" className="text-sm text-blue-500">
+        판매 페이지 바로가기
+      </Link>
     </div>
   );
 };

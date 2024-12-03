@@ -43,16 +43,16 @@ export const Content = ({ product: _product }: { product: Product }) => {
     <ProductContext.Provider value={{ product, originProduct: _product, form, getErrorProps }}>
       <div className="p-4">
         <Tabs>
-          <Tab key="thumbnail" title="이미지">
-            <ThumbnailForm />
-          </Tab>
-
           <Tab key="title" title="제목">
             <TitleForm />
           </Tab>
 
           <Tab key="description" title="설명글">
             <DescriptionForm />
+          </Tab>
+
+          <Tab key="thumbnail" title="이미지">
+            <ThumbnailForm />
           </Tab>
 
           <Tab key="naver" title="네이버">
