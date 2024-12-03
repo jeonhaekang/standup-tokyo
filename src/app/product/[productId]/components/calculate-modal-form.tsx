@@ -15,7 +15,8 @@ import { BiSolidCalculator } from "react-icons/bi";
 interface CalculateForm {
   price: string;
   rate: string;
-  delivery: string;
+  naverDelivery: string;
+  deliveryKorea: string;
   deliveryJapan: string;
   margin: string;
 }
@@ -37,10 +38,11 @@ export const CalculateModalForm = ({
       <ModalContent>
         {() => (
           <form
-            onSubmit={handleSubmit(({ price, rate, delivery, deliveryJapan, margin }) => {
-              const _price = ((Number(price) + Number(margin) + Number(deliveryJapan)) / 100) * Number(rate);
+            onSubmit={handleSubmit(({ price, rate, naverDelivery, deliveryKorea, deliveryJapan, margin }) => {
+              const _price =
+                ((Number(price) + Number(margin) + Number(deliveryKorea) + Number(deliveryJapan)) / 100) * Number(rate);
 
-              onSubmit({ price: String(_price - Number(delivery)), deliveryPrice: delivery });
+              onSubmit({ price: String(_price - Number(naverDelivery)), deliveryPrice: naverDelivery });
               reset();
               onClose();
             })}
@@ -85,11 +87,19 @@ export const CalculateModalForm = ({
                   labelPlacement="outside"
                   placeholder="국내 배송비를 입력해주세요."
                 />
+                <Input
+                  {...register("deliveryKorea", { required: true })}
+                  type="number"
+                  label="해외 배송비"
+                  isRequired
+                  labelPlacement="outside"
+                  placeholder="해외 배송비를 입력해주세요."
+                />
 
                 <Divider />
 
                 <Input
-                  {...register("delivery", { required: true })}
+                  {...register("naverDelivery", { required: true })}
                   type="number"
                   label="배송비"
                   isRequired
