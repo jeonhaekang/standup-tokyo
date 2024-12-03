@@ -50,9 +50,9 @@ export const NaverForm = () => {
   const { product, originProduct, form, getErrorProps } = useProduct();
   const calculateModal = useDisclosure();
 
-  const updateInventoryCount = (values: string[], defaultCount: number = 100): string => {
+  const updateInventoryCount = (values: string[]): string => {
     return Array.from({ length: values.length })
-      .map(() => defaultCount)
+      .map(() => 100)
       .join("\n");
   };
 
@@ -251,14 +251,22 @@ export const NaverForm = () => {
             label="옵션 재고"
             labelPlacement="outside"
             placeholder={`ex)\n10,20\n30,40`}
-            description="옵션명과 동일하게 작성합니다."
+            description="재고 동기화는 조합형에서만 작동합니다."
             {...getErrorProps("optionInventoryCount")}
             {...form.register("optionInventoryCount", {
               required: { value: true, message: "옵션 재고를 입력해주세요." },
             })}
           />
 
-          <button type="button" className="text-blue-500 text-xs" onClick={() => {}}>
+          <button
+            type="button"
+            className="text-blue-500 text-xs"
+            onClick={() => {
+              if (product.optionStatus === "조합형") {
+                form.setValue("optionInventoryCount", updateInventoryCount(product.optionValues?.split("\n") ?? []));
+              }
+            }}
+          >
             재고 동기화
           </button>
         </div>
