@@ -315,7 +315,7 @@ export default function Product() {
         selectedKeys={selectedKeys}
         onSelectionChange={setSelectedKeys}
         classNames={{
-          base: "max-h-[calc(100vh-65px)] overflow-y-auto",
+          base: "max-h-[calc(100vh-65px)] overflow-y-auto pb-[50px]",
           th: "first:w-[50px] first:rounded-none last:rounded-none",
         }}
       >
