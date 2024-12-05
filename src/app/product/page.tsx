@@ -244,7 +244,9 @@ export default function Product() {
       zip.file("data.xlsx", blob);
       const zipBlob = await zip.generateAsync({ type: "blob" });
 
-      saveAs(zipBlob, "products.zip");
+      const fileName = `naver_products_${dayjs(new Date()).format("YYYY.MM.DD:HH:mm")}.zip`;
+
+      saveAs(zipBlob, fileName);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "알 수 없는 오류가 발생했습니다.";
       toast(errorMessage, { type: "error" });
