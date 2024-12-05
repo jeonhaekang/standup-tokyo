@@ -1,11 +1,15 @@
 import { Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from "@nextui-org/react";
 import Heading, { Level } from "@tiptap/extension-heading";
 import ListItem from "@tiptap/extension-list-item";
+import Table from "@tiptap/extension-table";
+import TableCell from "@tiptap/extension-table-cell";
+import TableHeader from "@tiptap/extension-table-header";
+import TableRow from "@tiptap/extension-table-row";
 import TextAlign from "@tiptap/extension-text-align";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { useMemo } from "react";
-import { BiBold, BiClipboard, BiHeading, BiItalic, BiListOl, BiListUl, BiPaste, BiText } from "react-icons/bi";
+import { useEffect, useMemo } from "react";
+import { BiBold, BiClipboard, BiHeading, BiItalic, BiListOl, BiListUl, BiPaste, BiTable, BiText } from "react-icons/bi";
 import { FiAlignCenter, FiAlignLeft, FiAlignRight } from "react-icons/fi";
 import { toast } from "react-toastify";
 
@@ -19,6 +23,12 @@ export const Editor = (props: Parameters<typeof useEditor>[0]) => {
       TextAlign.configure({
         types: ["heading", "paragraph"],
       }),
+      Table.configure({
+        resizable: true, // 테이블 크기 조정 활성화
+      }),
+      TableRow,
+      TableCell,
+      TableHeader,
       ListItem,
     ],
     ...props,
@@ -57,6 +67,10 @@ export const Editor = (props: Parameters<typeof useEditor>[0]) => {
           action: () => editor.chain().focus().toggleOrderedList().run(),
         },
         {
+          label: <BiTable />,
+          action: () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+        },
+        {
           label: <BiPaste />,
           action: async () => {
             const content = prompt("HTML문서를 입력해주세요.");
@@ -88,6 +102,14 @@ export const Editor = (props: Parameters<typeof useEditor>[0]) => {
     }
   };
 
+  useEffect(() => {
+    const content = props?.content;
+
+    if (editor && content && content !== editor.getHTML()) {
+      editor.commands.setContent(content);
+    }
+  }, [editor, props?.content]);
+
   return (
     <div className="flex flex-col h-[calc(100vh-300px)] border editor-container">
       <div className="border-b-1 flex divide-gray-300 py-3">
@@ -112,7 +134,7 @@ export const Editor = (props: Parameters<typeof useEditor>[0]) => {
             key={index}
             type="button"
             onClick={action}
-            className="w-10 flex justify-center items-center border-r hover:bg-gray-100"
+            className="w-10 flex justify-center items-center border-r last:border-r-0 hover:bg-gray-100"
           >
             {label}
           </button>

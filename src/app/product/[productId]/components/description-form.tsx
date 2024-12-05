@@ -19,6 +19,8 @@ export const DescriptionForm = () => {
     form: { setValue },
   } = useProduct();
 
+  console.log(description);
+
   const [useFriendly, setUseFriendly] = useState(false);
 
   const { mutate: translateToGPTMutate, isLoading: isGPTLoading } = useMutation({
@@ -60,10 +62,14 @@ export const DescriptionForm = () => {
       <ContainerForm className="grid grid-cols-2 gap-4">
         <Editor
           content={originDescription}
-          onUpdate={({ editor }) => setValue("originDescription", editor.getHTML())}
+          onUpdate={({ editor }) => {
+            console.log(editor.getHTML());
+
+            setValue("originDescription", editor.getHTML());
+          }}
         />
 
-        <Editor content={description} onUpdate={({ editor }) => setValue("description", editor.getHTML())} />
+        <Editor content={description ?? ""} onUpdate={({ editor }) => setValue("description", editor.getHTML())} />
       </ContainerForm>
     </div>
   );
