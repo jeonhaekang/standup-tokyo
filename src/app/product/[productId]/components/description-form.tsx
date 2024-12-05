@@ -91,20 +91,22 @@ export const DescriptionForm = () => {
         />
 
         <div className="relative">
-          <button
-            type="button"
-            className="absolute top-[6px] right-[6px]  bg-gray-200/50 hover:bg-gray-500/50 p-2 rounded-lg text-gray-600 hover:text-gray-800 transition"
-            onClick={async () => {
-              if (description) {
-                await navigator.clipboard.writeText(description);
-                toast("복사하였습니다!", { type: "success" });
-              } else {
-                toast("설명글을 입력해주세요.", { type: "error" });
-              }
-            }}
-          >
-            <BiClipboard />
-          </button>
+          {ReactQuill && (
+            <button
+              type="button"
+              className="absolute top-[6px] right-[6px]  bg-gray-200/50 hover:bg-gray-500/50 p-2 rounded-lg text-gray-600 hover:text-gray-800 transition"
+              onClick={async () => {
+                if (description) {
+                  await navigator.clipboard.writeText(description);
+                  toast("복사하였습니다!", { type: "success" });
+                } else {
+                  toast("설명글을 입력해주세요.", { type: "error" });
+                }
+              }}
+            >
+              <BiClipboard />
+            </button>
+          )}
           <ReactQuill
             modules={modules}
             className="h-full"

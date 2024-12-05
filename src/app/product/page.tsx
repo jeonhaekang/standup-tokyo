@@ -171,9 +171,12 @@ export default function Product() {
         const imageToTag = [product.mainImage, ...(product.subImages?.split("\n") ?? [])]
           .map(
             (url) => `
-          <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
-            <img src="${url}" class="se-image-resource"/>
-          </div>`
+            <div class="se-component-content se-component-content-normal">
+              <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
+                <img src="${url}" class="se-image-resource"/>
+              </div>
+            </div>
+          `
           )
           .join("");
 
@@ -194,13 +197,26 @@ export default function Product() {
             r,
             c: 19,
             value: `
-          <div style="text-align:center; font-size:14px;">
+          <div style="text-align:center; font-size:16px;">
+            <div>
+              <img src="https://chpkevscjwfpjwanpmow.supabase.co/storage/v1/object/public/product/images/logo.png"/> 
+              <br/><br/>
+              <p style="font-weight: 700;"><span style="color: red;">100% 정품</span>만을 취급하는 스탠드업 도쿄 입니다! 😊</p>
+              <br/>
+              <p>본 구매 상품은 온/오프라인 에서 직접 구매 하여, 발송되는 상품으로 전 상품 일본 도쿄에서 출고처리 이루어집니다.</p>
+              <p>일본 구매 대행 특성상, 현지사정으로 인해 재고확보가 불가한 경우, 부득이하게 <span style="color: red;">주문 취소</span>가 이루어지는 점 양해 부탁 드리겠습니다.</p>
+            </div>
+            <br/><br/>
+
             <div>${imageToTag}</div>
             <br/><br/><br/>
+            
             <div>${product.description}</div>
-            <br/><br/><br/><br/><br/><br/><br/>
-            <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
-              <img src="https://chpkevscjwfpjwanpmow.supabase.co/storage/v1/object/public/product/images/information.png" class="se-image-resource"/>
+            <br/><br/><br/><br/><br/>
+            <div class="se-component-content se-component-content-normal">
+              <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
+                <img src="https://chpkevscjwfpjwanpmow.supabase.co/storage/v1/object/public/product/images/information.png" class="se-image-resource"/>
+              </div>
             </div>
           </div>`,
           },
@@ -318,7 +334,7 @@ export default function Product() {
 
   return (
     <Wrapper title="상품 관리">
-      <div className="h-[45px] flex gap-2 items-center px-2">
+      <div className="h-[45px] flex gap-2 items-center px-2" style={{}}>
         <Button size="sm" color="success" variant="flat" onClick={exportNaverProduct}>
           상품 리스트 추출
         </Button>
