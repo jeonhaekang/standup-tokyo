@@ -194,13 +194,13 @@ export default function Product() {
             r,
             c: 19,
             value: `
-          <div style="text-align:center; font-size:16px;">
+          <div style="text-align:center; font-size:14px;">
             <div>${imageToTag}</div>
-            <div style="margin-top:100px">${product.description}</div>
-            <div style="margin-top:200px">
-              <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
-                <img src="https://chpkevscjwfpjwanpmow.supabase.co/storage/v1/object/public/product/images/information.png" class="se-image-resource"/>
-              </div>
+            <br/><br/><br/>
+            <div>${product.description}</div>
+            <br/><br/><br/><br/><br/><br/><br/>
+            <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
+              <img src="https://chpkevscjwfpjwanpmow.supabase.co/storage/v1/object/public/product/images/information.png" class="se-image-resource"/>
             </div>
           </div>`,
           },
