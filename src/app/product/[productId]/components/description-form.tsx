@@ -46,17 +46,6 @@ export const DescriptionForm = () => {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex gap-2">
-        <Button
-          variant="flat"
-          color="primary"
-          onClick={() => {
-            const html = prompt("HTML문서를 입력해주세요.");
-            if (html) setValue("originDescription", `${originDescription} ${html}`);
-          }}
-        >
-          HTML문서 추가
-        </Button>
-
         <div className="flex gap-2">
           <Button variant="flat" color="secondary" isLoading={isGPTLoading} onPress={() => translateToGPTMutate()}>
             GPT번역

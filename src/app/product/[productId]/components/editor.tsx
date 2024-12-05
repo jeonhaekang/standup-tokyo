@@ -5,7 +5,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useMemo } from "react";
-import { BiBold, BiClipboard, BiHeading, BiItalic, BiListOl, BiListUl, BiText } from "react-icons/bi";
+import { BiBold, BiClipboard, BiHeading, BiItalic, BiListOl, BiListUl, BiPaste, BiText } from "react-icons/bi";
 import { FiAlignCenter, FiAlignLeft, FiAlignRight } from "react-icons/fi";
 import { toast } from "react-toastify";
 
@@ -14,7 +14,7 @@ export const Editor = (props: Parameters<typeof useEditor>[0]) => {
     extensions: [
       StarterKit,
       Heading.configure({
-        levels: [1, 2, 3, 4, 5, 6], // 지원하는 Heading 레벨
+        levels: [1, 2, 3, 4, 5, 6],
       }),
       TextAlign.configure({
         types: ["heading", "paragraph"],
@@ -57,6 +57,16 @@ export const Editor = (props: Parameters<typeof useEditor>[0]) => {
           action: () => editor.chain().focus().toggleOrderedList().run(),
         },
         {
+          label: <BiPaste />,
+          action: async () => {
+            const content = prompt("HTML문서를 입력해주세요.");
+
+            if (editor && content) {
+              editor.commands.setContent(`${editor.getHTML()} ${content}`);
+            }
+          },
+        },
+        {
           label: <BiClipboard />,
           action: async () => {
             if (editor) {
@@ -82,7 +92,7 @@ export const Editor = (props: Parameters<typeof useEditor>[0]) => {
     <div className="flex flex-col h-[calc(100vh-300px)] border editor-container">
       <div className="border-b-1 flex divide-gray-300 py-3">
         <Dropdown>
-          <DropdownTrigger className="w-10 flex justify-center items-center border-r hover:bg-gray-100">
+          <DropdownTrigger className="w-10 flex justify-center items-center border-r last:border-r-0 hover:bg-gray-100">
             <button>
               <BiHeading />
             </button>
