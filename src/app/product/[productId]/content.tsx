@@ -28,8 +28,6 @@ export const Content = ({ product: _product }: { product: Product }) => {
 
   const product = form.watch();
 
-  console.log(product);
-
   const getErrorProps = (key: keyof Product) => {
     const error = form.formState.errors[key];
 
