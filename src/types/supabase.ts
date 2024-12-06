@@ -88,6 +88,7 @@ export type Database = {
           source: string
           status: string
           subImages: string | null
+          tags: string | null
           taxStatus: string
           title: string | null
           uploaded: boolean
@@ -124,6 +125,7 @@ export type Database = {
           source: string
           status?: string
           subImages?: string | null
+          tags?: string | null
           taxStatus?: string
           title?: string | null
           uploaded?: boolean
@@ -160,6 +162,7 @@ export type Database = {
           source?: string
           status?: string
           subImages?: string | null
+          tags?: string | null
           taxStatus?: string
           title?: string | null
           uploaded?: boolean

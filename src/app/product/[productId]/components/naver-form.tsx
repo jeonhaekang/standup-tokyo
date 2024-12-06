@@ -1,8 +1,10 @@
 import { NestingSelector } from "@/components/nesting-selector";
+import { openai } from "@/configs/openai";
 import { DELIVERY_CODE } from "@/constants/deliveryCode";
 import { ORIGIN_CODE } from "@/constants/originCode";
 import {
   Button,
+  Chip,
   Divider,
   Input,
   Radio,
@@ -12,8 +14,10 @@ import {
   Textarea,
   useDisclosure,
 } from "@nextui-org/react";
+import { useMutation } from "@tanstack/react-query";
 import { Controller } from "react-hook-form";
 import { BiSolidCalculator } from "react-icons/bi";
+import { toast } from "react-toastify";
 import { useProduct } from "../content";
 import { CalculateModalForm } from "./calculate-modal-form";
 import { ContainerForm } from "./container-form";
@@ -28,6 +32,28 @@ const deliveryPaymentType = ["선결제", "착불"] as const;
 export const NaverForm = () => {
   const { product, form, getErrorProps } = useProduct();
   const calculateModal = useDisclosure();
+
+  const { mutate: createTags, isLoading } = useMutation({
+    mutationFn: async () => {
+      const { choices } = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `인터넷 쇼핑몰 검색어에 잘 검색되도록 이 설명글에 맞는 추천 태그 10개 생성해주세요 소재에 관한 태그는 작성하지 말아주세요. 각 태그는 공백 없이,로 구분해주세요.`,
+          },
+          { role: "user", content: product.description as string },
+        ],
+      });
+
+      return choices[0].message.content;
+    },
+    onSuccess: (translated) => {
+      form.setValue("tags", translated);
+      toast("태그 생성에 성공하였습니다.", { type: "success" });
+    },
+    onError: () => toast("태그 생성에 실패하였습니다.", { type: "error" }),
+  });
 
   return (
     <div>
@@ -305,6 +331,31 @@ export const NaverForm = () => {
           {...getErrorProps("AsDescription")}
           {...form.register("AsDescription", { required: { value: true, message: "A/S설명을 입력해주세요." } })}
         />
+
+        <Divider />
+
+        <div className="flex flex-col gap-2">
+          <div>
+            <Button
+              type="button"
+              color="secondary"
+              variant="flat"
+              isLoading={isLoading}
+              onClick={() => {
+                if (!product.description) return toast("설명글 먼저 작성해주세요.", { type: "warning" });
+                createTags();
+              }}
+            >
+              추천 태그 생성
+            </Button>
+          </div>
+
+          <div className="flex gap-2 flex-wrap">
+            {product.tags?.split(",").map((tag) => (
+              <Chip key={tag}>{tag}</Chip>
+            ))}
+          </div>
+        </div>
       </ContainerForm>
     </div>
   );
