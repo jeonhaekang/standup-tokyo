@@ -65,7 +65,7 @@ const LIMIT = 50;
 
 export default function Product() {
   const queryClient = useQueryClient();
-  const [searchParams] = useSearchParamsURL(["keyword"]);
+  const [searchParams] = useSearchParamsURL(["keyword", "uploaded"]);
 
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
@@ -79,8 +79,14 @@ export default function Product() {
     fetchNextPage,
     hasNextPage,
   } = useInfiniteQuery(
-    ["products", searchParams.keyword],
-    ({ pageParam = 1 }) => getAllProduct({ page: pageParam, limit: LIMIT, keyword: searchParams.keyword as string }),
+    ["products", searchParams.keyword, searchParams.uploaded],
+    ({ pageParam = 1 }) =>
+      getAllProduct({
+        page: pageParam,
+        limit: LIMIT,
+        keyword: searchParams.keyword as string,
+        uploaded: searchParams.uploaded as string,
+      }),
     {
       getNextPageParam: (lastPage, allPages) => (lastPage.length === LIMIT ? allPages.length + 1 : null),
     }
@@ -104,7 +110,7 @@ export default function Product() {
     onSuccess: () => toast("상품을 삭제하였습니다.", { type: "success" }),
     onError: () => toast("상품을 삭제하는데 실패하였습니다.", { type: "error" }),
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword] });
+      queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword, searchParams.uploaded] });
     },
   });
 
@@ -113,7 +119,7 @@ export default function Product() {
     onSuccess: () => toast("상품을 삭제하였습니다.", { type: "success" }),
     onError: () => toast("상품을 삭제하는데 실패하였습니다.", { type: "error" }),
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword] });
+      queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword, searchParams.uploaded] });
     },
   });
 
@@ -124,7 +130,7 @@ export default function Product() {
     onSuccess: () => toast("업로드 상태를 업데이트 하였습니다.", { type: "success" }),
     onError: () => toast("업로드 상태 업데이트에 실패하였습니다.", { type: "error" }),
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword] });
+      queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword, searchParams.uploaded] });
     },
   });
 

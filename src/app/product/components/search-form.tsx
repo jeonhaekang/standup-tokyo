@@ -3,19 +3,21 @@ import { Button, Input, Select, SelectItem } from "@nextui-org/react";
 import { useForm } from "react-hook-form";
 
 export const SearchForm = () => {
-  const [searchParams, updateSearchParams] = useSearchParamsURL(["keyword", "upload"]);
+  const [searchParams, updateSearchParams] = useSearchParamsURL(["keyword", "uploaded"]);
 
-  const form = useForm<{ keyword: string; upload: string }>({
+  const form = useForm<{ keyword: string; uploaded: string }>({
     defaultValues: {
       keyword: (searchParams.keyword as string) || "",
-      upload: (searchParams.upload as string) || "",
+      uploaded: (searchParams.uploaded as string) || "",
     },
   });
 
   const { register, handleSubmit, setValue, watch } = form;
 
+  const uploaded = watch("uploaded");
+
   const handleSearch = handleSubmit((data) => {
-    updateSearchParams({ keyword: data.keyword, upload: data.upload });
+    updateSearchParams({ keyword: data.keyword, uploaded: data.uploaded });
   });
 
   return (
@@ -24,12 +26,12 @@ export const SearchForm = () => {
         variant="flat"
         size="sm"
         className="w-[300px]"
-        selectedKeys={[watch("upload")]}
-        onChange={({ target: { value } }) => setValue("upload", value as string)}
+        selectedKeys={[uploaded]}
+        onChange={({ target: { value } }) => setValue("uploaded", value as string)}
       >
         <SelectItem key="">모든 업로드</SelectItem>
-        <SelectItem key="uploaded">업로드</SelectItem>
-        <SelectItem key="not_uploaded">미업로드</SelectItem>
+        <SelectItem key="true">업로드</SelectItem>
+        <SelectItem key="false">미업로드</SelectItem>
       </Select>
 
       <Input size="sm" placeholder="검색어를 입력해주세요." className="w-[300px]" {...register("keyword")} />

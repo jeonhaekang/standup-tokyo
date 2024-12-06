@@ -3,7 +3,17 @@ import { ProductTable } from "@/types/common";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
 
-export const getAllProduct = async ({ page, limit, keyword }: { page: number; limit: number; keyword?: string }) => {
+export const getAllProduct = async ({
+  page,
+  limit,
+  keyword,
+  uploaded,
+}: {
+  page: number;
+  limit: number;
+  keyword?: string;
+  uploaded?: string;
+}) => {
   const query = supabase
     .from("products")
     .select("*")
@@ -12,6 +22,10 @@ export const getAllProduct = async ({ page, limit, keyword }: { page: number; li
 
   if (keyword) {
     query.or(`source.ilike.%${keyword}%,title.ilike.%${keyword}%,brand.ilike.%${keyword}%`);
+  }
+
+  if (uploaded) {
+    query.eq("uploaded", uploaded);
   }
 
   const { data, error } = await query;
