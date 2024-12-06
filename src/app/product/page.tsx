@@ -2,6 +2,7 @@
 
 import { convertImageToJpg, deleteProduct, deleteProducts, getAllProduct, updateProducts } from "@/apis/product";
 import { Wrapper } from "@/components/Wrapper";
+import { useSearchParamsURL } from "@/hooks/useSearchParamsURL";
 import { getFileExtension, wrapTags } from "@/utils/common";
 import { setCellValues } from "@/utils/excel";
 import {
@@ -63,6 +64,7 @@ const LIMIT = 50;
 
 export default function Product() {
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParamsURL(["keyword"]);
 
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
@@ -75,9 +77,13 @@ export default function Product() {
     isFetchingNextPage,
     fetchNextPage,
     hasNextPage,
-  } = useInfiniteQuery(["products"], ({ pageParam = 1 }) => getAllProduct(pageParam, LIMIT), {
-    getNextPageParam: (lastPage, allPages) => (lastPage.length === LIMIT ? allPages.length + 1 : null),
-  });
+  } = useInfiniteQuery(
+    ["products", searchParams.keyword],
+    ({ pageParam = 1 }) => getAllProduct({ page: pageParam, limit: LIMIT, keyword: searchParams.keyword as string }),
+    {
+      getNextPageParam: (lastPage, allPages) => (lastPage.length === LIMIT ? allPages.length + 1 : null),
+    }
+  );
 
   const products = useMemo(() => infiniteProducts?.pages.flatMap((page) => page) ?? [], [infiniteProducts?.pages]);
 
@@ -97,7 +103,7 @@ export default function Product() {
     onSuccess: () => toast("상품을 삭제하였습니다.", { type: "success" }),
     onError: () => toast("상품을 삭제하는데 실패하였습니다.", { type: "error" }),
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword] });
     },
   });
 
@@ -106,7 +112,7 @@ export default function Product() {
     onSuccess: () => toast("상품을 삭제하였습니다.", { type: "success" }),
     onError: () => toast("상품을 삭제하는데 실패하였습니다.", { type: "error" }),
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword] });
     },
   });
 
@@ -117,7 +123,7 @@ export default function Product() {
     onSuccess: () => toast("업로드 상태를 업데이트 하였습니다.", { type: "success" }),
     onError: () => toast("업로드 상태 업데이트에 실패하였습니다.", { type: "error" }),
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword] });
     },
   });
 
@@ -385,63 +391,65 @@ export default function Product() {
 
   return (
     <Wrapper title="상품 관리">
-      <div className="h-[45px] px-2">
-        <SearchForm />
-      </div>
+      <div className="flex flex-col gap-2 justify-center h-[90px]">
+        <div className="flex gap-2 items-center px-2">
+          <Dropdown>
+            <DropdownTrigger>
+              <Button size="sm" variant="flat" color="primary">
+                업로드 상태 변경
+              </Button>
+            </DropdownTrigger>
 
-      <div className="h-[45px] flex gap-2 items-center px-2">
-        <Dropdown>
-          <DropdownTrigger>
-            <Button size="sm" variant="flat" color="primary">
-              업로드 상태 변경
-            </Button>
-          </DropdownTrigger>
+            <DropdownMenu>
+              {[
+                { label: "완료", value: true },
+                { label: "미완료", value: false },
+              ].map(({ label, value }) => (
+                <DropdownItem key={label} title={label} onPress={() => updateUploadedMutate(value)} />
+              ))}
+            </DropdownMenu>
+          </Dropdown>
 
-          <DropdownMenu>
-            {[
-              { label: "완료", value: true },
-              { label: "미완료", value: false },
-            ].map(({ label, value }) => (
-              <DropdownItem key={label} title={label} onPress={() => updateUploadedMutate(value)} />
-            ))}
-          </DropdownMenu>
-        </Dropdown>
+          <Button size="sm" color="success" variant="flat" onClick={exportNaverProduct}>
+            상품 리스트 추출
+          </Button>
 
-        <Button size="sm" color="success" variant="flat" onClick={exportNaverProduct}>
-          상품 리스트 추출
-        </Button>
+          <Button
+            size="sm"
+            color="success"
+            variant="flat"
+            onClick={() => {
+              if (selectedProduct.length === 0) {
+                return toast("상품을 선택해주세요.", { type: "warning" });
+              }
 
-        <Button
-          size="sm"
-          color="success"
-          variant="flat"
-          onClick={() => {
-            if (selectedProduct.length === 0) {
-              return toast("상품을 선택해주세요.", { type: "warning" });
-            }
+              batchProductUpdate.onOpen();
+            }}
+          >
+            일괄 편집
+          </Button>
 
-            batchProductUpdate.onOpen();
-          }}
-        >
-          일괄 편집
-        </Button>
+          <Button
+            size="sm"
+            color="danger"
+            variant="flat"
+            onClick={() => {
+              if (selectedProduct.length === 0) {
+                return toast("상품을 선택해주세요.", { type: "warning" });
+              }
 
-        <Button
-          size="sm"
-          color="danger"
-          variant="flat"
-          onClick={() => {
-            if (selectedProduct.length === 0) {
-              return toast("상품을 선택해주세요.", { type: "warning" });
-            }
+              if (confirm("정말 삭제하시겠습니까?")) {
+                deleteProductsMutate(selectedProduct.map((product) => product.id));
+              }
+            }}
+          >
+            일괄 삭제
+          </Button>
+        </div>
 
-            if (confirm("정말 삭제하시겠습니까?")) {
-              deleteProductsMutate(selectedProduct.map((product) => product.id));
-            }
-          }}
-        >
-          일괄 삭제
-        </Button>
+        <div className="px-2">
+          <SearchForm />
+        </div>
       </div>
 
       <Table
@@ -452,7 +460,7 @@ export default function Product() {
         selectedKeys={selectedKeys}
         onSelectionChange={setSelectedKeys}
         classNames={{
-          base: "max-h-[calc(100vh-110px)] overflow-y-auto scrollbar-hide",
+          base: "max-h-[calc(100vh-155px)] overflow-y-auto scrollbar-hide",
           th: "first:w-[50px] first:rounded-none last:rounded-none",
         }}
         bottomContent={
