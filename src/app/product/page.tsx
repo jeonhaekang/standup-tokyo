@@ -22,11 +22,11 @@ import {
   TableRow,
   useDisclosure,
 } from "@nextui-org/react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
-import { Key, useCallback, useMemo, useState } from "react";
+import { Key, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NonUndefined } from "react-hook-form";
 import { BiDotsVerticalRounded } from "react-icons/bi";
 import { toast } from "react-toastify";
@@ -58,16 +58,29 @@ const requiredKeys = [
   "AsDescription",
 ] as const;
 
+const LIMIT = 30;
+
 export default function Product() {
   const queryClient = useQueryClient();
+
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
   const batchProductUpdate = useDisclosure();
 
-  const { data: products, isLoading } = useQuery({
-    queryKey: ["products"],
-    queryFn: () => getAllProduct(),
+  const {
+    data: infiniteProducts,
+    isLoading,
+    isFetchingNextPage,
+    fetchNextPage,
+    hasNextPage,
+  } = useInfiniteQuery(["products"], ({ pageParam = 1 }) => getAllProduct(pageParam, LIMIT), {
+    getNextPageParam: (lastPage, allPages) => (lastPage.length === LIMIT ? allPages.length + 1 : null),
   });
+
+  console.log(isLoading, isFetchingNextPage);
+
+  const products = useMemo(() => infiniteProducts?.pages.flatMap((page) => page) ?? [], [infiniteProducts?.pages]);
 
   const selectedProduct = useMemo(() => {
     if (!products) return [];
@@ -351,6 +364,26 @@ export default function Product() {
     [checkNaverFormValidation, deleteProductMutate]
   );
 
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage) {
+          fetchNextPage();
+        }
+      },
+      { threshold: 1.0 }
+    );
+
+    if (loadMoreRef.current) {
+      observer.observe(loadMoreRef.current);
+    }
+
+    return () => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      if (loadMoreRef.current) observer.unobserve(loadMoreRef.current);
+    };
+  }, [hasNextPage, fetchNextPage]);
+
   return (
     <Wrapper title="상품 관리">
       <div className="h-[45px] flex gap-2 items-center px-2" style={{}}>
@@ -419,6 +452,7 @@ export default function Product() {
           base: "max-h-[calc(100vh-110px)] overflow-y-auto",
           th: "first:w-[50px] first:rounded-none last:rounded-none",
         }}
+        bottomContent={<div ref={loadMoreRef} />}
       >
         <TableHeader
           columns={[

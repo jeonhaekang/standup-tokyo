@@ -3,8 +3,12 @@ import { ProductTable } from "@/types/common";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
 
-export const getAllProduct = async () => {
-  const { data, error } = await supabase.from("products").select("*").order("id", { ascending: false });
+export const getAllProduct = async (page: number, limit: number) => {
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .order("id", { ascending: false })
+    .range((page - 1) * limit, page * limit - 1);
 
   if (error) throw error;
 
