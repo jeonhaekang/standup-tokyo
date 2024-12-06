@@ -28,7 +28,7 @@ export default function RootLayout({
         <Providers>
           <div className="flex min-w-[1100px]">
             <Sidebar />
-            <main className="w-full max-h-screen overflow-scroll">{children}</main>
+            <main className="w-full max-h-screen overflow-scroll scrollbar-hide">{children}</main>
           </div>
         </Providers>
       </body>

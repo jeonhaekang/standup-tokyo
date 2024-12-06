@@ -447,7 +447,7 @@ export default function Product() {
         selectedKeys={selectedKeys}
         onSelectionChange={setSelectedKeys}
         classNames={{
-          base: "max-h-[calc(100vh-110px)] overflow-y-auto",
+          base: "max-h-[calc(100vh-110px)] overflow-y-auto scrollbar-hide",
           th: "first:w-[50px] first:rounded-none last:rounded-none",
         }}
         bottomContent={

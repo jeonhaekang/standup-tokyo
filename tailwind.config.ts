@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 import { nextui } from "@nextui-org/react";
 import type { Config } from "tailwindcss";
 
@@ -12,7 +13,11 @@ const config: Config = {
     extend: {},
   },
   darkMode: "class",
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  plugins: [nextui(), require("@tailwindcss/aspect-ratio"), require("@tailwindcss/typography")],
+  plugins: [
+    nextui(),
+    require("@tailwindcss/aspect-ratio"),
+    require("@tailwindcss/typography"),
+    require("tailwind-scrollbar-hide"),
+  ],
 };
 export default config;
