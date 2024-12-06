@@ -1,6 +1,6 @@
 "use client";
 
-import { convertImageToJpg, deleteProduct, deleteProducts, getAllProduct } from "@/apis/product";
+import { convertImageToJpg, deleteProduct, deleteProducts, getAllProduct, updateProducts } from "@/apis/product";
 import { Wrapper } from "@/components/Wrapper";
 import { getFileExtension, wrapTags } from "@/utils/common";
 import { setCellValues } from "@/utils/excel";
@@ -23,7 +23,6 @@ import {
   useDisclosure,
 } from "@nextui-org/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import clsx from "clsx";
 import dayjs from "dayjs";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
@@ -59,14 +58,6 @@ const requiredKeys = [
   "AsDescription",
 ] as const;
 
-const columnWidths = {
-  images: "w-20",
-  price: "w-24",
-  naver: "w-24",
-  createdAt: "w-40",
-  actions: "w-20",
-} as const;
-
 export default function Product() {
   const queryClient = useQueryClient();
 
@@ -77,6 +68,17 @@ export default function Product() {
     queryKey: ["products"],
     queryFn: () => getAllProduct(),
   });
+
+  const selectedProduct = useMemo(() => {
+    if (!products) return [];
+
+    const selectedProductId =
+      selectedKeys === "all" ? products?.map((product) => String(product.id)) : [...selectedKeys];
+
+    const _selectedProduct = products.filter((product) => selectedProductId.includes(String(product.id)));
+
+    return _selectedProduct;
+  }, [products, selectedKeys]);
 
   const { mutate: deleteProductMutate } = useMutation({
     mutationFn: deleteProduct,
@@ -96,16 +98,16 @@ export default function Product() {
     },
   });
 
-  const selectedProduct = useMemo(() => {
-    if (!products) return [];
-
-    const selectedProductId =
-      selectedKeys === "all" ? products?.map((product) => String(product.id)) : [...selectedKeys];
-
-    const _selectedProduct = products.filter((product) => selectedProductId.includes(String(product.id)));
-
-    return _selectedProduct;
-  }, [products, selectedKeys]);
+  const { mutate: updateUploadedMutate } = useMutation({
+    mutationFn: async (value: boolean) => {
+      await updateProducts({ ids: selectedProduct.map((product) => product.id), product: { uploaded: value } });
+    },
+    onSuccess: () => toast("업로드 상태를 업데이트 하였습니다.", { type: "success" }),
+    onError: () => toast("업로드 상태 업데이트에 실패하였습니다.", { type: "error" }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+    },
+  });
 
   const checkNaverFormValidation = useCallback((product: NonUndefined<typeof products>[number]) => {
     return requiredKeys.find((key) => !product[key]);
@@ -300,13 +302,19 @@ export default function Product() {
           const validation = checkNaverFormValidation(item);
 
           return (
-            <Chip variant="flat" color={validation ? "warning" : "primary"}>
+            <Chip variant="flat" size="sm" color={validation ? "warning" : "primary"}>
               {validation ? "미입력" : "입력"}
             </Chip>
           );
 
-        case "createdAt":
-          return dayjs(item.createdAt).format("YYYY. MM. DD. HH:mm");
+        case "uploaded":
+          return (
+            cellValue && (
+              <Chip variant="flat" color="success" size="sm">
+                업로드
+              </Chip>
+            )
+          );
 
         case "actions":
           return (
@@ -346,6 +354,23 @@ export default function Product() {
   return (
     <Wrapper title="상품 관리">
       <div className="h-[45px] flex gap-2 items-center px-2" style={{}}>
+        <Dropdown>
+          <DropdownTrigger>
+            <Button size="sm" variant="flat" color="primary">
+              업로드 상태 변경
+            </Button>
+          </DropdownTrigger>
+
+          <DropdownMenu>
+            {[
+              { label: "완료", value: true },
+              { label: "미완료", value: false },
+            ].map(({ label, value }) => (
+              <DropdownItem key={label} title={label} onPress={() => updateUploadedMutate(value)} />
+            ))}
+          </DropdownMenu>
+        </Dropdown>
+
         <Button size="sm" color="success" variant="flat" onClick={exportNaverProduct}>
           상품 리스트 추출
         </Button>
@@ -401,15 +426,11 @@ export default function Product() {
             { key: "title", label: "제목" },
             { key: "price", label: "가격(円)" },
             { key: "naver", label: "네이버" },
-            { key: "createdAt", label: "생성일" },
+            { key: "uploaded", label: "업로드" },
             { key: "actions", label: "동작" },
           ]}
         >
-          {(column) => (
-            <TableColumn key={column.key} className={clsx([columnWidths[column.key as keyof typeof columnWidths]])}>
-              {column.label}
-            </TableColumn>
-          )}
+          {(column) => <TableColumn key={column.key}>{column.label}</TableColumn>}
         </TableHeader>
 
         <TableBody items={products ?? []} isLoading={isLoading} loadingContent={<Spinner label="now loading..." />}>

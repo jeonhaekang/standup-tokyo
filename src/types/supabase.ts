@@ -90,6 +90,7 @@ export type Database = {
           subImages: string | null
           taxStatus: string
           title: string | null
+          uploaded: boolean
         }
         Insert: {
           AsDescription?: string
@@ -125,6 +126,7 @@ export type Database = {
           subImages?: string | null
           taxStatus?: string
           title?: string | null
+          uploaded?: boolean
         }
         Update: {
           AsDescription?: string
@@ -160,6 +162,7 @@ export type Database = {
           subImages?: string | null
           taxStatus?: string
           title?: string | null
+          uploaded?: boolean
         }
         Relationships: []
       }
