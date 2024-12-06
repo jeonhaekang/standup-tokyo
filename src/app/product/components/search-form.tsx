@@ -1,3 +1,5 @@
+"use client";
+
 import { useSearchParamsURL } from "@/hooks/useSearchParamsURL";
 import { Button, Input, Select, SelectItem } from "@nextui-org/react";
 import { useForm } from "react-hook-form";
