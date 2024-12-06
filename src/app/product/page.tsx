@@ -32,6 +32,7 @@ import { BiDotsVerticalRounded } from "react-icons/bi";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 import { BatchProductUpdate } from "./components/batch-product-update";
+import { SearchForm } from "./components/search-form";
 
 const requiredKeys = [
   "categoryCode",
@@ -384,7 +385,11 @@ export default function Product() {
 
   return (
     <Wrapper title="상품 관리">
-      <div className="h-[45px] flex gap-2 items-center px-2" style={{}}>
+      <div className="h-[45px] px-2">
+        <SearchForm />
+      </div>
+
+      <div className="h-[45px] flex gap-2 items-center px-2">
         <Dropdown>
           <DropdownTrigger>
             <Button size="sm" variant="flat" color="primary">
