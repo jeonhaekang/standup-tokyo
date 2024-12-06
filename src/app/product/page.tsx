@@ -393,8 +393,8 @@ export default function Product() {
 
   return (
     <Wrapper title="상품 관리">
-      <div className="flex flex-col gap-2 justify-center h-[90px]">
-        <div className="flex gap-2 items-center px-2">
+      <div className="flex flex-col gap-2 justify-center p-2">
+        <div className="flex gap-2 items-center">
           <Dropdown>
             <DropdownTrigger>
               <Button size="sm" variant="flat" color="primary">
@@ -454,9 +454,7 @@ export default function Product() {
           </Dropdown>
         </div>
 
-        <div className="px-2">
-          <SearchForm />
-        </div>
+        <SearchForm />
       </div>
 
       <Table
@@ -467,7 +465,7 @@ export default function Product() {
         selectedKeys={selectedKeys}
         onSelectionChange={setSelectedKeys}
         classNames={{
-          base: "max-h-[calc(100vh-155px)] overflow-y-auto scrollbar-hide",
+          base: "max-h-[calc(100vh-205px)] overflow-y-auto scrollbar-hide",
           th: "first:w-[50px] first:rounded-none last:rounded-none",
         }}
         bottomContent={

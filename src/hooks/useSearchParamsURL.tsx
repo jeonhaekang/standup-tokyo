@@ -12,29 +12,24 @@ export const useSearchParamsURL = (params: string[]) => {
 
   const getParamValues = useCallback((): SearchParams => {
     const paramValues: SearchParams = {};
-
     params.forEach((param) => {
       const value = searchParams.get(param);
-
-      if (String(value) === "true") {
-        paramValues[param] = true;
-      } else if (String(value) === "false") {
-        paramValues[param] = false;
-      } else {
-        paramValues[param] = value;
-      }
+      paramValues[param] = value;
     });
     return paramValues;
   }, [params, searchParams]);
 
-  const updateSearchParams = (key: string, value: string | boolean) => {
+  const updateSearchParams = (updates: Record<string, string | boolean | null>) => {
     const params = new URLSearchParams(searchParams.toString());
 
-    if (value) {
-      params.set(key, String(value));
-    } else {
-      params.delete(key);
-    }
+    Object.entries(updates).forEach(([key, value]) => {
+      if (value === null || value === undefined || value === "") {
+        params.delete(key);
+      } else {
+        params.set(key, String(value));
+      }
+    });
+
     router.push(`${pathname}?${params.toString()}`);
   };
 
