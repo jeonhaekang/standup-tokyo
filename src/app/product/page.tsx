@@ -29,7 +29,7 @@ import { saveAs } from "file-saver";
 import JSZip from "jszip";
 import { Key, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NonUndefined } from "react-hook-form";
-import { BiDotsVerticalRounded } from "react-icons/bi";
+import { BiConfused, BiDotsVerticalRounded } from "react-icons/bi";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 import { BatchProductUpdate } from "./components/batch-product-update";
@@ -482,7 +482,17 @@ export default function Product() {
           {(column) => <TableColumn key={column.key}>{column.label}</TableColumn>}
         </TableHeader>
 
-        <TableBody items={products ?? []} isLoading={isLoading} loadingContent={<Spinner label="now loading..." />}>
+        <TableBody
+          items={products ?? []}
+          isLoading={isLoading}
+          loadingContent={<Spinner label="now loading..." />}
+          emptyContent={
+            <div className="flex flex-col items-center gap-4 justify-center mt-20">
+              <BiConfused size={80} className="text-gray-200" />
+              <p>검색 결과가 없습니다.</p>
+            </div>
+          }
+        >
           {(items) => (
             <TableRow key={items.id}>
               {(columnKey) => <TableCell className="p-4">{renderCell(items, columnKey)}</TableCell>}
