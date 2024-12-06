@@ -19,8 +19,6 @@ export const DescriptionForm = () => {
     form: { setValue },
   } = useProduct();
 
-  console.log(description);
-
   const [useFriendly, setUseFriendly] = useState(false);
 
   const { mutate: translateToGPTMutate, isLoading: isGPTLoading } = useMutation({

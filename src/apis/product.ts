@@ -30,7 +30,20 @@ export const updateProducts = async ({ ids, product }: { ids: number[]; product:
 
 export const deleteProduct = async (productId: string | number) => {
   const { error } = await supabase.from("products").delete().eq("id", productId);
+
   if (error) throw error;
+
+  const { data: files, error: getFileListError } = await supabase.storage
+    .from("product")
+    .list(`thumbnails/${productId}`);
+
+  if (getFileListError) throw getFileListError;
+
+  const filePaths = files.map((file) => `thumbnails/${productId}/${file.name}`);
+
+  const { error: removeError } = await supabase.storage.from("product").remove(filePaths);
+
+  if (removeError) throw removeError;
 };
 
 export const deleteProducts = async (productIds: (string | number)[]) => {

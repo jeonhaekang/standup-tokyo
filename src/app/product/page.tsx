@@ -2,7 +2,7 @@
 
 import { convertImageToJpg, deleteProduct, deleteProducts, getAllProduct } from "@/apis/product";
 import { Wrapper } from "@/components/Wrapper";
-import { getFileExtension } from "@/utils/common";
+import { getFileExtension, wrapTags } from "@/utils/common";
 import { setCellValues } from "@/utils/excel";
 import {
   Button,
@@ -213,7 +213,12 @@ export default function Product() {
             <div>${imageToTag}</div>
             <br/><br/><br/>
             
-            <div>${product.description}</div>
+            <div>${wrapTags(
+              product.description as string,
+              "table",
+              "div",
+              "se-section se-section-table se-l-table_layout1"
+            )}</div>
             <br/><br/><br/><br/><br/>
             <div class="se-component-content se-component-content-normal">
               <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
