@@ -62,7 +62,7 @@ export const TitleForm = () => {
               message: "제목: 상품명을 입력해주세요.",
             },
             maxLength: {
-              value: 100,
+              value: 50,
               message: "최대 글자를 초과하였습니다.",
             },
           })}
@@ -73,7 +73,7 @@ export const TitleForm = () => {
           isRequired
           isInvalid={!!form.formState.errors.title}
           value={title ?? ""}
-          endContent={<span className="text-xs text-gray-600">{title?.length}/100</span>}
+          endContent={<span className="text-xs text-gray-600">{title?.length}/50</span>}
           errorMessage={form.formState.errors.title?.message}
         />
       </ContainerForm>
