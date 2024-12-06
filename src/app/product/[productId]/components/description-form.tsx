@@ -21,6 +21,29 @@ export const DescriptionForm = () => {
 
   const [useFriendly, setUseFriendly] = useState(false);
 
+  const { mutate: createTableToGPT, isLoading: isTableLoading } = useMutation({
+    mutationFn: async (content: string) => {
+      const { choices } = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content:
+              "데이터 한국어로 변환 후, <table/> 태그를 사용해서 변환해주세요, 데이터가 이미 테이블이거나 여러개의 테이블의 혼합일 경우 하나의 테이블로 혼합해주세요.",
+          },
+          { role: "user", content },
+        ],
+      });
+
+      return choices[0].message.content;
+    },
+    onSuccess: (translated) => {
+      setValue("description", `${description} <br/> ${translated}`);
+      toast("변환에 성공하였습니다.", { type: "success" });
+    },
+    onError: () => toast("변환에 실패하였습니다.", { type: "error" }),
+  });
+
   const { mutate: translateToGPTMutate, isLoading: isGPTLoading } = useMutation({
     mutationFn: async () => {
       const { choices } = await openai.chat.completions.create({
@@ -46,6 +69,18 @@ export const DescriptionForm = () => {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex gap-2">
+        <Button
+          variant="flat"
+          color="primary"
+          isLoading={isTableLoading}
+          onPress={() => {
+            const content = prompt("내용을 입력해주세요.");
+            if (content) createTableToGPT(content);
+          }}
+        >
+          테이블 전환
+        </Button>
+
         <div className="flex gap-2">
           <Button variant="flat" color="secondary" isLoading={isGPTLoading} onPress={() => translateToGPTMutate()}>
             GPT번역
