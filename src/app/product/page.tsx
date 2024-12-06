@@ -58,7 +58,7 @@ const requiredKeys = [
   "AsDescription",
 ] as const;
 
-const LIMIT = 30;
+const LIMIT = 50;
 
 export default function Product() {
   const queryClient = useQueryClient();
@@ -77,8 +77,6 @@ export default function Product() {
   } = useInfiniteQuery(["products"], ({ pageParam = 1 }) => getAllProduct(pageParam, LIMIT), {
     getNextPageParam: (lastPage, allPages) => (lastPage.length === LIMIT ? allPages.length + 1 : null),
   });
-
-  console.log(isLoading, isFetchingNextPage);
 
   const products = useMemo(() => infiniteProducts?.pages.flatMap((page) => page) ?? [], [infiniteProducts?.pages]);
 
@@ -452,7 +450,11 @@ export default function Product() {
           base: "max-h-[calc(100vh-110px)] overflow-y-auto",
           th: "first:w-[50px] first:rounded-none last:rounded-none",
         }}
-        bottomContent={<div ref={loadMoreRef} />}
+        bottomContent={
+          <div ref={loadMoreRef} className="text-center">
+            {isFetchingNextPage && <Spinner size="sm" className="p-4" />}
+          </div>
+        }
       >
         <TableHeader
           columns={[
