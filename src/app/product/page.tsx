@@ -239,6 +239,8 @@ export default function Product() {
           { r, c: 42, value: product.deliveryExchangePrice },
           { r, c: 51, value: product.AsPhone },
           { r, c: 52, value: product.AsDescription },
+          { r, c: 54, value: product.sale ?? "" },
+          { r, c: 55, value: product.sale ? "원" : "" },
         ]);
       });
 

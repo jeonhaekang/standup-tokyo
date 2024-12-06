@@ -93,6 +93,14 @@ export const NaverForm = () => {
         />
 
         <Input
+          type="number"
+          label="세일액"
+          labelPlacement="outside"
+          placeholder="세일액을 입력해주세요."
+          {...form.register("sale")}
+        />
+
+        <Input
           isRequired
           label="브랜드명"
           labelPlacement="outside"
