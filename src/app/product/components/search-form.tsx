@@ -16,8 +16,6 @@ export const SearchForm = () => {
 
   const { register, handleSubmit, setValue, watch } = form;
 
-  const uploaded = watch("uploaded");
-
   const handleSearch = handleSubmit((data) => {
     updateSearchParams({ keyword: data.keyword, uploaded: data.uploaded });
   });
@@ -28,7 +26,7 @@ export const SearchForm = () => {
         variant="flat"
         size="sm"
         className="w-[300px]"
-        selectedKeys={[uploaded]}
+        selectedKeys={[watch("uploaded")]}
         onChange={({ target: { value } }) => setValue("uploaded", value as string)}
       >
         <SelectItem key="">모든 업로드</SelectItem>
