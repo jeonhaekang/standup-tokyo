@@ -11,6 +11,7 @@ import {
   Dropdown,
   DropdownItem,
   DropdownMenu,
+  DropdownSection,
   DropdownTrigger,
   Image,
   Selection,
@@ -397,11 +398,52 @@ export default function Product() {
           <Dropdown>
             <DropdownTrigger>
               <Button size="sm" variant="flat" color="primary">
+                편집
+              </Button>
+            </DropdownTrigger>
+
+            <DropdownMenu variant="light">
+              <DropdownSection title="네이버">
+                <DropdownItem onPress={exportNaverProduct}>상품 리스트 추출</DropdownItem>
+                <DropdownItem
+                  onPress={() => {
+                    if (selectedProduct.length === 0) {
+                      return toast("상품을 선택해주세요.", { type: "warning" });
+                    }
+                    batchProductUpdate.onOpen();
+                  }}
+                >
+                  상품 편집
+                </DropdownItem>
+              </DropdownSection>
+
+              <DropdownSection title="공통">
+                <DropdownItem
+                  color="danger"
+                  onPress={() => {
+                    if (selectedProduct.length === 0) {
+                      return toast("상품을 선택해주세요.", { type: "warning" });
+                    }
+
+                    if (confirm("정말 삭제하시겠습니까?")) {
+                      deleteProductsMutate(selectedProduct.map((product) => product.id));
+                    }
+                  }}
+                >
+                  상품 삭제
+                </DropdownItem>
+              </DropdownSection>
+            </DropdownMenu>
+          </Dropdown>
+
+          <Dropdown>
+            <DropdownTrigger>
+              <Button size="sm" variant="flat" color="primary">
                 업로드 상태 변경
               </Button>
             </DropdownTrigger>
 
-            <DropdownMenu>
+            <DropdownMenu variant="light">
               {[
                 { label: "완료", value: true },
                 { label: "미완료", value: false },
@@ -410,42 +452,6 @@ export default function Product() {
               ))}
             </DropdownMenu>
           </Dropdown>
-
-          <Button size="sm" color="success" variant="flat" onClick={exportNaverProduct}>
-            상품 리스트 추출
-          </Button>
-
-          <Button
-            size="sm"
-            color="success"
-            variant="flat"
-            onClick={() => {
-              if (selectedProduct.length === 0) {
-                return toast("상품을 선택해주세요.", { type: "warning" });
-              }
-
-              batchProductUpdate.onOpen();
-            }}
-          >
-            일괄 편집
-          </Button>
-
-          <Button
-            size="sm"
-            color="danger"
-            variant="flat"
-            onClick={() => {
-              if (selectedProduct.length === 0) {
-                return toast("상품을 선택해주세요.", { type: "warning" });
-              }
-
-              if (confirm("정말 삭제하시겠습니까?")) {
-                deleteProductsMutate(selectedProduct.map((product) => product.id));
-              }
-            }}
-          >
-            일괄 삭제
-          </Button>
         </div>
 
         <div className="px-2">
