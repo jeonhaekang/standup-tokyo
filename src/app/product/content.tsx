@@ -1,7 +1,6 @@
 "use client";
 
 import { convertImageToJpg, deleteProduct, deleteProducts, getAllProduct, updateProducts } from "@/apis/product";
-import { Wrapper } from "@/components/Wrapper";
 import { useSearchParamsURL } from "@/hooks/useSearchParamsURL";
 import { getFileExtension, wrapTags } from "@/utils/common";
 import { setCellValues } from "@/utils/excel";
@@ -398,7 +397,7 @@ export const Content = () => {
   }, [hasNextPage, fetchNextPage]);
 
   return (
-    <Wrapper title="상품 관리">
+    <>
       <div className="flex flex-col gap-2 justify-center p-2">
         <div className="flex gap-2 items-center">
           <Dropdown>
@@ -513,6 +512,6 @@ export const Content = () => {
       </Table>
 
       <BatchProductUpdate productIds={selectedProduct.map((product) => product.id)} {...batchProductUpdate} />
-    </Wrapper>
+    </>
   );
 };
