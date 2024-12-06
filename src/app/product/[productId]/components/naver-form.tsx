@@ -334,7 +334,7 @@ export const NaverForm = () => {
 
         <Divider />
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-4">
           <div>
             <Button
               type="button"
@@ -352,7 +352,9 @@ export const NaverForm = () => {
 
           <div className="flex gap-2 flex-wrap">
             {product.tags?.split(",").map((tag) => (
-              <Chip key={tag}>{tag}</Chip>
+              <Chip key={tag} variant="flat">
+                {tag}
+              </Chip>
             ))}
           </div>
         </div>
