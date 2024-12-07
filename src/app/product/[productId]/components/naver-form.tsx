@@ -184,7 +184,7 @@ export const NaverForm = () => {
           defaultValue={product.optionStatus}
           orientation="horizontal"
           classNames={{ label: "text-sm text-gray-800" }}
-          onChange={({ target: { value } }) => form.setValue("optionStatus", value === "옵션없음" ? "" : value)}
+          onChange={({ target: { value } }) => form.setValue("optionStatus", value)}
         >
           {optionStatus.map((label) => (
             <Radio key={label} value={label}>

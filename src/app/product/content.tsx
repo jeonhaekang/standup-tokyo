@@ -211,7 +211,7 @@ export const Content = () => {
           { r, c: 4, value: product.naverPrice },
           { r, c: 5, value: product.taxStatus },
           { r, c: 6, value: product.inventoryCount ?? "" },
-          { r, c: 7, value: product.optionStatus },
+          { r, c: 7, value: product.optionStatus === "옵션없음" ? "" : product.optionStatus },
           { r, c: 8, value: product.optionName ?? "" },
           { r, c: 9, value: product.optionValues ?? "" },
           { r, c: 11, value: product.optionInventoryCount ?? "" },
