@@ -1,21 +1,30 @@
 "use client";
 
+import { uploadImages } from "@/apis/product";
 import { AspectImage } from "@/components/AspectImage";
+import { supabase } from "@/configs/supabase";
 import { closestCenter, DndContext, DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { Button } from "@nextui-org/react";
+import { Button, Input } from "@nextui-org/react";
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { BiSolidBookmarkStar, BiSolidImageAlt } from "react-icons/bi";
+import { toast } from "react-toastify";
 import { useProduct } from "../content";
 import { ContainerForm } from "./container-form";
 
 export const ThumbnailForm = () => {
   const { product, form } = useProduct();
+  const imageForm = useForm<{ images: FileList }>();
 
   const { mainImage, subImages } = product;
 
-  const _subImages = subImages?.split("\n") ?? [];
-  const [images, setImages] = useState([mainImage, ..._subImages]);
+  // subImages가 null일 경우 빈 배열로 대체
+  const _subImages = subImages ? subImages.split("\n") : [];
+  const [images, setImages] = useState(_subImages.length > 0 ? [mainImage, ..._subImages] : [mainImage]);
+
+  console.log(subImages, _subImages, images);
 
   // 이미지 삭제 함수
   const handleDelete = (url: string) => {
@@ -50,31 +59,70 @@ export const ThumbnailForm = () => {
     form.setValue("subImages", newImages.slice(1).join("\n"));
   };
 
+  const { mutate: insertImageMutate, isLoading } = useMutation({
+    mutationFn: async (files: FileList) => {
+      const imageUrls = await uploadImages(files, "product", `thumbnails/${product.id}`);
+
+      // subImages가 null일 경우 안전하게 처리
+      const currentSubImages = product.subImages ? product.subImages : "";
+      const _subImages = `${currentSubImages}\n${imageUrls.join("\n")}`.trim();
+
+      const { error } = await supabase.from("products").update({ subImages: _subImages }).eq("id", product.id);
+
+      if (error) throw error;
+
+      return imageUrls;
+    },
+    onSuccess: (imageUrls) => {
+      setImages([...images, ...imageUrls]);
+      form.setValue("subImages", `${product.subImages || ""}\n${imageUrls.join("\n")}`.trim());
+      imageForm.reset();
+      toast("이미지를 추가하였습니다.", { type: "success" });
+    },
+    onError: () => toast("이미지를 추가하는데 실패하였습니다.", { type: "error" }),
+  });
+
   return (
-    <ContainerForm>
-      <DndContext
-        collisionDetection={closestCenter} // 드래그된 요소와 가장 가까운 대상 감지
-        onDragEnd={handleDragEnd} // 드래그 종료 시 실행
+    <div className="flex flex-col gap-4">
+      <form
+        className="flex gap-2"
+        onSubmit={imageForm.handleSubmit(({ images }) => {
+          if (images.length === 0) return toast("이미지를 선택해주세요.", { type: "warning" });
+          insertImageMutate(images);
+        })}
       >
-        <SortableContext
-          items={images} // 드래그 가능한 항목
-          strategy={verticalListSortingStrategy} // 정렬 전략
+        <Input type="file" accept="image/*" multiple {...imageForm.register("images")} />
+
+        <Button type="submit" color="primary" variant="flat" isLoading={isLoading}>
+          이미지 추가
+        </Button>
+      </form>
+
+      <ContainerForm>
+        <DndContext
+          collisionDetection={closestCenter} // 드래그된 요소와 가장 가까운 대상 감지
+          onDragEnd={handleDragEnd} // 드래그 종료 시 실행
         >
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
-            {images.map((url, index) => (
-              <SortableImage
-                key={url}
-                id={url}
-                url={url}
-                isMain={url === images[0]} // 첫 번째 이미지를 메인으로 처리
-                isThumbnail={index < 9}
-                onDelete={() => handleDelete(url)} // 삭제 핸들러 전달
-              />
-            ))}
-          </div>
-        </SortableContext>
-      </DndContext>
-    </ContainerForm>
+          <SortableContext
+            items={images} // 드래그 가능한 항목
+            strategy={verticalListSortingStrategy} // 정렬 전략
+          >
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
+              {images.map((url, index) => (
+                <SortableImage
+                  key={url}
+                  id={url}
+                  url={url}
+                  isMain={url === images[0]} // 첫 번째 이미지를 메인으로 처리
+                  isThumbnail={index < 9}
+                  onDelete={() => handleDelete(url)} // 삭제 핸들러 전달
+                />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
+      </ContainerForm>
+    </div>
   );
 };
 
