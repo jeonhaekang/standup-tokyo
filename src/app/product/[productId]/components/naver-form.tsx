@@ -24,7 +24,7 @@ import { ContainerForm } from "./container-form";
 
 const status = ["신상품", "중고상품"] as const;
 const taxStatus = ["과세상품", "면세상품", "영세상품"] as const;
-const optionStatus = ["단독형", "조합형"] as const;
+const optionStatus = ["옵션없음", "단독형", "조합형"] as const;
 const deliveryType = ["택배‚ 소포‚ 등기", "직접배송(화물배달)"] as const;
 const deliveryOption = ["무료", "조건부 무료", "유료", "수량별", "구간별"] as const;
 const deliveryPaymentType = ["선결제", "착불"] as const;
@@ -184,7 +184,7 @@ export const NaverForm = () => {
           defaultValue={product.optionStatus}
           orientation="horizontal"
           classNames={{ label: "text-sm text-gray-800" }}
-          onChange={({ target: { value } }) => form.setValue("optionStatus", value)}
+          onChange={({ target: { value } }) => form.setValue("optionStatus", value === "옵션없음" ? "" : value)}
         >
           {optionStatus.map((label) => (
             <Radio key={label} value={label}>
