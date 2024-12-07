@@ -27,6 +27,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import dayjs from "dayjs";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
+import Link from "next/link";
 import { Key, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NonUndefined } from "react-hook-form";
 import { BiConfused, BiDotsVerticalRounded } from "react-icons/bi";
@@ -458,6 +459,12 @@ export const Content = () => {
               ))}
             </DropdownMenu>
           </Dropdown>
+
+          <Link href="/product/create">
+            <Button size="sm" variant="flat" color="secondary">
+              상품 등록
+            </Button>
+          </Link>
         </div>
 
         <SearchForm />
