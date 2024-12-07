@@ -5,23 +5,23 @@ import { useSearchParamsURL } from "@/hooks/useSearchParamsURL";
 import { getFileExtension, wrapTags } from "@/utils/common";
 import { setCellValues } from "@/utils/excel";
 import {
-    Button,
-    Chip,
-    Dropdown,
-    DropdownItem,
-    DropdownMenu,
-    DropdownSection,
-    DropdownTrigger,
-    Image,
-    Selection,
-    Spinner,
-    Table,
-    TableBody,
-    TableCell,
-    TableColumn,
-    TableHeader,
-    TableRow,
-    useDisclosure,
+  Button,
+  Chip,
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownSection,
+  DropdownTrigger,
+  Image,
+  Selection,
+  Spinner,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+  useDisclosure,
 } from "@nextui-org/react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
@@ -204,7 +204,7 @@ export const Content = () => {
             </div>
           `
           )
-          .join("");
+          .join("<br/>");
 
         setCellValues(workSheet, [
           { r, c: 1, value: product.categoryCode },
