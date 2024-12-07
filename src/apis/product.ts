@@ -1,5 +1,5 @@
 import { supabase } from "@/configs/supabase";
-import { ProductTable } from "@/types/common";
+import { ProductFormType, ProductTable } from "@/types/common";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
 
@@ -33,6 +33,29 @@ export const getAllProduct = async ({
   if (error) throw error;
 
   return data;
+};
+
+export const insertProduct = async ({ images, ...product }: ProductFormType) => {
+  const { data, error: lastIdError } = await supabase
+    .from("products")
+    .select("id")
+    .order("id", { ascending: false })
+    .limit(1)
+    .single();
+
+  if (lastIdError) throw lastIdError;
+
+  const id = data.id + 1;
+
+  const publicUrls = await uploadImages(images, "product", `thumbnails/${id}`);
+
+  const { error } = await supabase
+    .from("products")
+    .insert({ id, ...product, mainImage: publicUrls[0], subImages: publicUrls.slice(1).join("\n") });
+
+  if (error) throw error;
+
+  return id;
 };
 
 export const getProduct = async (productId: string | number) => {
@@ -133,4 +156,26 @@ export const downloadImages = async ({ urls, fileName }: { urls: string[]; fileN
   // 압축 파일 생성 및 다운로드
   const zipBlob = await zip.generateAsync({ type: "blob" });
   saveAs(zipBlob, `${fileName}.zip`);
+};
+
+export const uploadImages = async (files: FileList, bucketName: string, folderName: string): Promise<string[]> => {
+  const fileArray = Array.from(files);
+
+  const uploadPromises = fileArray.map(async (file, index) => {
+    const fileName = `${folderName}/image-${Date.now()}-${index}.${file.name.split(".").pop()}`;
+
+    const { error } = await supabase.storage
+      .from(bucketName)
+      .upload(fileName, file, { contentType: file.type, upsert: true });
+
+    if (error) throw error;
+
+    const { data } = supabase.storage.from(bucketName).getPublicUrl(fileName);
+
+    return data.publicUrl;
+  });
+
+  const results = await Promise.all(uploadPromises);
+
+  return results;
 };

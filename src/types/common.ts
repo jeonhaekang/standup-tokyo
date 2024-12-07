@@ -33,3 +33,5 @@ export interface NaverProductUpload {
   AsPhone: string;
   AsDescription: string;
 }
+
+export type ProductFormType = Omit<ProductTable["Insert"], "mainImage" | "subImages"> & { images: FileList };

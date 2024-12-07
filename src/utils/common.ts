@@ -34,3 +34,51 @@ export const wrapMultipleTags = (
     return currentHtml.replace(regex, (match) => `${wrapperStart}${match}${wrapperEnd}`);
   }, html);
 };
+
+export const fileToBase64 = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string); // Base64 문자열
+    reader.onerror = (error) => reject(error);
+    reader.readAsDataURL(file);
+  });
+};
+
+export const filesToBase64 = (files: File[]): Promise<string[]> => {
+  return Promise.all(
+    files.map((file) => {
+      return new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string); // Base64 문자열
+        reader.onerror = (error) => reject(error);
+        reader.readAsDataURL(file);
+      });
+    })
+  );
+};
+
+export const base64ToFile = (base64: string, filename: string, mimeType: string): File => {
+  const byteString = atob(base64.split(",")[1]); // Base64 데이터 부분 추출
+  const arrayBuffer = new ArrayBuffer(byteString.length);
+  const uintArray = new Uint8Array(arrayBuffer);
+
+  for (let i = 0; i < byteString.length; i++) {
+    uintArray[i] = byteString.charCodeAt(i);
+  }
+
+  return new File([arrayBuffer], filename, { type: mimeType });
+};
+
+export const base64ToFiles = (base64Strings: string[], filenames: string[], mimeTypes: string[]): File[] => {
+  return base64Strings.map((base64, index) => {
+    const byteString = atob(base64.split(",")[1]); // Base64 데이터 부분 추출
+    const arrayBuffer = new ArrayBuffer(byteString.length);
+    const uintArray = new Uint8Array(arrayBuffer);
+
+    for (let i = 0; i < byteString.length; i++) {
+      uintArray[i] = byteString.charCodeAt(i);
+    }
+
+    return new File([arrayBuffer], filenames[index], { type: mimeTypes[index] });
+  });
+};
