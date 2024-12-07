@@ -84,6 +84,7 @@ export type Database = {
           originTitle: string
           originUrl: string
           price: string
+          produceCompany: string | null
           sale: string | null
           source: string
           status: string
@@ -121,6 +122,7 @@ export type Database = {
           originTitle: string
           originUrl: string
           price: string
+          produceCompany?: string | null
           sale?: string | null
           source: string
           status?: string
@@ -158,6 +160,7 @@ export type Database = {
           originTitle?: string
           originUrl?: string
           price?: string
+          produceCompany?: string | null
           sale?: string | null
           source?: string
           status?: string

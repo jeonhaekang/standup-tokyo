@@ -2,14 +2,14 @@ import { updateProducts } from "@/apis/product";
 import { NestingSelector } from "@/components/nesting-selector";
 import { ProductTable } from "@/types/common";
 import {
-    Button,
-    Input,
-    Modal,
-    ModalBody,
-    ModalContent,
-    ModalFooter,
-    ModalHeader,
-    useDisclosure,
+  Button,
+  Input,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  useDisclosure,
 } from "@nextui-org/react";
 import { useMutation } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
@@ -52,7 +52,10 @@ export const BatchProductUpdate = ({
           {() => (
             <form
               onSubmit={form.handleSubmit(
-                (product) => updateProductsMutate(product),
+                (product) => {
+                  const cleanedProduct = Object.fromEntries(Object.entries(product).filter(([, value]) => value));
+                  updateProductsMutate(cleanedProduct);
+                },
                 (error) => {
                   console.log(error);
                 }
@@ -85,6 +88,12 @@ export const BatchProductUpdate = ({
                   labelPlacement="outside"
                   placeholder="브랜드명을 입력해주세요."
                   {...form.register("brand")}
+                />
+                <Input
+                  label="제조사"
+                  labelPlacement="outside"
+                  placeholder="제조사를 입력해주세요."
+                  {...form.register("produceCompany")}
                 />
                 <Input
                   label="수입사"

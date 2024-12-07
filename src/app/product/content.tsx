@@ -255,6 +255,7 @@ export const Content = () => {
             `,
           },
           { r, c: 20, value: product.brand },
+          { r, c: 21, value: product.produceCompany },
           { r, c: 24, value: product.originCode },
           { r, c: 25, value: product.importCompany },
           { r, c: 30, value: product.deliveryType },

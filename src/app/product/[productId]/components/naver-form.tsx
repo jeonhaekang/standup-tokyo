@@ -135,6 +135,15 @@ export const NaverForm = () => {
           {...form.register("brand", { required: { value: true, message: "브랜드명을 입력해주세요." } })}
         />
 
+        <Input
+          isRequired
+          label="제조사"
+          labelPlacement="outside"
+          placeholder="제조사를 입력해주세요."
+          {...getErrorProps("produceCompany")}
+          {...form.register("produceCompany", { required: { value: true, message: "제조사를 입력해주세요." } })}
+        />
+
         <Select
           selectionMode="single"
           label="원산지 코드"
