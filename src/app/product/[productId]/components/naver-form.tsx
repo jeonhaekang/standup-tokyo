@@ -193,24 +193,28 @@ export const NaverForm = () => {
           ))}
         </RadioGroup>
 
+        <Input
+          type="number"
+          label="총재고"
+          labelPlacement="outside"
+          description="단독형의 경우 입력합니다.."
+          {...form.register("inventoryCount")}
+        />
+
         <Textarea
-          isRequired
           label="옵션명"
           labelPlacement="outside"
           placeholder={`ex)\n컬러\n사이즈`}
           description="옵션은 줄바꿈으로 구분합니다."
-          {...getErrorProps("optionName")}
-          {...form.register("optionName", { required: { value: true, message: "옵션명을 입력해주세요." } })}
+          {...form.register("optionName")}
         />
 
         <Textarea
-          isRequired
           label="옵션 상세"
           labelPlacement="outside"
           placeholder={`ex)\nBEIGE,DARK,BROWN\nXS,S,M,L,XL,XXL`}
           description="옵션명과 동일하게 작성합니다."
-          {...getErrorProps("optionValues")}
-          {...form.register("optionValues", { required: { value: true, message: "옵션 상세를 입력해주세요." } })}
+          {...form.register("optionValues")}
         />
 
         <Textarea
@@ -218,10 +222,7 @@ export const NaverForm = () => {
           labelPlacement="outside"
           placeholder={`ex)\n10,20\n30,40`}
           description="옵션명과 동일하게 작성합니다."
-          {...getErrorProps("optionInventoryCount")}
-          {...form.register("optionInventoryCount", {
-            required: { value: true, message: "옵션 재고를 입력해주세요." },
-          })}
+          {...form.register("optionInventoryCount")}
         />
 
         <Divider />
