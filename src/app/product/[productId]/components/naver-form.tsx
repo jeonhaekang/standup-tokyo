@@ -40,7 +40,7 @@ export const NaverForm = () => {
         messages: [
           {
             role: "system",
-            content: `인터넷 쇼핑몰 검색어에 잘 검색되도록 이 설명글에 맞는 추천 태그 10개 생성해주세요 소재에 관한 태그는 작성하지 말아주세요. 각 태그는 공백 없이,로 구분해주세요.`,
+            content: `네이버 스마트 스토어 태그 규칙를 준수하는 추천 태그 10개 생성해주세요 소재에 관한 태그는 작성하지 말아주세요. 각 태그는 공백 없이,로 구분해주세요.`,
           },
           { role: "user", content: product.description as string },
         ],
