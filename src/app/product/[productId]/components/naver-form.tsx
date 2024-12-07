@@ -157,12 +157,11 @@ export const NaverForm = () => {
         </Select>
 
         <Input
-          isRequired
           label="수입사"
           labelPlacement="outside"
           placeholder="수입사를 입력해주세요."
           {...getErrorProps("importCompany")}
-          {...form.register("importCompany", { required: { value: true, message: "수입사를 입력해주세요." } })}
+          {...form.register("importCompany")}
         />
 
         <div className="flex flex-col gap-2">
