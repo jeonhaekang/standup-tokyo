@@ -44,7 +44,6 @@ const requiredKeys = [
   "taxStatus",
   "optionStatus",
   "mainImage",
-  "description",
   "brand",
   "originCode",
   "importCompany",
