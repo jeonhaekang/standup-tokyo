@@ -161,7 +161,7 @@ export const Content = () => {
       const mainImageUrls = selectedProduct.map((product) => product.mainImage);
       const subImageUrls = selectedProduct.flatMap((product) => product.subImages?.split("\n") ?? []);
 
-      const imageUrls = [...mainImageUrls, ...subImageUrls];
+      const imageUrls = [...mainImageUrls, ...subImageUrls].filter((url) => url);
 
       const downloadPromises = imageUrls.map(async (url) => {
         const response = await fetch(url);
