@@ -2,7 +2,7 @@
 
 import { convertImageToJpg, deleteProduct, deleteProducts, getAllProduct, updateProducts } from "@/apis/product";
 import { useSearchParamsURL } from "@/hooks/useSearchParamsURL";
-import { getFileExtension, wrapTags } from "@/utils/common";
+import { getFileExtension } from "@/utils/common";
 import { setCellValues } from "@/utils/excel";
 import {
   Button,
@@ -221,34 +221,8 @@ export const Content = () => {
             r,
             c: 19,
             value: `
-              <div style="text-align:center; font-size:16px;">
-                <div>
-                  <img src="https://chpkevscjwfpjwanpmow.supabase.co/storage/v1/object/public/product/images/logo.png"/> 
-                  <br/><br/>
-                  <p style="font-weight: 700;"><span style="color: red;">100% 정품</span>만을 취급하는 스탠드업 도쿄 입니다! 😊</p>
-                  <br/>
-                  <p>본 구매 상품은 온/오프라인 에서 직접 구매 하여, 발송되는 상품으로 전 상품 일본 도쿄에서 출고처리 이루어집니다.</p>
-                  <p>일본 구매 대행 특성상, 현지사정으로 인해 재고확보가 불가한 경우, 부득이하게 <span style="color: red;">주문 취소</span>가 이루어지는 점 양해 부탁 드리겠습니다.</p>
-                  <br/>
-                  <p>상품 문의 및 재고 확인은 네이버 톡톡으로 연락주시면 최대한 빠르게 답변드리도록 하겠습니다! 👏</p>
-                </div>
-                <br/><br/>
-
+              <div style="text-align:center; font-size:15px;">
                 <div>${imageToTag}</div>
-                <br/><br/><br/>
-                
-                <div>${wrapTags(
-                  product.description as string,
-                  "table",
-                  "div",
-                  "se-section se-section-table se-l-table_layout1"
-                )}</div>
-                <br/><br/><br/><br/><br/>
-                <div class="se-component-content se-component-content-normal">
-                  <div class="se-drop-indicator se-section-align-center" data-direction="top" data-compid>
-                    <img src="https://chpkevscjwfpjwanpmow.supabase.co/storage/v1/object/public/product/images/information.png" class="se-image-resource"/>
-                  </div>
-                </div>
               </div>
             `,
           },
