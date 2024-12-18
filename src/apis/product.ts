@@ -21,7 +21,9 @@ export const getAllProduct = async ({
     .range((page - 1) * limit, page * limit - 1);
 
   if (keyword) {
-    query.or(`source.ilike.%${keyword}%,title.ilike.%${keyword}%,brand.ilike.%${keyword}%`);
+    query.or(
+      `originTitle.ilike.%${keyword}%,source.ilike.%${keyword}%,title.ilike.%${keyword}%,brand.ilike.%${keyword}%`
+    );
   }
 
   if (uploaded) {
