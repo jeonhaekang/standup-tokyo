@@ -221,9 +221,32 @@ export const Content = () => {
             r,
             c: 19,
             value: `
-              <div style="text-align:center; font-size:15px;">
-                <div>${imageToTag}</div>
-              </div>
+            <html>
+              <head>
+                <style>
+                  table {
+                    width: 100%;
+                    border-collapse: collapse;
+                  }
+                  table th, table td {
+                    border: 1px solid #ddd;
+                    padding: 8px;
+                    text-align: left;
+                  }
+                  table th {
+                    background-color: #f9f9f9;
+                  }
+                </style>
+              </head>
+
+              <body>
+                <div style="text-align:center; font-size:15px;">
+                  <div>${imageToTag}</div>
+                  <br/><br/><br/>
+                  <div>${product.description}</div>
+                </div>
+              </body>
+            </html>
             `,
           },
           { r, c: 20, value: product.brand },
