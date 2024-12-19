@@ -324,7 +324,9 @@ export const Content = () => {
               </DropdownTrigger>
 
               <DropdownMenu variant="light">
-                <DropdownItem href={`product/${item.id}`}>상품 수정</DropdownItem>
+                <DropdownItem href={`product/${item.id}`} target="_blank">
+                  상품 수정
+                </DropdownItem>
 
                 <DropdownItem href={item.originUrl} target="_blank">
                   원본 페이지 이동
@@ -383,6 +385,7 @@ export const Content = () => {
             <DropdownMenu variant="light">
               <DropdownSection title="네이버">
                 <DropdownItem onPress={exportNaverProduct}>상품 리스트 추출</DropdownItem>
+
                 <DropdownItem
                   onPress={() => {
                     if (selectedProduct.length === 0) {
