@@ -1,4 +1,4 @@
-import { Wrapper } from "@/components/Wrapper";
+import { Wrapper } from "@/components/wrapper";
 import { Spinner } from "@nextui-org/react";
 import { Suspense } from "react";
 import { Content } from "./content";

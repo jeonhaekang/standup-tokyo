@@ -1,5 +1,5 @@
 import { NestingSelector } from "@/components/nesting-selector";
-import { supabase } from "@/configs/supabase";
+import { useProviders } from "@/components/Providers";
 import { DELIVERY_CODE } from "@/constants/deliveryCode";
 import { ORIGIN_CODE } from "@/constants/originCode";
 import {
@@ -14,7 +14,7 @@ import {
   RadioGroup,
   Select,
   SelectItem,
-  Textarea
+  Textarea,
 } from "@nextui-org/react";
 import { Controller } from "react-hook-form";
 import { BiSolidCalculator } from "react-icons/bi";
@@ -30,6 +30,9 @@ const deliveryPaymentType = ["선결제", "착불"] as const;
 
 export const NaverForm = () => {
   const { product, form, getErrorProps } = useProduct();
+  const {
+    constants: { rate },
+  } = useProviders();
 
   return (
     <ContainerForm className="flex flex-col gap-8 pb-[100px]">
@@ -81,13 +84,10 @@ export const NaverForm = () => {
 
             <DropdownMenu
               onAction={async (percent) => {
-                const { data, error } = await supabase.from("constants").select("*").eq("name", "rate").single();
-                if (error) throw error;
+                const _rate = Number(rate) / 100;
+                const _margin = Number(percent) / 100;
 
-                const rate = Number(data.value) / 100;
-                const margin = Number(percent) / 100;
-
-                const _value = Math.ceil(((Number(product.price) + Number(product.price) * margin) * rate) / 10) * 10;
+                const _value = Math.ceil(((Number(product.price) + Number(product.price) * _margin) * _rate) / 10) * 10;
 
                 form.setValue("naverPrice", String(_value));
               }}

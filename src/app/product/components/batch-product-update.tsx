@@ -23,8 +23,6 @@ export const BatchProductUpdate = ({
 }: ReturnType<typeof useDisclosure> & { productIds: number[] }) => {
   const form = useForm<ProductTable["Update"]>();
 
-  const calculateModal = useDisclosure();
-
   const { mutate: updateProductsMutate } = useMutation({
     mutationFn: (product: ProductTable["Update"]) => updateProducts({ ids: productIds, product }),
     onSuccess: () => {
