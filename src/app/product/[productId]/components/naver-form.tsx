@@ -34,6 +34,14 @@ export const NaverForm = () => {
     constants: { rate },
   } = useProviders();
 
+  const validateDeliveryPrice = (value: string | null, name: string) => {
+    if (value && Number(value) % 10 !== 0) {
+      return name;
+    }
+
+    return true;
+  };
+
   return (
     <ContainerForm className="flex flex-col gap-8 pb-[100px]">
       <RadioGroup
@@ -73,7 +81,10 @@ export const NaverForm = () => {
         placeholder="상품 가격을 입력해주세요."
         description="상품 가격은 10원 단위로 입력해주세요."
         {...getErrorProps("naverPrice")}
-        {...form.register("naverPrice", { required: { value: true, message: "상품 가격을 입력해주세요." } })}
+        {...form.register("naverPrice", {
+          required: { value: true, message: "상품 가격을 입력해주세요." },
+          validate: (value) => validateDeliveryPrice(value, "상품 가격은 10원 단위로 입력해야 합니다."),
+        })}
         endContent={
           <Dropdown>
             <DropdownTrigger>
@@ -281,6 +292,7 @@ export const NaverForm = () => {
         {...form.register("deliveryPrice", {
           required: { value: true, message: "배송료를 입력해주세요." },
           max: { value: 100000, message: "최대 10만원까지 입력할 수 있습니다." },
+          validate: (value) => validateDeliveryPrice(value, "배송료는 10원 단위로 입력해야 합니다."),
         })}
       />
 
@@ -295,6 +307,7 @@ export const NaverForm = () => {
           {...form.register("deliveryReturnPrice", {
             required: { value: true, message: "환불 배송료를 입력해주세요." },
             max: { value: 100000, message: "최대 10만원까지 입력할 수 있습니다." },
+            validate: (value) => validateDeliveryPrice(value, "환불 배송료는 10원 단위로 입력해야 합니다."),
           })}
         />
 
@@ -308,6 +321,7 @@ export const NaverForm = () => {
           {...form.register("deliveryExchangePrice", {
             required: { value: true, message: "교환 배송료를 입력해주세요." },
             max: { value: 100000, message: "최대 10만원까지 입력할 수 있습니다." },
+            validate: (value) => validateDeliveryPrice(value, "교환 배송료는 10원 단위로 입력해야 합니다."),
           })}
         />
       </div>
