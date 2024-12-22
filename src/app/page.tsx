@@ -1,5 +1,5 @@
 import { getConstants } from "@/apis/constants";
-import { Wrapper } from "@/components/wrapper";
+import { Wrapper } from "@/components/Wrapper";
 
 export const revalidate = 0;
 
