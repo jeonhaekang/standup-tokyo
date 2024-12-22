@@ -1,6 +1,8 @@
 import { getConstants } from "@/apis/constants";
 import { Wrapper } from "@/components/wrapper";
 
+export const revalidate = 0;
+
 export default async function Home() {
   const { rate, deliveryPrice, margin } = await getConstants();
 
