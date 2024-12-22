@@ -58,6 +58,8 @@ const requiredKeys = [
   "AsDescription",
 ] as const;
 
+const optionKeys = ["optionName", "optionValues", "optionInventoryCount"] as const;
+
 const LIMIT = 50;
 
 export const Content = () => {
@@ -132,7 +134,21 @@ export const Content = () => {
   });
 
   const checkNaverFormValidation = useCallback((product: NonUndefined<typeof products>[number]) => {
-    return requiredKeys.find((key) => !product[key]);
+    let result = false;
+    result = !!requiredKeys.find((key) => !product[key]);
+
+    switch (product.optionStatus) {
+      case "단독형":
+      case "조합형":
+        result = !!optionKeys.find((key) => !product[key]);
+        break;
+
+      default:
+        result = !product.inventoryCount;
+        break;
+    }
+
+    return result;
   }, []);
 
   const exportNaverProduct = async () => {
