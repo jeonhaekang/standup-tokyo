@@ -363,17 +363,18 @@ export const Content = () => {
               </DropdownTrigger>
 
               <DropdownMenu variant="light">
-                <DropdownItem href={`product/${item.id}`} target="_blank">
+                <DropdownItem key="edit" href={`product/${item.id}`} target="_blank">
                   상품 수정
                 </DropdownItem>
 
-                <DropdownItem href={item.originUrl} target="_blank">
+                <DropdownItem key="originUrl" href={item.originUrl} target="_blank">
                   원본 페이지 이동
                 </DropdownItem>
 
                 <DropdownItem
+                  key="delete"
                   color="danger"
-                  onClick={() => {
+                  onPress={() => {
                     if (confirm("정말로 삭제하시겠습니까?")) deleteProductMutate(item.id);
                   }}
                 >
@@ -423,9 +424,12 @@ export const Content = () => {
 
             <DropdownMenu variant="light">
               <DropdownSection title="네이버">
-                <DropdownItem onPress={exportNaverProduct}>상품 리스트 추출</DropdownItem>
+                <DropdownItem key="exportProduct" onPress={exportNaverProduct}>
+                  상품 리스트 추출
+                </DropdownItem>
 
                 <DropdownItem
+                  key="batchProductUpdate"
                   onPress={() => {
                     if (selectedProduct.length === 0) {
                       return toast("상품을 선택해주세요.", { type: "warning" });
@@ -439,6 +443,7 @@ export const Content = () => {
 
               <DropdownSection title="공통">
                 <DropdownItem
+                  key="deleteProduct"
                   color="danger"
                   onPress={() => {
                     if (selectedProduct.length === 0) {
