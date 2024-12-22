@@ -94,11 +94,7 @@ export const DescriptionForm = () => {
       <ContainerForm className="grid grid-cols-2 gap-4">
         <Editor
           content={originDescription}
-          onUpdate={({ editor }) => {
-            console.log(editor.getHTML());
-
-            setValue("originDescription", editor.getHTML());
-          }}
+          onUpdate={({ editor }) => setValue("originDescription", editor.getHTML())}
         />
 
         <Editor content={description ?? ""} onUpdate={({ editor }) => setValue("description", editor.getHTML())} />

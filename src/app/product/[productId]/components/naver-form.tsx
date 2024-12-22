@@ -1,11 +1,16 @@
 import { NestingSelector } from "@/components/nesting-selector";
 import { openai } from "@/configs/openai";
+import { supabase } from "@/configs/supabase";
 import { DELIVERY_CODE } from "@/constants/deliveryCode";
 import { ORIGIN_CODE } from "@/constants/originCode";
 import {
   Button,
   Chip,
   Divider,
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
   Input,
   Radio,
   RadioGroup,
@@ -106,15 +111,33 @@ export const NaverForm = () => {
           {...getErrorProps("naverPrice")}
           {...form.register("naverPrice", { required: { value: true, message: "상품 가격을 입력해주세요." } })}
           endContent={
-            <Button
-              size="sm"
-              isIconOnly
-              variant="light"
-              className="text-lg text-gray-500"
-              onPress={calculateModal.onOpen}
-            >
-              <BiSolidCalculator />
-            </Button>
+            <Dropdown>
+              <DropdownTrigger>
+                <Button size="sm" isIconOnly variant="light" className="text-lg text-gray-500">
+                  <BiSolidCalculator />
+                </Button>
+              </DropdownTrigger>
+
+              <DropdownMenu
+                onAction={async (percent) => {
+                  const { data, error } = await supabase.from("constants").select("*").eq("name", "rate").single();
+                  if (error) throw error;
+
+                  const rate = Number(data.value) / 100;
+                  const margin = Number(percent) / 100;
+
+                  const _value = Math.ceil(((Number(product.price) + Number(product.price) * margin) * rate) / 10) * 10;
+
+                  form.setValue("naverPrice", String(_value));
+                }}
+              >
+                {[0, 5, 8, 10, 12, 15, 20, 30, 40].map((percent) => (
+                  <DropdownItem key={percent} value={percent} textValue={String(percent)}>
+                    {percent}%
+                  </DropdownItem>
+                ))}
+              </DropdownMenu>
+            </Dropdown>
           }
         />
 
@@ -157,11 +180,12 @@ export const NaverForm = () => {
         </Select>
 
         <Input
+          isRequired
           label="수입사"
           labelPlacement="outside"
           placeholder="수입사를 입력해주세요."
           {...getErrorProps("importCompany")}
-          {...form.register("importCompany")}
+          {...form.register("importCompany", { required: { value: true, message: "수입사명을 입력해주세요." } })}
         />
 
         <div className="flex flex-col gap-2">
@@ -197,7 +221,7 @@ export const NaverForm = () => {
           type="number"
           label="총재고"
           labelPlacement="outside"
-          description="단독형의 경우 입력합니다.."
+          description="옵션 없음의 경우 입력합니다."
           {...form.register("inventoryCount")}
         />
 
@@ -221,7 +245,6 @@ export const NaverForm = () => {
           label="옵션 재고"
           labelPlacement="outside"
           placeholder={`ex)\n10,20\n30,40`}
-          description="옵션명과 동일하게 작성합니다."
           {...form.register("optionInventoryCount")}
         />
 
