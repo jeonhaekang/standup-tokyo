@@ -135,7 +135,6 @@ export const Content = () => {
 
   const checkNaverFormValidation = useCallback((product: NonUndefined<typeof products>[number]) => {
     let result = false;
-    result = !!requiredKeys.find((key) => !product[key]);
 
     switch (product.optionStatus) {
       case "단독형":
@@ -147,6 +146,8 @@ export const Content = () => {
         result = !product.inventoryCount;
         break;
     }
+
+    result = !!requiredKeys.find((key) => !product[key]);
 
     return result;
   }, []);
