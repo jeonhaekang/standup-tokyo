@@ -79,6 +79,20 @@ export const TitleForm = () => {
 
         <Input
           isRequired
+          label="출처"
+          labelPlacement="outside"
+          placeholder="출처를 입력해 주세요."
+          {...form.register("source", {
+            required: {
+              value: true,
+              message: "출처를 입력해주세요.",
+            },
+          })}
+          {...getErrorProps("source")}
+        />
+
+        <Input
+          isRequired
           label="상품 가격"
           labelPlacement="outside"
           placeholder="상품 가격을 입력해 주세요."
