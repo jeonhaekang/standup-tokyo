@@ -74,47 +74,50 @@ export default function Home() {
     onError: () => toast("일정을 삭제하는데 실패하였습니다.", { type: "error" }),
   });
 
-  const renderCell = useCallback((item: NonUndefined<typeof schedules>[number], columnKey: Key) => {
-    const cellValue = item[columnKey as keyof typeof item];
+  const renderCell = useCallback(
+    (item: NonUndefined<typeof schedules>[number], columnKey: Key) => {
+      const cellValue = item[columnKey as keyof typeof item];
 
-    switch (columnKey) {
-      case "date":
-        return dayjs(cellValue).format("YYYY-MM-DD HH:mm");
+      switch (columnKey) {
+        case "date":
+          return dayjs(cellValue).format("YYYY-MM-DD HH:mm");
 
-      case "url":
-        return (
-          <Link href={cellValue as string} target="_blank" className="text-blue-500">
-            링크
-          </Link>
-        );
+        case "url":
+          return (
+            <Link href={cellValue as string} target="_blank" className="text-blue-500">
+              링크
+            </Link>
+          );
 
-      case "actions":
-        return (
-          <Dropdown>
-            <DropdownTrigger>
-              <Button isIconOnly size="sm" variant="light" className="text-lg">
-                <BiDotsVerticalRounded />
-              </Button>
-            </DropdownTrigger>
+        case "actions":
+          return (
+            <Dropdown>
+              <DropdownTrigger>
+                <Button isIconOnly size="sm" variant="light" className="text-lg">
+                  <BiDotsVerticalRounded />
+                </Button>
+              </DropdownTrigger>
 
-            <DropdownMenu variant="light">
-              <DropdownItem
-                key="delete"
-                color="danger"
-                onPress={() => {
-                  if (confirm("정말로 삭제하시겠습니까?")) deleteScheduleMutate(item.id);
-                }}
-              >
-                상품 삭제
-              </DropdownItem>
-            </DropdownMenu>
-          </Dropdown>
-        );
+              <DropdownMenu variant="light">
+                <DropdownItem
+                  key="delete"
+                  color="danger"
+                  onPress={() => {
+                    if (confirm("정말로 삭제하시겠습니까?")) deleteScheduleMutate(item.id);
+                  }}
+                >
+                  상품 삭제
+                </DropdownItem>
+              </DropdownMenu>
+            </Dropdown>
+          );
 
-      default:
-        return cellValue as string;
-    }
-  }, []);
+        default:
+          return cellValue as string;
+      }
+    },
+    [deleteScheduleMutate]
+  );
 
   return (
     <Wrapper title="일정표">
