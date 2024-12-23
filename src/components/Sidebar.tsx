@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 
 const PAGES = [
   { label: "홈", href: "/" },
+  { label: "기본 정보", href: "/default-info" },
   { label: "상품 관리", href: "/product" },
 ] as const;
 

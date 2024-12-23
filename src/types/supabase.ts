@@ -172,6 +172,33 @@ export type Database = {
         }
         Relationships: []
       }
+      schedule: {
+        Row: {
+          createdAt: string
+          date: string
+          id: number
+          name: string
+          place: string
+          url: string
+        }
+        Insert: {
+          createdAt?: string
+          date: string
+          id?: number
+          name: string
+          place: string
+          url: string
+        }
+        Update: {
+          createdAt?: string
+          date?: string
+          id?: number
+          name?: string
+          place?: string
+          url?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
