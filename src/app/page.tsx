@@ -185,7 +185,7 @@ export default function Home() {
           emptyContent={
             <div className="flex flex-col items-center gap-4 justify-center mt-20">
               <BiConfused size={80} className="text-gray-200" />
-              <p>검색 결과가 없습니다.</p>
+              <p>일정이 없습니다.</p>
             </div>
           }
         >
