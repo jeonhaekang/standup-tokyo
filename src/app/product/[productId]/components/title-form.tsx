@@ -13,6 +13,7 @@ const defaultPrompt = "이 제목을 한국어로 번역해주세요. 쇼핑몰�
 const shortPrompt = `${defaultPrompt} 상품명과 핵심 키워드만 남기고 번역해주세요.`;
 
 export const TitleForm = () => {
+  const { getErrorProps } = useProduct();
   const [useShort, setUseShort] = useState(false);
 
   const {
@@ -54,27 +55,41 @@ export const TitleForm = () => {
         </Checkbox>
       </div>
 
-      <ContainerForm>
+      <ContainerForm className="flex flex-col gap-4">
         <Input
+          isRequired
+          label="상품명"
+          description={`원본 상품명 : ${originTitle}`}
+          labelPlacement="outside"
+          placeholder="상품명을 입력해 주세요."
+          value={title ?? ""}
+          endContent={<span className="text-xs text-gray-600">{title?.length}/50</span>}
           {...form.register("title", {
             required: {
               value: true,
-              message: "제목: 상품명을 입력해주세요.",
+              message: "상품명을 입력해주세요.",
             },
             maxLength: {
               value: 50,
               message: "최대 글자를 초과하였습니다.",
             },
           })}
-          label="상품명"
-          description={`원본 상품명 : ${originTitle}`}
-          labelPlacement="outside"
-          placeholder="상품명을 입력해 주세요."
+          {...getErrorProps("title")}
+        />
+
+        <Input
           isRequired
-          isInvalid={!!form.formState.errors.title}
-          value={title ?? ""}
-          endContent={<span className="text-xs text-gray-600">{title?.length}/50</span>}
-          errorMessage={form.formState.errors.title?.message}
+          label="상품 가격"
+          labelPlacement="outside"
+          placeholder="상품 가격을 입력해 주세요."
+          description={`엔화 가격을 입력해 주세요.`}
+          {...form.register("price", {
+            required: {
+              value: true,
+              message: "상품 가격을 입력해주세요.",
+            },
+          })}
+          {...getErrorProps("price")}
         />
       </ContainerForm>
 
