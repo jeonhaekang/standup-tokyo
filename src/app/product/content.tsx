@@ -336,6 +336,9 @@ export const Content = () => {
         case "price":
           return Number(item.price).toLocaleString();
 
+        case "naverPrice":
+          return Number(item.naverPrice).toLocaleString();
+
         case "naver":
           const validation = checkNaverFormValidation(item);
 
@@ -511,6 +514,7 @@ export const Content = () => {
             { key: "images", label: "썸네일" },
             { key: "title", label: "제목" },
             { key: "price", label: "가격(円)" },
+            { key: "naverPrice", label: "가격(₩)" },
             { key: "naver", label: "네이버" },
             { key: "uploaded", label: "업로드" },
             { key: "actions", label: "동작" },

@@ -8,6 +8,7 @@ const PAGES = [
   { label: "일정표", href: "/" },
   { label: "기본 정보", href: "/default-info" },
   { label: "상품 관리", href: "/product" },
+  { label: "주문 관리", href: "/order" },
 ] as const;
 
 export const Sidebar = () => {

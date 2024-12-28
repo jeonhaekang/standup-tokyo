@@ -23,7 +23,7 @@ export const DescriptionForm = () => {
   const { mutate: createTableToGPT, isLoading: isTableLoading } = useMutation({
     mutationFn: async (content: string) => {
       const { choices } = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
