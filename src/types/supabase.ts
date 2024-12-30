@@ -55,6 +55,27 @@ export type Database = {
         }
         Relationships: []
       }
+      margin: {
+        Row: {
+          id: number
+          max: number
+          min: number
+          value: number
+        }
+        Insert: {
+          id?: number
+          max: number
+          min: number
+          value: number
+        }
+        Update: {
+          id?: number
+          max?: number
+          min?: number
+          value?: number
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           AsDescription: string
@@ -86,6 +107,7 @@ export type Database = {
           price: string
           produceCompany: string | null
           sale: string | null
+          shopUrl: string | null
           source: string
           status: string
           subImages: string | null
@@ -124,6 +146,7 @@ export type Database = {
           price: string
           produceCompany?: string | null
           sale?: string | null
+          shopUrl?: string | null
           source: string
           status?: string
           subImages?: string | null
@@ -162,6 +185,7 @@ export type Database = {
           price?: string
           produceCompany?: string | null
           sale?: string | null
+          shopUrl?: string | null
           source?: string
           status?: string
           subImages?: string | null

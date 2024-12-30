@@ -4,6 +4,7 @@ import { getProduct } from "@/apis/product";
 import { Tab, Tabs } from "@nextui-org/react";
 import { createContext, useContext } from "react";
 import { useForm, UseFormReturn } from "react-hook-form";
+import { DefaultForm } from "./components/default-form";
 import { DescriptionForm } from "./components/description-form";
 import { NaverForm } from "./components/naver-form";
 import { ThumbnailForm } from "./components/thumbnail-form";
@@ -42,6 +43,10 @@ export const Content = ({ product: _product }: { product?: Product }) => {
     <ProductContext.Provider value={{ product, form, getErrorProps }}>
       <div className="p-4">
         <Tabs>
+          <Tab key="default" title="기본 정보">
+            <DefaultForm />
+          </Tab>
+
           <Tab key="title" title="제목">
             <TitleForm />
           </Tab>
