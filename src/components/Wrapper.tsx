@@ -1,7 +1,7 @@
 import { Divider } from "@nextui-org/react";
 import { PropsWithChildren } from "react";
 
-export const Wrapper = ({ title, children }: PropsWithChildren<{ title: string }>) => {
+export const Wrapper = ({ title, children, className }: PropsWithChildren<{ title: string; className?: string }>) => {
   return (
     <>
       <div className="sticky top-0 bg-white z-50">
@@ -9,7 +9,7 @@ export const Wrapper = ({ title, children }: PropsWithChildren<{ title: string }
         <Divider className="w-full" />
       </div>
 
-      {children}
+      <div className={className}>{children}</div>
     </>
   );
 };

@@ -76,6 +76,100 @@ export type Database = {
         }
         Relationships: []
       }
+      naverProducts: {
+        Row: {
+          createdAt: string
+          id: string
+          productId: number | null
+        }
+        Insert: {
+          createdAt?: string
+          id: string
+          productId?: number | null
+        }
+        Update: {
+          createdAt?: string
+          id?: string
+          productId?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "naverProducts_productId_fkey"
+            columns: ["productId"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          buyerContact: string
+          buyerName: string
+          createdAt: string
+          deliveryAddress: string
+          optionInfo: string
+          orderDate: string
+          orderNumber: string
+          productName: string
+          productNumber: string
+          productOrderNumber: string
+          quantity: number
+          recipientContact: string
+          recipientName: string
+          settlementAmount: number
+          shippingBundleNumber: string
+          totalOrderAmount: number
+          totalShippingCost: number
+        }
+        Insert: {
+          buyerContact: string
+          buyerName: string
+          createdAt?: string
+          deliveryAddress: string
+          optionInfo: string
+          orderDate: string
+          orderNumber: string
+          productName: string
+          productNumber: string
+          productOrderNumber: string
+          quantity: number
+          recipientContact: string
+          recipientName: string
+          settlementAmount: number
+          shippingBundleNumber: string
+          totalOrderAmount: number
+          totalShippingCost: number
+        }
+        Update: {
+          buyerContact?: string
+          buyerName?: string
+          createdAt?: string
+          deliveryAddress?: string
+          optionInfo?: string
+          orderDate?: string
+          orderNumber?: string
+          productName?: string
+          productNumber?: string
+          productOrderNumber?: string
+          quantity?: number
+          recipientContact?: string
+          recipientName?: string
+          settlementAmount?: number
+          shippingBundleNumber?: string
+          totalOrderAmount?: number
+          totalShippingCost?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_productNumber_fkey"
+            columns: ["productNumber"]
+            isOneToOne: false
+            referencedRelation: "naverProducts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           AsDescription: string
@@ -106,6 +200,7 @@ export type Database = {
           originUrl: string
           price: string
           produceCompany: string | null
+          productNumber: string | null
           sale: string | null
           shopUrl: string | null
           source: string
@@ -145,6 +240,7 @@ export type Database = {
           originUrl: string
           price: string
           produceCompany?: string | null
+          productNumber?: string | null
           sale?: string | null
           shopUrl?: string | null
           source: string
@@ -184,6 +280,7 @@ export type Database = {
           originUrl?: string
           price?: string
           produceCompany?: string | null
+          productNumber?: string | null
           sale?: string | null
           shopUrl?: string | null
           source?: string

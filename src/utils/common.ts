@@ -82,3 +82,7 @@ export const base64ToFiles = (base64Strings: string[], filenames: string[], mime
     return new File([arrayBuffer], filenames[index], { type: mimeTypes[index] });
   });
 };
+
+export const clickElement = (id: string) => {
+  document.getElementById(id)?.click();
+};

@@ -39,3 +39,12 @@ export const setCellValues = (
 
   return workSheet;
 };
+
+export const excelDateToJSDate = (excelDate: number): Date => {
+  const baseDate = new Date(1900, 0, 1); // 1900년 1월 1일 기준
+  const msPerDay = 24 * 60 * 60 * 1000; // 하루를 밀리초로 변환
+  const days = excelDate - 2; // 1900년 2월 29일 누락 보정
+  const excelTime = (excelDate % 1) * msPerDay; // 시간 계산
+
+  return new Date(baseDate.getTime() + days * msPerDay + excelTime);
+};
