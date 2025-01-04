@@ -188,6 +188,9 @@ export type Database = {
           id: number
           importCompany: string | null
           inventoryCount: string | null
+          invoiceCode: string | null
+          invoicePrice: string | null
+          invoiceTitle: string | null
           mainImage: string
           naverPrice: string | null
           optionInventoryCount: string | null
@@ -228,6 +231,9 @@ export type Database = {
           id?: number
           importCompany?: string | null
           inventoryCount?: string | null
+          invoiceCode?: string | null
+          invoicePrice?: string | null
+          invoiceTitle?: string | null
           mainImage: string
           naverPrice?: string | null
           optionInventoryCount?: string | null
@@ -268,6 +274,9 @@ export type Database = {
           id?: number
           importCompany?: string | null
           inventoryCount?: string | null
+          invoiceCode?: string | null
+          invoicePrice?: string | null
+          invoiceTitle?: string | null
           mainImage?: string
           naverPrice?: string | null
           optionInventoryCount?: string | null
