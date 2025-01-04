@@ -3,10 +3,22 @@
 import { Wrapper } from "@/components/Wrapper";
 import { supabase } from "@/configs/supabase";
 import { NaverOrderSheet, OrderTable } from "@/types/common";
-import { Button, Input } from "@nextui-org/react";
-import { useMutation } from "@tanstack/react-query";
+import {
+  Button,
+  Input,
+  Spinner,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+} from "@nextui-org/react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { decrypt } from "officecrypto-tool";
-import { useForm } from "react-hook-form";
+import { Key, useCallback } from "react";
+import { NonUndefined, useForm } from "react-hook-form";
+import { BiConfused } from "react-icons/bi";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 
@@ -27,6 +39,7 @@ const naverExcelData = {
   수취인연락처1: "recipientContact",
   통합배송지: "deliveryAddress",
   주문일시: "orderDate",
+  개인통관고유부호: "customsNumber",
 } as const;
 
 const excelToJson = async (file: File) => {
@@ -95,6 +108,8 @@ export default function Order() {
   const excelToData = async (file: File) => {
     const json = await excelToJson(file);
 
+    console.log(json);
+
     const result = json.map((item) => {
       const mappedItem: Record<string, string | number | Date> = {};
       for (const [key, value] of Object.entries(naverExcelData)) {
@@ -113,6 +128,16 @@ export default function Order() {
     return result;
   };
 
+  const { data: orders, isLoading: isOrderLoading } = useQuery({
+    queryKey: ["orders"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("orders").select("*");
+      if (error) throw error;
+
+      return data;
+    },
+  });
+
   const { mutate, isLoading } = useMutation({
     mutationFn: async (file: File) => {
       const json = (await excelToData(file)) as OrderTable["Row"][];
@@ -129,6 +154,18 @@ export default function Order() {
       }
     },
   });
+
+  const renderCell = useCallback((item: NonUndefined<typeof orders>[number], columnKey: Key) => {
+    const cellValue = item[columnKey as keyof typeof item];
+
+    switch (columnKey) {
+      case "price":
+        return "a";
+
+      default:
+        return <p className="whitespace-nowrap">{cellValue}</p>;
+    }
+  }, []);
 
   return (
     <Wrapper title="주문 관리" className="p-4">
@@ -151,6 +188,54 @@ export default function Order() {
           엑셀 업로드
         </Button>
       </form>
+
+      <Table
+        aria-label="product-table"
+        removeWrapper
+        isHeaderSticky
+        classNames={{
+          base: "max-h-[calc(100vh-205px)] overflow-x-scroll",
+        }}
+        className="mt-4"
+      >
+        <TableHeader
+          columns={[
+            { key: "orderNumber", label: "주문 번호" },
+            { key: "productOrderNumber", label: "상품 주문 번호" },
+            { key: "buyerName", label: "구매자" },
+            { key: "productNumber", label: "상품 번호" },
+            { key: "productName", label: "상품명" },
+            { key: "optionInfo", label: "옵션" },
+            { key: "recipientName", label: "수취인" },
+            { key: "deliveryAddress", label: "주소" },
+            { key: "customsNumber", label: "통관번호" },
+          ]}
+        >
+          {(column) => (
+            <TableColumn key={column.key} className=" overflow">
+              {column.label}
+            </TableColumn>
+          )}
+        </TableHeader>
+
+        <TableBody
+          items={orders ?? []}
+          isLoading={isOrderLoading}
+          loadingContent={<Spinner label="now loading..." />}
+          emptyContent={
+            <div className="flex flex-col items-center gap-4 justify-center mt-20">
+              <BiConfused size={80} className="text-gray-200" />
+              <p>검색 결과가 없습니다.</p>
+            </div>
+          }
+        >
+          {(items) => (
+            <TableRow key={items.productOrderNumber}>
+              {(columnKey) => <TableCell className="p-4">{renderCell(items, columnKey)}</TableCell>}
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
     </Wrapper>
   );
 }
