@@ -46,37 +46,37 @@ const naverExcelData = {
   배송메세지: "deliveryMessage",
 } as const;
 
+const excelToData = async (file: File) => {
+  const json = await excelToJson(file);
+
+  const result = json.map((item) => {
+    const mappedItem: Record<string, string | number | Date> = {};
+    for (const [key, value] of Object.entries(naverExcelData)) {
+      let itemValue: string | number | Date = item[key as keyof NaverOrderSheet];
+
+      // "주문일시" 값을 확인하고 Date로 변환
+      if ((key === "결제일" || key === "주문일시") && typeof itemValue === "number") {
+        itemValue = excelDateToJSDate(itemValue);
+      }
+
+      mappedItem[value] = itemValue;
+    }
+    return mappedItem;
+  });
+
+  return result;
+};
+
 export default function OrderCreate() {
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
 
   const queryClient = useQueryClient();
   const naverUploadForm = useForm<{ file: FileList }>();
 
-  const excelToData = async (file: File) => {
-    const json = await excelToJson(file);
-
-    const result = json.map((item) => {
-      const mappedItem: Record<string, string | number | Date> = {};
-      for (const [key, value] of Object.entries(naverExcelData)) {
-        let itemValue: string | number | Date = item[key as keyof NaverOrderSheet];
-
-        // "주문일시" 값을 확인하고 Date로 변환
-        if ((key === "결제일" || key === "주문일시") && typeof itemValue === "number") {
-          itemValue = excelDateToJSDate(itemValue);
-        }
-
-        mappedItem[value] = itemValue;
-      }
-      return mappedItem;
-    });
-
-    return result;
-  };
-
   const { data: orders, isLoading: isOrderLoading } = useQuery({
     queryKey: ["orders"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("orders").select("*");
+      const { data, error } = await supabase.from("orders").select("*").order("orderDate", { ascending: false });
       if (error) throw error;
 
       return data;
@@ -125,11 +125,8 @@ export default function OrderCreate() {
     const cellValue = item[columnKey as keyof typeof item];
 
     switch (columnKey) {
-      case "price":
-        return "a";
-
       default:
-        return <p className="whitespace-nowrap">{cellValue}</p>;
+        return <p className="whitespace-nowrap">{cellValue ?? "-"}</p>;
     }
   }, []);
 
@@ -197,13 +194,12 @@ export default function OrderCreate() {
           columns={[
             { key: "orderNumber", label: "주문 번호" },
             { key: "productOrderNumber", label: "상품 주문 번호" },
+            { key: "orderDate", label: "주문일" },
+            { key: "paymentDate", label: "결제일" },
             { key: "buyerName", label: "구매자" },
             { key: "productNumber", label: "상품 번호" },
             { key: "productName", label: "상품명" },
             { key: "optionInfo", label: "옵션" },
-            { key: "recipientName", label: "수취인" },
-            { key: "deliveryAddress", label: "주소" },
-            { key: "customsNumber", label: "통관번호" },
           ]}
         >
           {(column) => (
