@@ -26,6 +26,7 @@ export default function Order() {
         isHeaderSticky
         classNames={{
           base: "max-h-[calc(100vh-205px)] overflow-x-scroll",
+          th: "first:w-[100px] first:rounded-none last:rounded-none",
         }}
       >
         <TableHeader
