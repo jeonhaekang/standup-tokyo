@@ -86,7 +86,6 @@ export default function Order() {
       const { error } = await supabase.from("orders").insert(json);
       if (error) throw error;
     },
-    onSuccess: () => {},
     onError: (error) => {
       if (error instanceof Error && error.message === "The password is incorrect") {
         toast.error("비밀번호가 일치하지 않습니다.");
@@ -108,6 +107,7 @@ export default function Order() {
     },
     onSuccess: () => {
       toast.success("시트 생성에 성공하였습니다.");
+      setSelectedKeys(new Set());
     },
     onError: () => {
       toast.success("시트 생성에 실패하였습니다.");
