@@ -107,6 +107,7 @@ export type Database = {
           buyerContact: string
           buyerName: string
           createdAt: string
+          customsNumber: string
           deliveryAddress: string
           optionInfo: string
           orderDate: string
@@ -126,6 +127,7 @@ export type Database = {
           buyerContact: string
           buyerName: string
           createdAt?: string
+          customsNumber: string
           deliveryAddress: string
           optionInfo: string
           orderDate: string
@@ -145,6 +147,7 @@ export type Database = {
           buyerContact?: string
           buyerName?: string
           createdAt?: string
+          customsNumber?: string
           deliveryAddress?: string
           optionInfo?: string
           orderDate?: string
@@ -160,15 +163,43 @@ export type Database = {
           totalOrderAmount?: number
           totalShippingCost?: number
         }
-        Relationships: [
-          {
-            foreignKeyName: "orders_productNumber_fkey"
-            columns: ["productNumber"]
-            isOneToOne: false
-            referencedRelation: "naverProducts"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
+      }
+      orderSheetItems: {
+        Row: {
+          createdAt: string
+          id: number
+          itemId: string
+          sheetId: number
+        }
+        Insert: {
+          createdAt?: string
+          id?: number
+          itemId: string
+          sheetId: number
+        }
+        Update: {
+          createdAt?: string
+          id?: number
+          itemId?: string
+          sheetId?: number
+        }
+        Relationships: []
+      }
+      orderSheets: {
+        Row: {
+          createdAt: string
+          id: number
+        }
+        Insert: {
+          createdAt?: string
+          id?: number
+        }
+        Update: {
+          createdAt?: string
+          id?: number
+        }
+        Relationships: []
       }
       products: {
         Row: {

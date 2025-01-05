@@ -5,7 +5,9 @@ import { supabase } from "@/configs/supabase";
 import { NaverOrderSheet, OrderTable } from "@/types/common";
 import {
   Button,
+  Divider,
   Input,
+  Selection,
   Spinner,
   Table,
   TableBody,
@@ -15,12 +17,11 @@ import {
   TableRow,
 } from "@nextui-org/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { decrypt } from "officecrypto-tool";
-import { Key, useCallback } from "react";
+import { Key, useCallback, useMemo, useState } from "react";
 import { NonUndefined, useForm } from "react-hook-form";
 import { BiConfused } from "react-icons/bi";
 import { toast } from "react-toastify";
-import * as XLSX from "xlsx";
+import { excelDateToJSDate, excelToJson } from "./utils";
 
 const naverExcelData = {
   주문번호: "orderNumber",
@@ -42,73 +43,13 @@ const naverExcelData = {
   개인통관고유부호: "customsNumber",
 } as const;
 
-const excelToJson = async (file: File) => {
-  const arrayBuffer = await new Promise<ArrayBuffer>((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onload = (e) => {
-      if (e.target && e.target.result) {
-        resolve(e.target.result as ArrayBuffer);
-      } else {
-        reject(new Error("파일 읽기 실패"));
-      }
-    };
-
-    reader.onerror = () => {
-      reject(new Error("FileReader 오류"));
-    };
-
-    reader.readAsArrayBuffer(file);
-  });
-
-  const buffer = Buffer.from(arrayBuffer);
-
-  const decryptedData = await decrypt(buffer, { password: "5525" });
-
-  const workbook = XLSX.read(decryptedData, { type: "buffer" });
-
-  const sheetName = workbook.SheetNames[0];
-  const sheet = workbook.Sheets[sheetName];
-
-  // 시트 데이터를 순회하며 조건에 맞는 행을 찾음
-  const range = XLSX.utils.decode_range(sheet["!ref"]!);
-
-  let startRow = range.s.r; // 시작 행
-  const endRow = range.e.r; // 끝 행
-
-  for (let row = startRow; row <= endRow; row++) {
-    const cellAddress = XLSX.utils.encode_cell({ r: row, c: 0 }); // A열의 셀 주소
-    const cellValue = sheet[cellAddress]?.v; // 셀 값
-
-    if (cellValue === "상품주문번호") {
-      startRow = row; // 찾은 행을 시작 행으로 설정
-      break;
-    }
-  }
-
-  // 새 범위 설정
-  range.s.r = startRow;
-  sheet["!ref"] = XLSX.utils.encode_range(range);
-
-  const jsonData = XLSX.utils.sheet_to_json(sheet);
-
-  return jsonData as NaverOrderSheet[];
-};
-
-const excelDateToJSDate = (excelDate: number): Date => {
-  // Excel 기준 시작 날짜 (1900년 1월 1일)
-  const excelEpoch = new Date(1899, 11, 30); // 1900년 1월 1일은 0이 아님
-  // 밀리초로 변환
-  return new Date(excelEpoch.getTime() + excelDate * 24 * 60 * 60 * 1000);
-};
-
 export default function Order() {
+  const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
+
   const naverUploadForm = useForm<{ file: FileList }>();
 
   const excelToData = async (file: File) => {
     const json = await excelToJson(file);
-
-    console.log(json);
 
     const result = json.map((item) => {
       const mappedItem: Record<string, string | number | Date> = {};
@@ -155,6 +96,24 @@ export default function Order() {
     },
   });
 
+  const { mutate: createSheetMutate } = useMutation({
+    mutationFn: async () => {
+      const { data: sheet, error: sheetError } = await supabase.from("orderSheets").insert({}).select("*").single();
+      if (sheetError) throw sheetError;
+
+      const { error: sheetItemError } = await supabase
+        .from("orderSheetItems")
+        .insert(selectedOrder.map((order) => ({ sheetId: sheet.id, itemId: order.productOrderNumber })));
+      if (sheetItemError) throw sheetItemError;
+    },
+    onSuccess: () => {
+      toast.success("시트 생성에 성공하였습니다.");
+    },
+    onError: () => {
+      toast.success("시트 생성에 실패하였습니다.");
+    },
+  });
+
   const renderCell = useCallback((item: NonUndefined<typeof orders>[number], columnKey: Key) => {
     const cellValue = item[columnKey as keyof typeof item];
 
@@ -167,8 +126,27 @@ export default function Order() {
     }
   }, []);
 
+  const selectedOrder = useMemo(() => {
+    if (!orders) return [];
+
+    const selectedOrderId =
+      selectedKeys === "all" ? orders?.map((order) => String(order.productOrderNumber)) : [...selectedKeys];
+
+    const _selectedProduct = orders.filter((order) => selectedOrderId.includes(String(order.productOrderNumber)));
+
+    return _selectedProduct;
+  }, [orders, selectedKeys]);
+
+  const handleCreateSheet = useCallback(() => {
+    if (selectedOrder.length === 0) {
+      return toast.warning("주문건을 선택해 주세요.");
+    }
+
+    createSheetMutate();
+  }, [selectedOrder]);
+
   return (
-    <Wrapper title="주문 관리" className="p-4">
+    <Wrapper title="주문 관리" className="flex flex-col gap-4 p-4">
       <form
         onSubmit={naverUploadForm.handleSubmit(({ file }) => {
           if (file[0]) mutate(file[0]);
@@ -184,19 +162,29 @@ export default function Order() {
           {...naverUploadForm.register("file", { required: true })}
         />
 
-        <Button isLoading={isLoading} type="submit" color="primary" variant="flat" className="mt-2">
+        <Button isLoading={isLoading} size="sm" type="submit" color="primary" variant="flat" className="mt-2">
           엑셀 업로드
         </Button>
       </form>
+
+      <Divider />
+
+      <div>
+        <Button size="sm" color="primary" variant="flat" onPress={handleCreateSheet}>
+          픽업 시트 생성
+        </Button>
+      </div>
 
       <Table
         aria-label="product-table"
         removeWrapper
         isHeaderSticky
+        selectionMode="multiple"
+        selectedKeys={selectedKeys}
+        onSelectionChange={setSelectedKeys}
         classNames={{
           base: "max-h-[calc(100vh-205px)] overflow-x-scroll",
         }}
-        className="mt-4"
       >
         <TableHeader
           columns={[
