@@ -39,7 +39,7 @@ const naverExcelData = {
   수취인연락처1: "recipientContact",
   우편번호: "postalCode",
   통합배송지: "deliveryAddress",
-  배송지: "deliveryAddress",
+  // 배송지: "deliveryAddress",
   주문일시: "orderDate",
   개인통관고유부호: "customsNumber",
   결제일: "paymentDate",
@@ -76,7 +76,7 @@ export default function OrderCreate() {
   const { data: orders, isLoading: isOrderLoading } = useQuery({
     queryKey: ["orders"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("orders").select("*").order("orderDate", { ascending: false });
+      const { data, error } = await supabase.from("orders").select("*").order("orderDate");
       if (error) throw error;
 
       return data;
@@ -147,7 +147,7 @@ export default function OrderCreate() {
     }
 
     createSheetMutate();
-  }, [selectedOrder]);
+  }, [createSheetMutate, selectedOrder.length]);
 
   return (
     <Wrapper title="주문 관리" className="flex flex-col gap-4 p-4">
@@ -195,7 +195,6 @@ export default function OrderCreate() {
             { key: "orderNumber", label: "주문 번호" },
             { key: "productOrderNumber", label: "상품 주문 번호" },
             { key: "orderDate", label: "주문일" },
-            { key: "paymentDate", label: "결제일" },
             { key: "buyerName", label: "구매자" },
             { key: "productNumber", label: "상품 번호" },
             { key: "productName", label: "상품명" },
