@@ -169,7 +169,7 @@ export default function OrderCreate() {
           {...naverUploadForm.register("file", { required: true })}
         />
 
-        <Button isLoading={isLoading} size="sm" type="submit" color="primary" variant="flat" className="mt-2">
+        <Button isLoading={isLoading} size="sm" type="submit" color="primary" className="mt-2">
           엑셀 업로드
         </Button>
       </form>
@@ -177,8 +177,8 @@ export default function OrderCreate() {
       <Divider />
 
       <div>
-        <Button size="sm" color="primary" variant="flat" onPress={handleCreateSheet}>
-          픽업 시트 생성
+        <Button size="sm" color="primary" onPress={handleCreateSheet}>
+          주문 시트 생성
         </Button>
       </div>
 

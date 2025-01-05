@@ -14,7 +14,7 @@ export default function Order() {
   const { data: orderSheets, isLoading } = useQuery({
     queryKey: ["orderSheet"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("orderSheets").select("*");
+      const { data, error } = await supabase.from("orderSheets").select("*").order("id", { ascending: false });
       if (error) throw error;
 
       return data;
