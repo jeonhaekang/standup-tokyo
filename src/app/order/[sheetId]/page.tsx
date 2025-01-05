@@ -4,8 +4,9 @@ import { Wrapper } from "@/components/Wrapper";
 import { supabase } from "@/configs/supabase";
 import { OrderTable, ProductTable } from "@/types/common";
 import { Button, Card, CardBody, CardFooter, CardHeader } from "@nextui-org/react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
+import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 
 // 주문 데이터 타입 정의
@@ -44,8 +45,6 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
     },
   });
 
-  console.log(items);
-
   // 그룹화된 데이터 타입 정의
   const groupedData = items.reduce((acc, item) => {
     const orderNumber = item.orderNumber; // 첫 번째 주문의 orderNumber를 사용
@@ -59,65 +58,85 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
     return acc;
   }, {} as { [key: string]: OrderTable["Row"][] });
 
-  const handleDownloadExcel = () => {
-    let number = 0;
-    let previousOrderNumber = "";
+  const { mutate: downloadExcelMutate } = useMutation({
+    mutationFn: async () => {
+      const { data: trackingNumbers, error } = await supabase.from("trackingNumbers").select("*").eq("used", false);
+      if (error) throw error;
 
-    const formattedItems = items.map((item) => {
-      if (item.orderNumber !== previousOrderNumber) {
-        number++;
-        previousOrderNumber = item.orderNumber;
+      let number = 0;
+      let previousOrderNumber = "";
+
+      const formattedItems = items.map((item) => {
+        if (item.orderNumber !== previousOrderNumber) {
+          number++;
+          previousOrderNumber = item.orderNumber;
+        }
+
+        return {
+          ReferenceNo: `A${dayjs().format("YYMMDD")}${number.toString().padStart(3, "0")}`,
+          TrackingNo: trackingNumbers[number]?.trackingNumber,
+          "Rcvr Kana": item.recipientName,
+          "Rcvr Name": item.recipientName,
+          "Rcvr PostalCode": item.postalCode,
+          "Rcvr Address1": item.deliveryAddress,
+          "Rcvr Address2": "",
+          "Rcvr TelNo": item.recipientContact,
+          "Sender Code": "",
+          "Sender Name1": "",
+          "Sender Name2": "",
+          "Sender PostalCode": "",
+          "Sender Address1": "",
+          "Sender Address2": "",
+          "Sender Address3": "",
+          "Sender  TelNo": "",
+          "Carton Num": "1",
+          "G/W(kg)": "",
+          Remarks: item.customsNumber,
+          Postage: "",
+          Discount: "",
+          Point: "",
+          Comment1: item.deliveryMessage,
+          Comment2: "",
+          Comment3: "",
+          Comment4: "",
+          Comment5: "",
+          Comment6: "",
+          "Item Cd": "",
+          "Item Name": item.product.invoiceTitle,
+          "Item Origin": "JP",
+          "Item Piece": 1,
+          "Item UnitPrice": item.product.invoicePrice,
+          "Item HSCODE": item.product.invoiceCode,
+        };
+      });
+
+      if (trackingNumbers.length < formattedItems.length) {
+        throw Error("사용 가능한 송장 번호가 부족합니다.");
       }
 
-      return {
-        ReferenceNo: `A${dayjs().format("YYMMDD")}${number.toString().padStart(3, "0")}`,
-        TrackingNo: "",
-        "Rcvr Kana": item.recipientName,
-        "Rcvr Name": item.recipientName,
-        "Rcvr PostalCode": item.postalCode,
-        "Rcvr Address1": item.deliveryAddress,
-        "Rcvr Address2": "",
-        "Rcvr TelNo": item.recipientContact,
-        "Sender Code": "",
-        "Sender Name1": "",
-        "Sender Name2": "",
-        "Sender PostalCode": "",
-        "Sender Address1": "",
-        "Sender Address2": "",
-        "Sender Address3": "",
-        "Sender  TelNo": "",
-        "Carton Num": "1",
-        "G/W(kg)": "",
-        Remarks: item.customsNumber,
-        Postage: "",
-        Discount: "",
-        Point: "",
-        Comment1: item.deliveryMessage,
-        Comment2: "",
-        Comment3: "",
-        Comment4: "",
-        Comment5: "",
-        Comment6: "",
-        "Item Cd": "",
-        "Item Name": item.product.invoiceTitle,
-        "Item Origin": "JP",
-        "Item Piece": 1,
-        "Item UnitPrice": item.product.invoicePrice,
-        "Item HSCODE": item.product.invoiceCode,
-      };
-    });
+      const usedTackingNumbers = formattedItems.map(({ TrackingNo }) => TrackingNo);
+      const { error: updateTrackingNumberError } = await supabase
+        .from("trackingNumbers")
+        .update({ used: true })
+        .in("trackingNumber", usedTackingNumbers);
+      if (updateTrackingNumberError) throw updateTrackingNumberError;
 
-    const worksheet = XLSX.utils.json_to_sheet(formattedItems);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "주문 데이터");
+      const worksheet = XLSX.utils.json_to_sheet(formattedItems);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "주문 데이터");
 
-    XLSX.writeFile(workbook, `라온_${dayjs().format("YYYY_MM_DD")}.xlsx`);
-  };
+      XLSX.writeFile(workbook, `라온_${dayjs().format("YYYY_MM_DD")}.xlsx`);
+    },
+    onError: (error) => {
+      const _error = error as Error;
+      toast.error(_error.message);
+    },
+  });
 
   return (
     <Wrapper title="주문 시트" className="flex flex-col gap-4 p-6">
       <div>
-        <Button size="sm" color="primary" onPress={handleDownloadExcel}>
+        <Button size="sm" color="primary" onPress={() => downloadExcelMutate()}>
           도쿄패스 인보이스 다운
         </Button>
       </div>
@@ -138,8 +157,8 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
 
               <CardBody className="flex flex-col gap-4">
                 {items.map(
-                  ({ productNumber, buyerName, recipientName, deliveryAddress, productName, quantity, ...item }) => (
-                    <Card shadow="sm">
+                  ({ productNumber, buyerName, recipientName, deliveryAddress, productName, quantity }, index) => (
+                    <Card key={`${productNumber}_${index}`} shadow="sm">
                       <CardHeader>상품 주문 번호 : {productNumber}</CardHeader>
 
                       <CardBody>

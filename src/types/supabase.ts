@@ -389,6 +389,27 @@ export type Database = {
         }
         Relationships: []
       }
+      trackingNumbers: {
+        Row: {
+          createdAt: string
+          id: number
+          trackingNumber: string
+          used: boolean
+        }
+        Insert: {
+          createdAt?: string
+          id?: number
+          trackingNumber: string
+          used?: boolean
+        }
+        Update: {
+          createdAt?: string
+          id?: number
+          trackingNumber?: string
+          used?: boolean
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
