@@ -107,18 +107,20 @@ export type Database = {
           buyerContact: string
           buyerName: string
           createdAt: string
-          customsNumber: string
+          customsNumber: string | null
           deliveryAddress: string
-          optionInfo: string
-          orderDate: string
+          deliveryMessage: string | null
+          optionInfo: string | null
+          orderDate: string | null
           orderNumber: string
+          paymentDate: string | null
+          postalCode: string
           productName: string
           productNumber: string
           productOrderNumber: string
           quantity: number
           recipientContact: string
           recipientName: string
-          settlementAmount: number
           shippingBundleNumber: string
           totalOrderAmount: number
           totalShippingCost: number
@@ -127,18 +129,20 @@ export type Database = {
           buyerContact: string
           buyerName: string
           createdAt?: string
-          customsNumber: string
+          customsNumber?: string | null
           deliveryAddress: string
-          optionInfo: string
-          orderDate: string
+          deliveryMessage?: string | null
+          optionInfo?: string | null
+          orderDate?: string | null
           orderNumber: string
+          paymentDate?: string | null
+          postalCode: string
           productName: string
           productNumber: string
           productOrderNumber: string
           quantity: number
           recipientContact: string
           recipientName: string
-          settlementAmount: number
           shippingBundleNumber: string
           totalOrderAmount: number
           totalShippingCost: number
@@ -147,23 +151,33 @@ export type Database = {
           buyerContact?: string
           buyerName?: string
           createdAt?: string
-          customsNumber?: string
+          customsNumber?: string | null
           deliveryAddress?: string
-          optionInfo?: string
-          orderDate?: string
+          deliveryMessage?: string | null
+          optionInfo?: string | null
+          orderDate?: string | null
           orderNumber?: string
+          paymentDate?: string | null
+          postalCode?: string
           productName?: string
           productNumber?: string
           productOrderNumber?: string
           quantity?: number
           recipientContact?: string
           recipientName?: string
-          settlementAmount?: number
           shippingBundleNumber?: string
           totalOrderAmount?: number
           totalShippingCost?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "orders_productNumber_fkey"
+            columns: ["productNumber"]
+            isOneToOne: false
+            referencedRelation: "naverProducts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       orderSheetItems: {
         Row: {
@@ -184,7 +198,22 @@ export type Database = {
           itemId?: string
           sheetId?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "orderSheetItems_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["productOrderNumber"]
+          },
+          {
+            foreignKeyName: "orderSheetItems_sheetId_fkey"
+            columns: ["sheetId"]
+            isOneToOne: false
+            referencedRelation: "orderSheets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       orderSheets: {
         Row: {

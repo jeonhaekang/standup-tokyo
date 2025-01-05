@@ -37,11 +37,13 @@ const naverExcelData = {
   "배송비 묶음번호": "shippingBundleNumber",
   수취인명: "recipientName",
   수취인연락처1: "recipientContact",
+  우편번호: "postalCode",
   통합배송지: "deliveryAddress",
   배송지: "deliveryAddress",
   주문일시: "orderDate",
   개인통관고유부호: "customsNumber",
   결제일: "paymentDate",
+  배송메세지: "deliveryMessage",
 } as const;
 
 export default function OrderCreate() {
