@@ -5,6 +5,7 @@ import { supabase } from "@/configs/supabase";
 import { OrderTable, ProductTable } from "@/types/common";
 import { Button, Card, CardBody, CardFooter, CardHeader } from "@nextui-org/react";
 import { useQuery } from "@tanstack/react-query";
+import * as XLSX from "xlsx";
 
 // 주문 데이터 타입 정의
 interface Order {
@@ -57,10 +58,18 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
     return acc;
   }, {} as { [key: string]: OrderTable["Row"][] });
 
+  const handleDownloadExcel = () => {
+    const worksheet = XLSX.utils.json_to_sheet(items);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "주문 데이터");
+
+    XLSX.writeFile(workbook, `order_sheet_${sheetId}.xlsx`);
+  };
+
   return (
     <Wrapper title="주문 시트" className="flex flex-col gap-4 p-6">
       <div>
-        <Button size="sm" color="primary">
+        <Button size="sm" color="primary" onPress={handleDownloadExcel}>
           도쿄패스 인보이스 다운
         </Button>
       </div>
