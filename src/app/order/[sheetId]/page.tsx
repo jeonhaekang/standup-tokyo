@@ -3,27 +3,14 @@
 import { Wrapper } from "@/components/Wrapper";
 import { supabase } from "@/configs/supabase";
 import { OrderTable, ProductTable } from "@/types/common";
-import { Button, Card, CardBody, CardFooter, CardHeader } from "@nextui-org/react";
+import { Button, Card, CardBody, CardFooter, CardHeader, Image } from "@nextui-org/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 
-// 주문 데이터 타입 정의
-interface Order {
-  id: number;
-  orderNumber: string;
-  [key: string]: any; // 추가 필드에 대한 유연성
-}
+type OrderSheetItem = (OrderTable["Row"] & { product: ProductTable["Row"] })[];
 
-// 시트 아이템 타입 정의
-interface OrderSheetItem {
-  id: number;
-  sheetId: string;
-  orders: Order[];
-}
-
-// 컴포넌트 Props 타입 정의
 interface SheetProps {
   params: {
     sheetId: string;
@@ -38,7 +25,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
         .from("orderSheetItems")
         .select("...orders(*, product:naverProducts(...products(*)))")
         .eq("sheetId", sheetId)
-        .returns<(OrderTable["Row"] & { product: ProductTable["Row"] })[]>();
+        .returns<OrderSheetItem>();
 
       if (error) throw error;
       return data;
@@ -56,7 +43,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
       acc[orderNumber].push(item);
     }
     return acc;
-  }, {} as { [key: string]: OrderTable["Row"][] });
+  }, {} as { [key: string]: OrderSheetItem });
 
   const { mutate: downloadExcelMutate } = useMutation({
     mutationFn: async () => {
@@ -157,11 +144,14 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
 
               <CardBody className="flex flex-col gap-4">
                 {items.map(
-                  ({ productNumber, buyerName, recipientName, deliveryAddress, productName, quantity }, index) => (
+                  (
+                    { productNumber, buyerName, recipientName, deliveryAddress, productName, quantity, product },
+                    index
+                  ) => (
                     <Card key={`${productNumber}_${index}`} shadow="sm">
                       <CardHeader>상품 주문 번호 : {productNumber}</CardHeader>
-
-                      <CardBody>
+                      <CardBody className="flex flex-row gap-4 items-center">
+                        <Image src={product.mainImage} width={60} height={60} />
                         <p>
                           {productName} {quantity}개
                         </p>
