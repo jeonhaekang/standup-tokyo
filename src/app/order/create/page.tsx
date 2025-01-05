@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@nextui-org/react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Key, useCallback, useMemo, useState } from "react";
 import { NonUndefined, useForm } from "react-hook-form";
 import { BiConfused } from "react-icons/bi";
@@ -31,7 +31,6 @@ const naverExcelData = {
   옵션정보: "optionInfo",
   "최종 상품별 총 주문금액": "totalOrderAmount",
   수량: "quantity",
-  정산예정금액: "settlementAmount",
   구매자명: "buyerName",
   구매자연락처: "buyerContact",
   "배송비 합계": "totalShippingCost",
@@ -39,13 +38,16 @@ const naverExcelData = {
   수취인명: "recipientName",
   수취인연락처1: "recipientContact",
   통합배송지: "deliveryAddress",
+  배송지: "deliveryAddress",
   주문일시: "orderDate",
   개인통관고유부호: "customsNumber",
+  결제일: "paymentDate",
 } as const;
 
 export default function OrderCreate() {
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
 
+  const queryClient = useQueryClient();
   const naverUploadForm = useForm<{ file: FileList }>();
 
   const excelToData = async (file: File) => {
@@ -57,7 +59,7 @@ export default function OrderCreate() {
         let itemValue: string | number | Date = item[key as keyof NaverOrderSheet];
 
         // "주문일시" 값을 확인하고 Date로 변환
-        if (key === "주문일시" && typeof itemValue === "number") {
+        if ((key === "결제일" || key === "주문일시") && typeof itemValue === "number") {
           itemValue = excelDateToJSDate(itemValue);
         }
 
@@ -85,6 +87,9 @@ export default function OrderCreate() {
 
       const { error } = await supabase.from("orders").insert(json);
       if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
     onError: (error) => {
       if (error instanceof Error && error.message === "The password is incorrect") {
@@ -183,7 +188,7 @@ export default function OrderCreate() {
         selectedKeys={selectedKeys}
         onSelectionChange={setSelectedKeys}
         classNames={{
-          base: "max-h-[calc(100vh-205px)] overflow-x-scroll",
+          base: "max-h-[calc(100vh-285px)] overflow-x-scroll",
         }}
       >
         <TableHeader

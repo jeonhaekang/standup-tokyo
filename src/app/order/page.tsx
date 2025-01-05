@@ -5,9 +5,12 @@ import { supabase } from "@/configs/supabase";
 import { Spinner, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@nextui-org/react";
 import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
+import { useRouter } from "next/navigation";
 import { BiConfused } from "react-icons/bi";
 
 export default function Order() {
+  const router = useRouter();
+
   const { data: orderSheets, isLoading } = useQuery({
     queryKey: ["orderSheet"],
     queryFn: async () => {
@@ -27,6 +30,9 @@ export default function Order() {
         classNames={{
           base: "max-h-[calc(100vh-205px)] overflow-x-scroll",
           th: "first:w-[100px] first:rounded-none last:rounded-none",
+        }}
+        onRowAction={(id) => {
+          router.push(`/order/${id}`);
         }}
       >
         <TableHeader
