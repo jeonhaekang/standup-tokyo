@@ -36,7 +36,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
 
   // 그룹화된 데이터 타입 정의
   const groupedData = items.reduce((acc, item) => {
-    const orderNumber = item.orderNumber; // 첫 번째 주문의 orderNumber를 사용
+    const orderNumber = item.orderNumber;
 
     if (orderNumber) {
       if (!acc[orderNumber]) {
@@ -49,11 +49,17 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
 
   const { mutate: downloadExcelMutate } = useMutation({
     mutationFn: async () => {
+      if (items.filter((item) => item.trackingNumber).length > 1) {
+        throw new Error("이미 송장번호가 할당된 출고건이 존재합니다.");
+      }
+
       const { data: trackingNumbers, error } = await supabase.from("trackingNumbers").select("*").eq("used", false);
       if (error) throw error;
 
       let number = 0;
       let previousOrderNumber = "";
+
+      const tracking: Pick<OrderSheetItem[number], "productOrderNumber" | "trackingNumber">[] = [];
 
       const formattedItems = items.map((item) => {
         if (item.orderNumber !== previousOrderNumber) {
@@ -61,9 +67,13 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
           previousOrderNumber = item.orderNumber;
         }
 
+        const trackingNumber = trackingNumbers[number]?.trackingNumber;
+
+        tracking.push({ productOrderNumber: item.productOrderNumber, trackingNumber });
+
         return {
           ReferenceNo: `A${dayjs().format("YYMMDD")}${number.toString().padStart(3, "0")}`,
-          TrackingNo: trackingNumbers[number]?.trackingNumber,
+          TrackingNo: trackingNumber,
           "Rcvr Kana": item.recipientName,
           "Rcvr Name": item.recipientName,
           "Rcvr PostalCode": item.postalCode,
@@ -102,6 +112,17 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
       if (trackingNumbers.length < formattedItems.length) {
         throw Error("사용 가능한 송장 번호가 부족합니다.");
       }
+
+      const promises = tracking.map(async ({ productOrderNumber, trackingNumber }) => {
+        const { error } = await supabase
+          .from("orders")
+          .update({ trackingNumber })
+          .eq("productOrderNumber", productOrderNumber);
+
+        if (error) throw error;
+      });
+
+      await Promise.all(promises);
 
       const usedTackingNumbers = formattedItems.map(({ TrackingNo }) => TrackingNo);
       const { error: updateTrackingNumberError } = await supabase
@@ -146,12 +167,17 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
 
               <CardBody className="flex flex-col gap-4">
                 {items.map(
-                  (
-                    { productNumber, buyerName, recipientName, deliveryAddress, productName, quantity, product },
-                    index
-                  ) => (
-                    <Card key={`${productNumber}_${index}`} shadow="sm">
-                      <CardHeader>상품 주문 번호 : {productNumber}</CardHeader>
+                  ({
+                    productOrderNumber,
+                    buyerName,
+                    recipientName,
+                    deliveryAddress,
+                    productName,
+                    quantity,
+                    product,
+                  }) => (
+                    <Card key={productOrderNumber} shadow="sm">
+                      <CardHeader>상품 주문 번호 : {productOrderNumber}</CardHeader>
                       <CardBody className="flex flex-row gap-4 items-center">
                         <Image src={product.mainImage} width={60} height={60} alt={productName} radius="sm" />
 
