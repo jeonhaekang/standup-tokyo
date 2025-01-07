@@ -100,6 +100,11 @@ export default function SalesStatus() {
     [_totalRefundAmount]
   );
 
+  const total = useMemo(
+    () => _totalAmountYen + _totalRefundAmountWithFee - _totalCost,
+    [_totalAmountYen, _totalRefundAmountWithFee, _totalCost]
+  );
+
   const renderCell = useCallback(
     (item: NonUndefined<typeof orders>[number], columnKey: Key) => {
       const { productPrice, localShippingCost, globalShippingCost, totalOrderAmount, shippingBundleNumber } = item;
@@ -170,6 +175,8 @@ export default function SalesStatus() {
           <p className="text-red-500">총 지출액 : ¥{_totalCost.toLocaleString()}</p>
         </div>
       </div>
+
+      <div className="text-sm p-2">손익 : {total.toLocaleString()}</div>
 
       <Table
         isStriped
