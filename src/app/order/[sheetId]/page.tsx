@@ -3,7 +3,19 @@
 import { Wrapper } from "@/components/Wrapper";
 import { supabase } from "@/configs/supabase";
 import { OrderTable, ProductTable } from "@/types/common";
-import { Button, Card, CardBody, CardFooter, CardHeader, Image } from "@nextui-org/react";
+import {
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  Image,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+} from "@nextui-org/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import dayjs from "dayjs";
@@ -166,41 +178,59 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
               </CardHeader>
 
               <CardBody className="flex flex-col gap-4">
-                {items.map(
-                  ({
-                    productOrderNumber,
-                    buyerName,
-                    recipientName,
-                    deliveryAddress,
-                    productName,
-                    quantity,
-                    product,
-                  }) => (
-                    <Card key={productOrderNumber} shadow="sm">
-                      <CardHeader>상품 주문 번호 : {productOrderNumber}</CardHeader>
-                      <CardBody className="flex flex-row gap-4 items-center">
-                        <Image src={product.mainImage} width={60} height={60} alt={productName} radius="sm" />
+                <Table removeWrapper>
+                  <TableHeader
+                    columns={[
+                      { key: "productOrderNumber", label: "상품 주문 번호" },
+                      { key: "productName", label: "상품명" },
+                      { key: "optionInfo", label: "옵션" },
+                      { key: "quantity", label: "수량" },
+                      { key: "trackingNumber", label: "송장번호" },
+                    ]}
+                  >
+                    {(column) => (
+                      <TableColumn key={column.key} className=" overflow">
+                        {column.label}
+                      </TableColumn>
+                    )}
+                  </TableHeader>
 
-                        <p
-                          className={clsx("truncate", {
-                            "text-warning-700": quantity > 1,
-                            "bg-warning/20": quantity > 1,
-                          })}
-                        >
-                          {productName} {quantity}개
-                        </p>
-                      </CardBody>
+                  <TableBody items={items}>
+                    {({ productOrderNumber, productName, product, optionInfo, trackingNumber, quantity }) => {
+                      return (
+                        <TableRow key={productOrderNumber}>
+                          <TableCell>{productOrderNumber}</TableCell>
 
-                      {buyerName !== recipientName && (
-                        <CardFooter className="flex flex-col items-start">
-                          <p>{recipientName}</p>
-                          <p>{deliveryAddress}</p>
-                          <p className="text-red-500 text-xs">주의 : 주문자와 수취자가 다릅니다.</p>
-                        </CardFooter>
-                      )}
-                    </Card>
-                  )
-                )}
+                          <TableCell className="flex gap-4 items-center">
+                            <Image
+                              src={product.mainImage}
+                              width={60}
+                              height={60}
+                              alt={productName}
+                              radius="sm"
+                              className="min-h-[60px] min-w-[60px]"
+                            />
+                            {productName}
+                          </TableCell>
+
+                          <TableCell>{optionInfo}</TableCell>
+
+                          <TableCell>
+                            <span
+                              className={clsx("px-1", {
+                                "text-warning-700": quantity > 1,
+                                "bg-warning/20": quantity > 1,
+                              })}
+                            >
+                              {quantity}
+                            </span>
+                          </TableCell>
+                          <TableCell>{trackingNumber}</TableCell>
+                        </TableRow>
+                      );
+                    }}
+                  </TableBody>
+                </Table>
               </CardBody>
             </Card>
           );
