@@ -76,13 +76,15 @@ export default function OrderCreate() {
   const { data: orders, isLoading: isOrderLoading } = useQuery({
     queryKey: ["orders"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("orders").select("*").order("orderDate");
+      const { data, error } = await supabase
+        .from("orders")
+        .select("*")
+        .order("orderDate", { ascending: false, nullsFirst: false });
       if (error) throw error;
 
       return data;
     },
   });
-
   const { mutate, isLoading } = useMutation({
     mutationFn: async (file: File) => {
       const json = (await excelToData(file)) as OrderTable["Row"][];
