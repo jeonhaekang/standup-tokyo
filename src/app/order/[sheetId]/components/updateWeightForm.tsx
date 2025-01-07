@@ -72,6 +72,7 @@ export const UpdateWeightForm = ({
       <Input
         label="박스 무게"
         labelPlacement="outside"
+        placeholder="1kg"
         description="박스 무게를 입력해 주세요."
         step={0.01}
         type="number"
@@ -83,6 +84,7 @@ export const UpdateWeightForm = ({
       <Input
         label="국내 배송비"
         labelPlacement="outside"
+        placeholder="300"
         description="국내 배송비를 입력해 주세요."
         type="number"
         size="sm"
@@ -93,6 +95,7 @@ export const UpdateWeightForm = ({
       <Input
         label="국제 배송비"
         labelPlacement="outside"
+        placeholder="830"
         type="number"
         size="sm"
         description={"예상 국제 배송비 : " + String(shippingCostExpected) + "¥"}
