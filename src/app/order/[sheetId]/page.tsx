@@ -61,10 +61,18 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
 
   const { mutate: downloadExcelMutate } = useMutation({
     mutationFn: async () => {
-      if (items.filter((item) => item.trackingNumber).length > 1) {
-        throw new Error("이미 송장번호가 할당된 출고건이 존재합니다.");
+      const invoiceFilteredItems = items.filter(
+        ({ product: { invoiceCode, invoicePrice, invoiceTitle } }) => !invoiceCode || !invoicePrice || !invoiceTitle
+      );
+
+      if (invoiceFilteredItems.length > 0) {
+        throw new Error(
+          `인보이스 정보가 입력되지 않은 주문건이 존재합니다.
+          [ ${[...new Set(invoiceFilteredItems.map((item) => item.productName))].join(", ")} ]`
+        );
       }
 
+      // 사용 가능한 송장 번호 가져오기
       const { data: trackingNumbers, error } = await supabase.from("trackingNumbers").select("*").eq("used", false);
       if (error) throw error;
 
@@ -74,14 +82,23 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
       const tracking: Pick<OrderSheetItem[number], "productOrderNumber" | "trackingNumber">[] = [];
 
       const formattedItems = items.map((item) => {
+        // 송장 번호가 없는 경우 새 번호 할당
+        let trackingNumber = item.trackingNumber;
+
+        if (!trackingNumber) {
+          if (trackingNumbers[number]?.trackingNumber) {
+            trackingNumber = trackingNumbers[number].trackingNumber;
+            tracking.push({ productOrderNumber: item.productOrderNumber, trackingNumber });
+            number++;
+          } else {
+            throw new Error("사용 가능한 송장 번호가 부족합니다.");
+          }
+        }
+
         if (item.orderNumber !== previousOrderNumber) {
           number++;
           previousOrderNumber = item.orderNumber;
         }
-
-        const trackingNumber = trackingNumbers[number]?.trackingNumber;
-
-        tracking.push({ productOrderNumber: item.productOrderNumber, trackingNumber });
 
         return {
           ReferenceNo: `A${dayjs().format("YYMMDD")}${number.toString().padStart(3, "0")}`,
@@ -121,10 +138,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
         };
       });
 
-      if (trackingNumbers.length < formattedItems.length) {
-        throw Error("사용 가능한 송장 번호가 부족합니다.");
-      }
-
+      // 송장 번호 할당된 항목 업데이트
       const promises = tracking.map(async ({ productOrderNumber, trackingNumber }) => {
         const { error } = await supabase
           .from("orders")
@@ -136,13 +150,16 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
 
       await Promise.all(promises);
 
-      const usedTackingNumbers = formattedItems.map(({ TrackingNo }) => TrackingNo);
+      // 새로 할당된 송장 번호 사용 완료 상태로 갱신
+      const usedTrackingNumbers = tracking.map(({ trackingNumber }) => trackingNumber);
+
       const { error: updateTrackingNumberError } = await supabase
         .from("trackingNumbers")
         .update({ used: true })
-        .in("trackingNumber", usedTackingNumbers);
+        .in("trackingNumber", usedTrackingNumbers);
       if (updateTrackingNumberError) throw updateTrackingNumberError;
 
+      // 엑셀 파일 생성
       const worksheet = XLSX.utils.json_to_sheet(formattedItems);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "주문 데이터");
