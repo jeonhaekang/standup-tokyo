@@ -118,6 +118,7 @@ export type Database = {
           productName: string
           productNumber: string
           productOrderNumber: string
+          productPrice: string | null
           quantity: number
           recipientContact: string
           recipientName: string
@@ -142,6 +143,7 @@ export type Database = {
           productName: string
           productNumber: string
           productOrderNumber: string
+          productPrice?: string | null
           quantity: number
           recipientContact: string
           recipientName: string
@@ -166,6 +168,7 @@ export type Database = {
           productName?: string
           productNumber?: string
           productOrderNumber?: string
+          productPrice?: string | null
           quantity?: number
           recipientContact?: string
           recipientName?: string

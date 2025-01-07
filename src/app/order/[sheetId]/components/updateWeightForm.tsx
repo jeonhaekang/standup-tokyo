@@ -19,7 +19,8 @@ export const UpdateWeightForm = ({
 
   const { mutate } = useMutation({
     mutationFn: async (weight?: string) => {
-      await supabase.from("orders").update({ weight }).eq("orderNumber", orderNumber);
+      const { error } = await supabase.from("orders").update({ weight }).eq("orderNumber", orderNumber);
+      if (error) throw error;
     },
     onSuccess: () => {
       toast.success(`박스 무게를 등록하였습니다. [${orderNumber}]`);

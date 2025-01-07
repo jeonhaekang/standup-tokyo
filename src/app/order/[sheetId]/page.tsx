@@ -23,6 +23,7 @@ import dayjs from "dayjs";
 import Link from "next/link";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
+import { ProductPriceForm } from "./components/productPriceForm";
 import { UpdateWeightForm } from "./components/updateWeightForm";
 
 type OrderSheetItem = (OrderTable["Row"] & { product: ProductTable["Row"] })[];
@@ -207,7 +208,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
               </CardHeader>
 
               <CardBody className="flex flex-col gap-4">
-                <Table removeWrapper>
+                <Table removeWrapper aria-label="sheet-table">
                   <TableHeader
                     columns={[
                       { key: "productOrderNumber", label: "상품 주문 번호" },
@@ -215,6 +216,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                       { key: "optionInfo", label: "옵션" },
                       { key: "quantity", label: "수량" },
                       { key: "trackingNumber", label: "송장번호" },
+                      { key: "productPrice", label: "구입 가격" },
                     ]}
                   >
                     {(column) => (
@@ -225,7 +227,15 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                   </TableHeader>
 
                   <TableBody items={items}>
-                    {({ productOrderNumber, productName, product, optionInfo, trackingNumber, quantity }) => {
+                    {({
+                      productOrderNumber,
+                      productName,
+                      product,
+                      optionInfo,
+                      trackingNumber,
+                      quantity,
+                      productPrice,
+                    }) => {
                       return (
                         <TableRow key={productOrderNumber}>
                           <TableCell>{productOrderNumber}</TableCell>
@@ -258,6 +268,15 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                           </TableCell>
 
                           <TableCell>{trackingNumber ?? "-"}</TableCell>
+
+                          <TableCell>
+                            <ProductPriceForm
+                              sheetId={sheetId}
+                              productOrderNumber={productOrderNumber}
+                              defaultPrice={productPrice ?? undefined}
+                              placeholderPrice={product.price}
+                            />
+                          </TableCell>
                         </TableRow>
                       );
                     }}
