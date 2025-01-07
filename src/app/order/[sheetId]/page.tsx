@@ -5,6 +5,7 @@ import { supabase } from "@/configs/supabase";
 import { OrderTable, ProductTable } from "@/types/common";
 import { Button, Card, CardBody, CardFooter, CardHeader, Image } from "@nextui-org/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import clsx from "clsx";
 import dayjs from "dayjs";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
@@ -140,7 +141,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
               <CardHeader className="flex flex-col items-start">
                 <p className="text-blue-600">#{index + 1}</p>
                 <p>주문 번호 : {orderNumber}</p>
-                <p>{buyerName}</p>
+                <p className="font-bold">{buyerName}</p>
               </CardHeader>
 
               <CardBody className="flex flex-col gap-4">
@@ -152,8 +153,14 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                     <Card key={`${productNumber}_${index}`} shadow="sm">
                       <CardHeader>상품 주문 번호 : {productNumber}</CardHeader>
                       <CardBody className="flex flex-row gap-4 items-center">
-                        <Image src={product.mainImage} width={60} height={60} />
-                        <p>
+                        <Image src={product.mainImage} width={60} height={60} alt={productName} radius="sm" />
+
+                        <p
+                          className={clsx("truncate", {
+                            "text-warning-700": quantity > 1,
+                            "bg-warning/20": quantity > 1,
+                          })}
+                        >
                           {productName} {quantity}개
                         </p>
                       </CardBody>
