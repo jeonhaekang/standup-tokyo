@@ -199,6 +199,13 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
         {Object.entries(groupedData).map(([orderNumber, items], index) => {
           const { buyerName, weight, localShippingCost, globalShippingCost } = items[0];
 
+          const invalidInvoice = items
+            .filter(
+              ({ product: { invoiceCode, invoicePrice, invoiceTitle } }) =>
+                !invoiceCode && !invoicePrice && !invoiceTitle
+            )
+            .map(({ productName }) => productName);
+
           return (
             <Card key={orderNumber}>
               <CardHeader className="flex flex-col items-start">
@@ -208,7 +215,18 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
               </CardHeader>
 
               <CardBody className="flex flex-col gap-4">
-                <Table removeWrapper aria-label="sheet-table">
+                <Table
+                  removeWrapper
+                  aria-label="sheet-table"
+                  topContent={
+                    invalidInvoice.length > 0 && (
+                      <div>
+                        <p className="text-red-500">미입력된 인보이스 항목이 존재합니다.</p>
+                        <p>{invalidInvoice.join(", ")}</p>
+                      </div>
+                    )
+                  }
+                >
                   <TableHeader
                     columns={[
                       { key: "productOrderNumber", label: "상품 주문 번호" },

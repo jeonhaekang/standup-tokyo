@@ -68,7 +68,7 @@ export const UpdateWeightForm = ({
   }, [form.watch]);
 
   return (
-    <form className="flex gap-2 items-end" onSubmit={form.handleSubmit((values) => mutate(values))}>
+    <form className="flex gap-2 items-center" onSubmit={form.handleSubmit((values) => mutate(values))}>
       <Input
         label="박스 무게"
         labelPlacement="outside"
