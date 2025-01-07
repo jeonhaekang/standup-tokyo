@@ -110,6 +110,8 @@ export type Database = {
           customsNumber: string | null
           deliveryAddress: string
           deliveryMessage: string | null
+          globalShippingCost: number
+          localShippingCost: number
           optionInfo: string | null
           orderDate: string | null
           orderNumber: string
@@ -118,7 +120,7 @@ export type Database = {
           productName: string
           productNumber: string
           productOrderNumber: string
-          productPrice: string | null
+          productPrice: number
           quantity: number
           recipientContact: string
           recipientName: string
@@ -126,7 +128,7 @@ export type Database = {
           totalOrderAmount: number
           totalShippingCost: number
           trackingNumber: string | null
-          weight: string | null
+          weight: number
         }
         Insert: {
           buyerContact: string
@@ -135,6 +137,8 @@ export type Database = {
           customsNumber?: string | null
           deliveryAddress: string
           deliveryMessage?: string | null
+          globalShippingCost?: number
+          localShippingCost?: number
           optionInfo?: string | null
           orderDate?: string | null
           orderNumber: string
@@ -143,7 +147,7 @@ export type Database = {
           productName: string
           productNumber: string
           productOrderNumber: string
-          productPrice?: string | null
+          productPrice?: number
           quantity: number
           recipientContact: string
           recipientName: string
@@ -151,7 +155,7 @@ export type Database = {
           totalOrderAmount: number
           totalShippingCost: number
           trackingNumber?: string | null
-          weight?: string | null
+          weight?: number
         }
         Update: {
           buyerContact?: string
@@ -160,6 +164,8 @@ export type Database = {
           customsNumber?: string | null
           deliveryAddress?: string
           deliveryMessage?: string | null
+          globalShippingCost?: number
+          localShippingCost?: number
           optionInfo?: string | null
           orderDate?: string | null
           orderNumber?: string
@@ -168,7 +174,7 @@ export type Database = {
           productName?: string
           productNumber?: string
           productOrderNumber?: string
-          productPrice?: string | null
+          productPrice?: number
           quantity?: number
           recipientContact?: string
           recipientName?: string
@@ -176,7 +182,7 @@ export type Database = {
           totalOrderAmount?: number
           totalShippingCost?: number
           trackingNumber?: string | null
-          weight?: string | null
+          weight?: number
         }
         Relationships: [
           {

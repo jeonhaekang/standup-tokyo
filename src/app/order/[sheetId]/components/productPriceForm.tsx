@@ -11,16 +11,16 @@ export const ProductPriceForm = ({
   sheetId,
 }: {
   productOrderNumber: string;
-  defaultPrice?: string;
+  defaultPrice?: number;
   placeholderPrice?: string;
   sheetId: string;
 }) => {
   const queryClient = useQueryClient();
 
-  const form = useForm<{ price?: string }>({ defaultValues: { price: defaultPrice } });
+  const form = useForm<{ price: number }>({ defaultValues: { price: defaultPrice } });
 
   const { mutate } = useMutation({
-    mutationFn: async (price?: string) => {
+    mutationFn: async (price: number) => {
       const { error } = await supabase
         .from("orders")
         .update({ productPrice: price })

@@ -197,7 +197,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
 
       <div className="flex flex-col gap-6 text-sm">
         {Object.entries(groupedData).map(([orderNumber, items], index) => {
-          const { buyerName, weight } = items[0];
+          const { buyerName, weight, localShippingCost, globalShippingCost } = items[0];
 
           return (
             <Card key={orderNumber}>
@@ -273,7 +273,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                             <ProductPriceForm
                               sheetId={sheetId}
                               productOrderNumber={productOrderNumber}
-                              defaultPrice={productPrice ?? undefined}
+                              defaultPrice={productPrice}
                               placeholderPrice={product.price}
                             />
                           </TableCell>
@@ -285,7 +285,15 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
               </CardBody>
 
               <CardFooter>
-                <UpdateWeightForm sheetId={sheetId} orderNumber={orderNumber} defaultWeight={weight ?? undefined} />
+                <UpdateWeightForm
+                  sheetId={sheetId}
+                  orderNumber={orderNumber}
+                  defaultValues={{
+                    weight,
+                    localShippingCost,
+                    globalShippingCost,
+                  }}
+                />
               </CardFooter>
             </Card>
           );
