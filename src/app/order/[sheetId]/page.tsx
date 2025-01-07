@@ -213,7 +213,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                             {productName}
                           </TableCell>
 
-                          <TableCell>{optionInfo}</TableCell>
+                          <TableCell>{optionInfo ?? "-"}</TableCell>
 
                           <TableCell>
                             <span
@@ -225,7 +225,8 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                               {quantity}
                             </span>
                           </TableCell>
-                          <TableCell>{trackingNumber}</TableCell>
+
+                          <TableCell>{trackingNumber ?? "-"}</TableCell>
                         </TableRow>
                       );
                     }}
