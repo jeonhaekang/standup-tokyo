@@ -125,6 +125,7 @@ export type Database = {
           totalOrderAmount: number
           totalShippingCost: number
           trackingNumber: string | null
+          weight: string | null
         }
         Insert: {
           buyerContact: string
@@ -148,6 +149,7 @@ export type Database = {
           totalOrderAmount: number
           totalShippingCost: number
           trackingNumber?: string | null
+          weight?: string | null
         }
         Update: {
           buyerContact?: string
@@ -171,6 +173,7 @@ export type Database = {
           totalOrderAmount?: number
           totalShippingCost?: number
           trackingNumber?: string | null
+          weight?: string | null
         }
         Relationships: [
           {

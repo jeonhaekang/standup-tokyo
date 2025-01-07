@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   CardBody,
+  CardFooter,
   CardHeader,
   Image,
   Table,
@@ -19,8 +20,10 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import dayjs from "dayjs";
+import Link from "next/link";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
+import { UpdateWeightForm } from "./components/updateWeightForm";
 
 type OrderSheetItem = (OrderTable["Row"] & { product: ProductTable["Row"] })[];
 
@@ -68,7 +71,16 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
       if (invoiceFilteredItems.length > 0) {
         throw new Error(
           `인보이스 정보가 입력되지 않은 주문건이 존재합니다.
-          [ ${[...new Set(invoiceFilteredItems.map((item) => item.productName))].join(", ")} ]`
+          [${[...new Set(invoiceFilteredItems.map((item) => item.productName))].join(", ")}]`
+        );
+      }
+
+      const weightFilteredItems = items.filter(({ weight }) => !weight);
+
+      if (weightFilteredItems.length > 0) {
+        throw new Error(
+          `무게가 입력되지 않은 주문건이 존재합니다.
+          [${[...new Set(weightFilteredItems.map((item) => item.orderNumber))].join(", ")}]`
         );
       }
 
@@ -184,7 +196,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
 
       <div className="flex flex-col gap-6 text-sm">
         {Object.entries(groupedData).map(([orderNumber, items], index) => {
-          const { buyerName } = items[0];
+          const { buyerName, weight } = items[0];
 
           return (
             <Card key={orderNumber}>
@@ -227,7 +239,9 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                               radius="sm"
                               className="min-h-[60px] min-w-[60px]"
                             />
-                            {productName}
+                            <Link href={`/product/${product.id}`} target="_blank" className="text-blue-500">
+                              {productName}
+                            </Link>
                           </TableCell>
 
                           <TableCell>{optionInfo ?? "-"}</TableCell>
@@ -250,6 +264,10 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                   </TableBody>
                 </Table>
               </CardBody>
+
+              <CardFooter>
+                <UpdateWeightForm sheetId={sheetId} orderNumber={orderNumber} defaultWeight={weight ?? undefined} />
+              </CardFooter>
             </Card>
           );
         })}
