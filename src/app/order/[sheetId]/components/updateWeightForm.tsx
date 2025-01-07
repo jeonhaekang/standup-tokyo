@@ -15,10 +15,10 @@ export const UpdateWeightForm = ({
 }) => {
   const queryClient = useQueryClient();
 
-  const form = useForm<{ weight: string }>({ defaultValues: { weight: defaultWeight } });
+  const form = useForm<{ weight?: string }>({ defaultValues: { weight: defaultWeight } });
 
   const { mutate } = useMutation({
-    mutationFn: async (weight: string) => {
+    mutationFn: async (weight?: string) => {
       await supabase.from("orders").update({ weight }).eq("orderNumber", orderNumber);
     },
     onSuccess: () => {
@@ -35,7 +35,6 @@ export const UpdateWeightForm = ({
   return (
     <form className="flex gap-2" onSubmit={form.handleSubmit(({ weight }) => mutate(weight))}>
       <Input
-        isRequired
         step={0.001}
         type="number"
         size="sm"
