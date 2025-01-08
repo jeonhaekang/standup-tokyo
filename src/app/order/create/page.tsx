@@ -2,7 +2,7 @@
 
 import { Wrapper } from "@/components/Wrapper";
 import { supabase } from "@/configs/supabase";
-import { NaverOrderSheet } from "@/types/common";
+import { NaverOrderSheet, OrderTable } from "@/types/common";
 import {
   Button,
   Divider,
@@ -50,7 +50,7 @@ const excelToData = async (file: File) => {
   const json = await excelToJson(file);
 
   const result = json.map((item) => {
-    // @ts-ignore
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const mappedItem: Record<string, any> = {};
 
     for (const [key, value] of Object.entries(naverExcelData)) {
@@ -89,9 +89,9 @@ export default function OrderCreate() {
   });
   const { mutate, isLoading } = useMutation({
     mutationFn: async (file: File) => {
-      const json = await excelToData(file);
+      const json = (await excelToData(file)) as OrderTable["Row"][];
 
-      const { error } = await supabase.from("orders").insert(json as any);
+      const { error } = await supabase.from("orders").insert(json);
       if (error) throw error;
     },
     onSuccess: () => {
