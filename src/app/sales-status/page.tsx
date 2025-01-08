@@ -45,56 +45,69 @@ export default function SalesStatus() {
     }, {});
   }, [orders]);
 
-  // 매출
+  // 총 매출액
   const _totalOrderAmount = useMemo(
     () => orders.reduce((acc, { totalOrderAmount }) => acc + totalOrderAmount, 0),
     [orders]
   );
 
+  // 총 매출액 (수수료)
   const _totalOrderAmountWithFee = useMemo(
     () => calculateDiscountedAmount(_totalOrderAmount, Number(naverCharge)),
-    [_totalOrderAmount]
+    [_totalOrderAmount, naverCharge]
   );
 
+  // 총 수령 배송비
   const _totalShippingCost = useMemo(() => {
     return orders.reduce((acc, { shippingBundleNumber, totalShippingCost }) => {
       const _totalShippingCost = totalShippingCost / groupByShippingBundleNumber[shippingBundleNumber].length;
 
       return acc + _totalShippingCost;
     }, 0);
-  }, [groupByShippingBundleNumber]);
+  }, [groupByShippingBundleNumber, orders]);
 
+  // 총 수령 배송비 (수수료)
   const _totalShippingCostWithFee = useMemo(
     () => calculateDiscountedAmount(_totalShippingCost, Number(naverShippingCharge)),
-    [_totalShippingCost]
+    [_totalShippingCost, naverShippingCharge]
   );
 
+  //  총합 (수수료 적용)
   const _totalAmount = useMemo(
     () => _totalOrderAmountWithFee + _totalShippingCostWithFee,
     [_totalOrderAmountWithFee, _totalShippingCostWithFee]
   );
 
-  const _totalAmountYen = useMemo(() => Math.floor((_totalAmount * 100) / Number(rate)), [_totalAmount]);
+  // 총합 엔 (수수료 적용)
+  const _totalAmountYen = useMemo(() => Math.floor((_totalAmount * 100) / Number(rate)), [_totalAmount, rate]);
 
-  // 지출
+  // 총 상품 구매액
   const _totalProductPrice = useMemo(() => orders.reduce((acc, order) => acc + order.productPrice, 0), [orders]);
 
+  // 총 국내 배송비
   const _totalLocalShippingCost = useMemo(
     () => orders.reduce((acc, order) => acc + order.localShippingCost, 0),
     [orders]
   );
 
+  // 총 국제 배송비
   const _totalGlobalShippingCost = useMemo(
     () => orders.reduce((acc, order) => acc + order.globalShippingCost, 0),
     [orders]
   );
 
+  // 총 지출액
   const _totalCost = useMemo(() => {
     return _totalProductPrice + _totalLocalShippingCost + _totalGlobalShippingCost;
   }, [_totalProductPrice, _totalLocalShippingCost, _totalGlobalShippingCost]);
 
-  const _totalRefundAmount = useMemo(() => _totalProductPrice - _totalProductPrice / 1.1, [_totalProductPrice]);
+  // 예상 환급액
+  const _totalRefundAmount = useMemo(
+    () => Math.floor(_totalProductPrice - _totalProductPrice / 1.1),
+    [_totalProductPrice]
+  );
 
+  // 예상 환급액 (수수료 적용)
   const _totalRefundAmountWithFee = useMemo(
     () => calculateDiscountedAmount(_totalRefundAmount, 30),
     [_totalRefundAmount]
@@ -115,68 +128,82 @@ export default function SalesStatus() {
         Number(naverShippingCharge)
       );
       const _totalOrderAmount = calculateDiscountedAmount(item.totalOrderAmount, Number(naverCharge));
+      const _totalAmount = _totalShippingCost + _totalOrderAmount;
+      const _totalAmountYen = Math.floor((_totalAmount * 100) / Number(rate));
+      const _totalCost = productPrice + localShippingCost + globalShippingCost;
+      const _refundAmount = Math.floor(productPrice - productPrice / 1.1);
+      const _profit = _totalAmountYen - _totalCost;
 
       switch (columnKey) {
         case "productPrice":
         case "localShippingCost":
         case "globalShippingCost":
-          return <p>¥{cellValue?.toLocaleString()}</p>;
+          return <p>{cellValue?.toLocaleString()}¥</p>;
 
         case "totalOrderAmount":
-          return <p>₩{_totalOrderAmount.toLocaleString()}</p>;
+          return <p>{_totalOrderAmount.toLocaleString()}₩</p>;
 
         case "totalShippingCost":
-          return <p>₩{_totalShippingCost.toLocaleString()}</p>;
+          return <p>{_totalShippingCost.toLocaleString()}₩</p>;
+
+        case "profit":
+          return <p className="text-purple-500">{_profit.toLocaleString()}¥</p>;
+
+        case "profitWithFee":
+          return <p className="text-green-500">{(_profit + _refundAmount).toLocaleString()}¥</p>;
 
         case "totalCost":
-          return (
-            <p className="text-red-500">¥{(productPrice + localShippingCost + globalShippingCost).toLocaleString()}</p>
-          );
+          return <p className="text-red-500">{_totalCost.toLocaleString()}¥</p>;
 
         case "totalAmount":
-          return <p className="text-blue-500">₩{(_totalShippingCost + _totalOrderAmount).toLocaleString()}</p>;
+          return <p>{_totalAmount.toLocaleString()}₩</p>;
+
+        case "totalAmountYen":
+          return <p className="text-blue-500">{_totalAmountYen.toLocaleString()}¥</p>;
 
         case "refundAmount":
-          return <p className="text-purple-500">¥{(productPrice - productPrice / 1.1).toLocaleString()}</p>;
+          return <p>{Math.floor(productPrice - productPrice / 1.1).toLocaleString()}¥</p>;
 
         default:
           return <p className="whitespace-nowrap">{cellValue ?? "-"}</p>;
       }
     },
-    [groupByShippingBundleNumber]
+    [groupByShippingBundleNumber, naverCharge, naverShippingCharge, rate]
   );
 
   return (
     <Wrapper title="매출 현황">
-      <div className="text-sm p-2">
-        <div className="flex gap-4">
-          <p>총 매출액 : ₩{_totalOrderAmount.toLocaleString()}</p>
-          <p>총 매출액 (수수료) : ₩{_totalOrderAmountWithFee.toLocaleString()}</p>
-          <p>총 수령 배송비 : ₩{_totalShippingCost.toLocaleString()}</p>
-          <p>총 수령 배송비 (수수료) : ₩{_totalShippingCostWithFee.toLocaleString()}</p>
+      <div>
+        <div className="text-sm p-2">
+          <div className="flex gap-4">
+            <p>총 매출액 : ₩{_totalOrderAmount.toLocaleString()}</p>
+            <p>총 매출액 (수수료 적용) : ₩{_totalOrderAmountWithFee.toLocaleString()}</p>
+            <p>총 수령 배송비 : ₩{_totalShippingCost.toLocaleString()}</p>
+            <p>총 수령 배송비 (수수료 적용) : ₩{_totalShippingCostWithFee.toLocaleString()}</p>
+          </div>
+
+          <div className="flex gap-4">
+            <p className="text-blue-500">총합 (수수료 적용) : ₩{_totalAmount.toLocaleString()}</p>
+            <p className="text-blue-500">총합 (수수료 적용) : ¥{_totalAmountYen.toLocaleString()}</p>
+            <p className="text-blue-500">예상 환급액 : ¥{_totalRefundAmount.toLocaleString()}</p>
+            <p className="text-blue-500">예상 환급액 (수수료 적용) : ¥{_totalRefundAmountWithFee.toLocaleString()}</p>
+          </div>
         </div>
 
-        <div className="flex gap-4">
-          <p className="text-blue-500">총합 (수수료 적용) : ₩{_totalAmount.toLocaleString()}</p>
-          <p className="text-blue-500">총합 (수수료 적용) : ¥{_totalAmountYen.toLocaleString()}</p>
-          <p className="text-blue-500">예상 환급액 : ¥{_totalRefundAmount.toLocaleString()}</p>
-          <p className="text-blue-500">예상 환급액 (수수료 적용) : ¥{_totalRefundAmountWithFee.toLocaleString()}</p>
+        <div className="text-sm p-2">
+          <div className="flex gap-4">
+            <p>총 상품 구매액 : ¥{_totalProductPrice.toLocaleString()}</p>
+            <p>총 국내 배송비 : ¥{_totalLocalShippingCost.toLocaleString()}</p>
+            <p>총 국제 배송비 : ¥{_totalGlobalShippingCost.toLocaleString()}</p>
+          </div>
+
+          <div className="flex gap-4">
+            <p className="text-red-500">총 지출액 : ¥{_totalCost.toLocaleString()}</p>
+          </div>
         </div>
+
+        <div className="text-sm p-2">손익 : ¥{total.toLocaleString()}</div>
       </div>
-
-      <div className="text-sm p-2">
-        <div className="flex gap-4">
-          <p>총 상품 구매액 : ¥{_totalProductPrice.toLocaleString()}</p>
-          <p>총 국내 배송비 : ¥{_totalLocalShippingCost.toLocaleString()}</p>
-          <p>총 국제 구매액 : ¥{_totalGlobalShippingCost.toLocaleString()}</p>
-        </div>
-
-        <div className="flex gap-4">
-          <p className="text-red-500">총 지출액 : ¥{_totalCost.toLocaleString()}</p>
-        </div>
-      </div>
-
-      <div className="text-sm p-2">손익 : {total.toLocaleString()}</div>
 
       <Table
         isStriped
@@ -184,7 +211,7 @@ export default function SalesStatus() {
         removeWrapper
         isHeaderSticky
         classNames={{
-          base: "max-h-[calc(100vh-285px)] overflow-x-scroll",
+          base: "max-h-[calc(100vh-213px)] overflow-x-scroll",
         }}
       >
         <TableHeader
@@ -193,7 +220,10 @@ export default function SalesStatus() {
             { key: "productOrderNumber", label: "상품 주문 번호" },
             { key: "orderDate", label: "주문일" },
             { key: "buyerName", label: "구매자" },
+            { key: "profit", label: "손익" },
+            { key: "profitWithFee", label: "손익 (환급액 포함)" },
             { key: "totalCost", label: "총 지출액" },
+            { key: "totalAmountYen", label: "총 매출액 (¥)" },
             { key: "totalAmount", label: "총 매출액" },
             { key: "refundAmount", label: "환급액" },
             { key: "productPrice", label: "상품 구매액" },
