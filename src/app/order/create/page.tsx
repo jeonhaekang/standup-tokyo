@@ -50,7 +50,7 @@ const excelToData = async (file: File) => {
   const json = await excelToJson(file);
 
   const result = json.map((item) => {
-    const mappedItem: Record<string, string | number | Date> = {};
+    const mappedItem: Record<string, any> = {};
     for (const [key, value] of Object.entries(naverExcelData)) {
       let itemValue: string | number | Date = item[key as keyof NaverOrderSheet];
 

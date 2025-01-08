@@ -107,7 +107,7 @@ export default function SalesStatus() {
 
   const renderCell = useCallback(
     (item: NonUndefined<typeof orders>[number], columnKey: Key) => {
-      const { productPrice, localShippingCost, globalShippingCost, totalOrderAmount, shippingBundleNumber } = item;
+      const { productPrice, localShippingCost, globalShippingCost, shippingBundleNumber } = item;
       const cellValue = item[columnKey as keyof typeof item];
 
       const _totalShippingCost = calculateDiscountedAmount(
