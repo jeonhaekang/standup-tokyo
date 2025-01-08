@@ -134,7 +134,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
           "Sender Address3": "",
           "Sender  TelNo": "",
           "Carton Num": "1",
-          "G/W(kg)": "",
+          "G/W(kg)": item.weight,
           Remarks: item.customsNumber,
           Postage: "",
           Discount: "",
