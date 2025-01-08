@@ -111,6 +111,7 @@ export type Database = {
           deliveryAddress: string
           deliveryMessage: string | null
           globalShippingCost: number
+          isShipmentComplete: boolean
           localShippingCost: number
           optionInfo: string | null
           orderDate: string | null
@@ -138,6 +139,7 @@ export type Database = {
           deliveryAddress: string
           deliveryMessage?: string | null
           globalShippingCost?: number
+          isShipmentComplete?: boolean
           localShippingCost?: number
           optionInfo?: string | null
           orderDate?: string | null
@@ -165,6 +167,7 @@ export type Database = {
           deliveryAddress?: string
           deliveryMessage?: string | null
           globalShippingCost?: number
+          isShipmentComplete?: boolean
           localShippingCost?: number
           optionInfo?: string | null
           orderDate?: string | null

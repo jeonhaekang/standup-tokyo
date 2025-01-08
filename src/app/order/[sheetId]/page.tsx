@@ -17,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@nextui-org/react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import dayjs from "dayjs";
 import Link from "next/link";
@@ -35,6 +35,8 @@ interface SheetProps {
 }
 
 export default function Sheet({ params: { sheetId } }: SheetProps) {
+  const queryClient = useQueryClient();
+
   const { data: items = [] } = useQuery({
     queryKey: ["sheet", sheetId],
     queryFn: async () => {
@@ -185,15 +187,49 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
     },
   });
 
+  const { mutate: updateShipmentComplete } = useMutation({
+    mutationFn: async (productOrderNumbers: string[]) => {
+      const { error } = await supabase
+        .from("orders")
+        .update({ isShipmentComplete: true })
+        .in("productOrderNumber", productOrderNumbers);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("출고 상태 변경에 성공하였습니다.");
+    },
+    onError: () => {
+      toast.error("출고 상태 변경에 실패하였습니다.");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["sheet", sheetId] });
+    },
+  });
+
+  const getIsShipmentCompleteAll = (items: OrderSheetItem) => {
+    return items.filter(({ isShipmentComplete }) => !isShipmentComplete).length > 0;
+  };
+
   return (
     <Wrapper title="주문 시트" className="flex flex-col gap-4 p-6">
-      <div>
+      <div className="flex gap-2">
         <Button size="sm" color="primary" onPress={() => downloadExcelMutate()}>
           도쿄패스 인보이스 다운
+        </Button>
+
+        <Button
+          size="sm"
+          color="success"
+          variant="flat"
+          onPress={() => updateShipmentComplete(items.map((item) => item.productOrderNumber))}
+        >
+          전 주문건 출고 처리
         </Button>
       </div>
 
       <p className="text-sm">총 {Object.keys(groupedData).length}건</p>
+
+      {getIsShipmentCompleteAll(items) && <p className="text-red-500 text-sm">출고되지 않은 주문건이 있습니다.</p>}
 
       <div className="flex flex-col gap-6 text-sm">
         {Object.entries(groupedData).map(([orderNumber, items], index) => {
@@ -207,7 +243,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
             .map(({ productName }) => productName);
 
           return (
-            <Card key={orderNumber}>
+            <Card key={orderNumber} className={clsx({ "border border-red-300": getIsShipmentCompleteAll(items) })}>
               <CardHeader className="flex flex-col items-start">
                 <p className="text-blue-600">#{index + 1}</p>
                 <p>주문 번호 : {orderNumber}</p>
@@ -235,6 +271,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                       { key: "quantity", label: "수량" },
                       { key: "trackingNumber", label: "송장번호" },
                       { key: "productPrice", label: "구입 가격" },
+                      { key: "isShipmentComplete", label: "출고 상태" },
                     ]}
                   >
                     {(column) => (
@@ -253,6 +290,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                       trackingNumber,
                       quantity,
                       productPrice,
+                      isShipmentComplete,
                     }) => {
                       return (
                         <TableRow key={productOrderNumber}>
@@ -295,6 +333,18 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                               placeholderPrice={product.price}
                             />
                           </TableCell>
+
+                          <TableCell>
+                            <Button
+                              size="sm"
+                              color="success"
+                              variant="flat"
+                              onPress={() => updateShipmentComplete([productOrderNumber])}
+                              isDisabled={isShipmentComplete}
+                            >
+                              출고
+                            </Button>
+                          </TableCell>
                         </TableRow>
                       );
                     }}
@@ -302,7 +352,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                 </Table>
               </CardBody>
 
-              <CardFooter>
+              <CardFooter className="flex flex-col gap-2 items-start">
                 <UpdateWeightForm
                   sheetId={sheetId}
                   orderNumber={orderNumber}
@@ -312,6 +362,8 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                     globalShippingCost,
                   }}
                 />
+
+                <div className="w-full flex justify-end"></div>
               </CardFooter>
             </Card>
           );
