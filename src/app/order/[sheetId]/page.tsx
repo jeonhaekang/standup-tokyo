@@ -10,6 +10,7 @@ import {
   CardFooter,
   CardHeader,
   Image,
+  Spinner,
   Table,
   TableBody,
   TableCell,
@@ -37,7 +38,7 @@ interface SheetProps {
 export default function Sheet({ params: { sheetId } }: SheetProps) {
   const queryClient = useQueryClient();
 
-  const { data: items = [] } = useQuery({
+  const { data: items = [], isLoading } = useQuery({
     queryKey: ["sheet", sheetId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -232,6 +233,8 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
       {getIsShipmentCompleteAll(items) && <p className="text-red-500 text-sm">출고되지 않은 주문건이 있습니다.</p>}
 
       <div className="flex flex-col gap-6 text-sm">
+        {isLoading && <Spinner label="now loading..." />}
+
         {Object.entries(groupedData).map(([orderNumber, items], index) => {
           const { buyerName, weight, localShippingCost, globalShippingCost } = items[0];
 

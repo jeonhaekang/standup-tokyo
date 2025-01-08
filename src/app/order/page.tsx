@@ -26,8 +26,6 @@ export default function Order() {
     },
   });
 
-  console.log(orderSheets);
-
   const renderCell = useCallback((item: NonUndefined<typeof orderSheets>[number], columnKey: Key) => {
     const cellValue = item[columnKey as keyof typeof item];
 
@@ -95,7 +93,9 @@ export default function Order() {
           }
         >
           {(items) => (
-            <TableRow key={items.id}>{(columnKey) => <TableCell>{renderCell(items, columnKey)}</TableCell>}</TableRow>
+            <TableRow key={items.id} className="cursor-pointer">
+              {(columnKey) => <TableCell>{renderCell(items, columnKey)}</TableCell>}
+            </TableRow>
           )}
         </TableBody>
       </Table>
