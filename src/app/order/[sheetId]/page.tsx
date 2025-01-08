@@ -306,7 +306,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                               height={60}
                               alt={productName}
                               radius="sm"
-                              className="min-h-[60px] min-w-[60px]"
+                              className="min-h-[60px] min-w-[60px] object-cover"
                             />
                             <Link href={`/product/${product.id}`} target="_blank" className="text-blue-500">
                               {productName}
