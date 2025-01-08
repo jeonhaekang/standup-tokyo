@@ -65,7 +65,7 @@ export const UpdateWeightForm = ({
     });
 
     return () => subscription.unsubscribe();
-  }, [form.watch]);
+  }, [form, defaultValues]);
 
   return (
     <form className="flex gap-2 items-center" onSubmit={form.handleSubmit((values) => mutate(values))}>
