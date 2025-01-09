@@ -12,7 +12,7 @@ export const getAllProduct = async ({
   page: number;
   limit: number;
   keyword?: string;
-  uploaded?: string;
+  uploaded?: boolean;
 }) => {
   const query = supabase
     .from("products")
@@ -60,7 +60,7 @@ export const insertProduct = async ({ images, ...product }: ProductFormType) => 
   return id;
 };
 
-export const getProduct = async (productId: string | number) => {
+export const getProduct = async (productId: number) => {
   const { data, error } = await supabase.from("products").select("*").eq("id", productId).single();
   if (error) throw error;
 
@@ -77,7 +77,7 @@ export const updateProducts = async ({ ids, product }: { ids: number[]; product:
   if (error) throw error;
 };
 
-export const deleteProduct = async (productId: string | number) => {
+export const deleteProduct = async (productId: number) => {
   const { error } = await supabase.from("products").delete().eq("id", productId);
 
   if (error) throw error;
@@ -95,7 +95,7 @@ export const deleteProduct = async (productId: string | number) => {
   if (removeError) throw removeError;
 };
 
-export const deleteProducts = async (productIds: (string | number)[]) => {
+export const deleteProducts = async (productIds: number[]) => {
   const { error } = await supabase.from("products").delete().in("id", productIds);
   if (error) throw error;
 };

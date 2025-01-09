@@ -6,7 +6,7 @@ export const revalidate = 0;
 
 export default async function productDetail({ params: { productId } }: { params: { productId: string } }) {
   try {
-    const product = await getProduct(productId);
+    const product = await getProduct(Number(productId));
 
     return <Content product={product} />;
   } catch (error) {

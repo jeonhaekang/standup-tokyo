@@ -44,7 +44,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
       const { data, error } = await supabase
         .from("orderSheetItems")
         .select("...orders(*, product:naverProducts(...products(*)))")
-        .eq("sheetId", sheetId)
+        .eq("sheetId", Number(sheetId))
         .order("id", { ascending: false })
         .returns<OrderSheetItem>();
 
@@ -167,7 +167,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
       await Promise.all(promises);
 
       // 새로 할당된 송장 번호 사용 완료 상태로 갱신
-      const usedTrackingNumbers = tracking.map(({ trackingNumber }) => trackingNumber);
+      const usedTrackingNumbers = tracking.map(({ trackingNumber }) => trackingNumber as string);
 
       const { error: updateTrackingNumberError } = await supabase
         .from("trackingNumbers")

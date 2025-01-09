@@ -84,7 +84,7 @@ export const Content = () => {
         page: pageParam,
         limit: LIMIT,
         keyword: searchParams.keyword as string,
-        uploaded: searchParams.uploaded as string,
+        uploaded: Boolean(searchParams.uploaded),
       }),
     {
       getNextPageParam: (lastPage, allPages) => (lastPage.length === LIMIT ? allPages.length + 1 : null),
