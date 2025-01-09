@@ -1,5 +1,6 @@
 import { updateProducts } from "@/apis/product";
 import { NestingSelector } from "@/components/nesting-selector";
+import { supabase } from "@/configs/supabase";
 import { ProductTable } from "@/types/common";
 import {
   Button,
@@ -11,17 +12,21 @@ import {
   ModalHeader,
   useDisclosure,
 } from "@nextui-org/react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 
 export const BatchProductUpdate = ({
-  productIds,
+  products,
   isOpen,
   onOpenChange,
   onClose,
-}: ReturnType<typeof useDisclosure> & { productIds: number[] }) => {
-  const form = useForm<ProductTable["Update"]>();
+}: ReturnType<typeof useDisclosure> & { products: ProductTable["Row"][] }) => {
+  const queryClient = useQueryClient();
+
+  const form = useForm<ProductTable["Update"] & { titlePrefix: string }>();
+
+  const productIds = products.map((product) => product.id);
 
   const { mutate: updateProductsMutate } = useMutation({
     mutationFn: (product: ProductTable["Update"]) => updateProducts({ ids: productIds, product }),
@@ -33,13 +38,42 @@ export const BatchProductUpdate = ({
     onError: () => toast("상품 수정에 실패하였습니다.", { type: "error" }),
   });
 
+  const { mutateAsync: updateProductTitleWithPrefix } = useMutation({
+    mutationFn: async (prefix: string) => {
+      const updates = products.map((product) => {
+        return supabase
+          .from("products")
+          .update({ title: `${prefix} ${product.title ?? product.originTitle}` })
+          .eq("id", product.id);
+      });
+
+      const results = await Promise.all(updates);
+
+      results.forEach(({ error }) => {
+        if (error) throw error;
+      });
+
+      return results;
+    },
+    onError: () => {
+      toast.error("머릿말 추가에 실패하였습니다.");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+    },
+  });
+
   return (
-    <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="3xl">
+    <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="xl">
       <ModalContent>
         {() => (
           <form
             onSubmit={form.handleSubmit(
-              (product) => {
+              async ({ titlePrefix, ...product }) => {
+                if (titlePrefix) {
+                  await updateProductTitleWithPrefix(titlePrefix);
+                }
+
                 const cleanedProduct = Object.fromEntries(Object.entries(product).filter(([, value]) => value));
                 updateProductsMutate(cleanedProduct);
               },
@@ -52,25 +86,34 @@ export const BatchProductUpdate = ({
 
             <ModalBody className="flex flex-col gap-6 h-[500px] overflow-y-scroll">
               <Input
-                label="브랜드명"
+                label="제목 머릿말"
                 labelPlacement="outside"
-                placeholder="브랜드명을 입력해주세요."
-                {...form.register("brand")}
+                placeholder="제목의 머릿말을 입력해주세요."
+                {...form.register("titlePrefix")}
               />
 
-              <Input
-                label="제조사"
-                labelPlacement="outside"
-                placeholder="제조사를 입력해주세요."
-                {...form.register("produceCompany")}
-              />
+              <div className="flex gap-2">
+                <Input
+                  label="브랜드명"
+                  labelPlacement="outside"
+                  placeholder="브랜드명을 입력해주세요."
+                  {...form.register("brand")}
+                />
 
-              <Input
-                label="수입사"
-                labelPlacement="outside"
-                placeholder="수입사를 입력해주세요."
-                {...form.register("importCompany")}
-              />
+                <Input
+                  label="제조사"
+                  labelPlacement="outside"
+                  placeholder="제조사를 입력해주세요."
+                  {...form.register("produceCompany")}
+                />
+
+                <Input
+                  label="수입사"
+                  labelPlacement="outside"
+                  placeholder="수입사를 입력해주세요."
+                  {...form.register("importCompany")}
+                />
+              </div>
 
               <Input
                 type="number"

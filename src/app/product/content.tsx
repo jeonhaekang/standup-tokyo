@@ -542,7 +542,7 @@ export const Content = () => {
         </TableBody>
       </Table>
 
-      <BatchProductUpdate productIds={selectedProduct.map((product) => product.id)} {...batchProductUpdate} />
+      <BatchProductUpdate products={selectedProduct} {...batchProductUpdate} />
     </>
   );
 };
