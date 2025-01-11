@@ -122,10 +122,7 @@ export default function OrderCreate() {
 
         const newOrders = json.filter(({ productNumber }) => !existingOrderNumbers.has(productNumber));
 
-        if (newOrders.length === 0) {
-          toast.info("모든 주문이 이미 등록되어 있습니다.");
-          return;
-        }
+        if (newOrders.length === 0) return;
 
         const { error } = await supabase.from("orders").insert(newOrders);
         if (error) throw error;
