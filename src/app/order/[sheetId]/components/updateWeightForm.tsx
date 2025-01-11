@@ -13,10 +13,12 @@ interface Form {
 
 export const UpdateWeightForm = ({
   orderNumber,
+  itemsLength,
   defaultValues,
   sheetId,
 }: {
   orderNumber: string;
+  itemsLength: number;
   defaultValues?: {
     weight: number;
     localShippingCost: number;
@@ -98,7 +100,7 @@ export const UpdateWeightForm = ({
         placeholder="830"
         type="number"
         size="sm"
-        description={"예상 국제 배송비 : " + String(shippingCostExpected) + "¥"}
+        description={"예상 국제 배송비 : " + String(shippingCostExpected / itemsLength) + "¥"}
         endContent={<span className="text-xs">¥</span>}
         {...form.register("globalShippingCost")}
       />

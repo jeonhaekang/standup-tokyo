@@ -374,6 +374,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
               <CardFooter className="flex flex-col gap-2 items-start">
                 <UpdateWeightForm
                   sheetId={sheetId}
+                  itemsLength={items.length}
                   orderNumber={orderNumber}
                   defaultValues={{
                     weight,
