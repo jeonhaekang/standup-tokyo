@@ -5,6 +5,7 @@ import { supabase } from "@/configs/supabase";
 import { NaverOrderSheet, OrderTable } from "@/types/common";
 import {
   Button,
+  Chip,
   Divider,
   Input,
   Selection,
@@ -76,7 +77,7 @@ export default function OrderCreate() {
   const queryClient = useQueryClient();
   const naverUploadForm = useForm<{ file: FileList }>();
 
-  const { data: orders, isLoading: isOrderLoading } = useQuery({
+  const { data: orders = [], isLoading: isOrderLoading } = useQuery({
     queryKey: ["orders"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -169,6 +170,17 @@ export default function OrderCreate() {
     const cellValue = item[columnKey as keyof typeof item];
 
     switch (columnKey) {
+      case "isShipmentComplete":
+        return cellValue ? (
+          <Chip size="sm" color="success" variant="flat">
+            완료
+          </Chip>
+        ) : (
+          <Chip size="sm" color="warning" variant="flat">
+            대기
+          </Chip>
+        );
+
       default:
         return <p className="whitespace-nowrap">{cellValue ?? "-"}</p>;
     }
@@ -245,6 +257,7 @@ export default function OrderCreate() {
       >
         <TableHeader
           columns={[
+            { key: "isShipmentComplete", label: "출고 여부" },
             { key: "orderNumber", label: "주문 번호" },
             { key: "productOrderNumber", label: "상품 주문 번호" },
             { key: "orderDate", label: "주문일" },
@@ -262,7 +275,7 @@ export default function OrderCreate() {
         </TableHeader>
 
         <TableBody
-          items={orders ?? []}
+          items={orders}
           isLoading={isOrderLoading}
           loadingContent={<Spinner label="now loading..." />}
           emptyContent={
