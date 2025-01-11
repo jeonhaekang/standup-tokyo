@@ -59,12 +59,8 @@ export default function SalesStatus() {
 
   // 총 수령 배송비
   const _totalShippingCost = useMemo(() => {
-    return orders.reduce((acc, { shippingBundleNumber, totalShippingCost }) => {
-      const _totalShippingCost = totalShippingCost / groupByShippingBundleNumber[shippingBundleNumber].length;
-
-      return acc + _totalShippingCost;
-    }, 0);
-  }, [groupByShippingBundleNumber, orders]);
+    return orders.reduce((acc, { totalShippingCost }) => acc + totalShippingCost, 0);
+  }, [orders]);
 
   // 총 수령 배송비 (수수료)
   const _totalShippingCostWithFee = useMemo(
