@@ -25,6 +25,7 @@ import Link from "next/link";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 import { ProductPriceForm } from "./components/productPriceForm";
+import { ShippingPriceForm } from "./components/shippingPriceForm";
 import { UpdateWeightForm } from "./components/updateWeightForm";
 
 type OrderSheetItem = (OrderTable["Row"] & { product: ProductTable["Row"] })[];
@@ -274,7 +275,9 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                       { key: "quantity", label: "수량" },
                       { key: "trackingNumber", label: "송장번호" },
                       { key: "productPrice", label: "구입 가격" },
+                      { key: "totalShippingCost", label: "수령 배송비" },
                       { key: "isShipmentComplete", label: "출고 상태" },
+                      { key: "shippingBundleNumber", label: "배송묶음" },
                     ]}
                   >
                     {(column) => (
@@ -294,12 +297,14 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                       quantity,
                       productPrice,
                       isShipmentComplete,
+                      shippingBundleNumber,
+                      totalShippingCost,
                     }) => {
                       return (
                         <TableRow key={productOrderNumber}>
                           <TableCell>{productOrderNumber}</TableCell>
 
-                          <TableCell className="flex gap-4 items-center">
+                          <TableCell className="flex gap-4 items-center whitespace-nowrap">
                             <Image
                               src={product.mainImage}
                               width={60}
@@ -313,7 +318,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                             </Link>
                           </TableCell>
 
-                          <TableCell>{optionInfo ?? "-"}</TableCell>
+                          <TableCell className="whitespace-nowrap">{optionInfo ?? "-"}</TableCell>
 
                           <TableCell>
                             <span
@@ -338,6 +343,15 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                           </TableCell>
 
                           <TableCell>
+                            <ShippingPriceForm
+                              sheetId={sheetId}
+                              productOrderNumber={productOrderNumber}
+                              defaultPrice={totalShippingCost}
+                              placeholderPrice={product.price}
+                            />
+                          </TableCell>
+
+                          <TableCell>
                             <Button
                               size="sm"
                               color="success"
@@ -348,6 +362,8 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                               출고
                             </Button>
                           </TableCell>
+
+                          <TableCell>{shippingBundleNumber}</TableCell>
                         </TableRow>
                       );
                     }}
