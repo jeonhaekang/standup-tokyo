@@ -90,28 +90,48 @@ export default function OrderCreate() {
   });
   const { mutate, isLoading } = useMutation({
     mutationFn: async (file: File) => {
-      const json = (await excelToData(file)) as OrderTable["Row"][];
+      try {
+        const json = (await excelToData(file)) as OrderTable["Row"][];
+        const productNumbers = json.map((row) => row.productNumber);
 
-      const productNumbers = json.map((row) => row.productNumber);
+        const { data: naverProducts, error: naverProductError } = await supabase
+          .from("naverProducts")
+          .select("id")
+          .in("id", productNumbers);
+        if (naverProductError) throw naverProductError;
 
-      const { data: naverProducts, error: naverProductError } = await supabase
-        .from("naverProducts")
-        .select("id")
-        .in("id", productNumbers);
-      if (naverProductError) throw naverProductError;
+        const connectedProductIds = new Set(naverProducts?.map((product) => product.id));
+        const notConnectedProducts = json.filter(({ productNumber }) => !connectedProductIds.has(productNumber));
 
-      const connectedProductIds = new Set(naverProducts?.map((product) => product.id));
-      const notConnectedProducts = json.filter(({ productNumber }) => !connectedProductIds.has(productNumber));
+        const notConnectedProductNames = Array.from(
+          new Set(notConnectedProducts.map(({ productName }) => productName))
+        );
 
-      const notConnectedProductNames = Array.from(new Set(notConnectedProducts.map(({ productName }) => productName)));
+        if (notConnectedProductNames.length > 0) {
+          setNotConnectedProducts(notConnectedProductNames);
+          throw new Error("미연동 상품이 존재합니다.");
+        }
 
-      if (notConnectedProductNames.length > 0) {
-        setNotConnectedProducts(notConnectedProductNames);
-        throw new Error("미연동 상품이 존재합니다.");
+        const { data: existingOrders, error: existingOrdersError } = await supabase
+          .from("orders")
+          .select("productNumber")
+          .in("productNumber", productNumbers);
+        if (existingOrdersError) throw existingOrdersError;
+
+        const existingOrderNumbers = new Set(existingOrders?.map((order) => order.productNumber));
+
+        const newOrders = json.filter(({ productNumber }) => !existingOrderNumbers.has(productNumber));
+
+        if (newOrders.length === 0) {
+          toast.info("모든 주문이 이미 등록되어 있습니다.");
+          return;
+        }
+
+        const { error } = await supabase.from("orders").insert(newOrders);
+        if (error) throw error;
+      } catch (error) {
+        throw error; // Propagate error to onError handler
       }
-
-      const { error } = await supabase.from("orders").insert(json);
-      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
