@@ -94,6 +94,7 @@ export default function OrderCreate() {
       try {
         const json = (await excelToData(file)) as OrderTable["Row"][];
         const productNumbers = json.map((row) => row.productNumber);
+        const productOrderNumbers = json.map((row) => row.productOrderNumber);
 
         const { data: naverProducts, error: naverProductError } = await supabase
           .from("naverProducts")
@@ -115,13 +116,13 @@ export default function OrderCreate() {
 
         const { data: existingOrders, error: existingOrdersError } = await supabase
           .from("orders")
-          .select("productNumber")
-          .in("productNumber", productNumbers);
+          .select("*")
+          .in("productOrderNumber", productOrderNumbers);
         if (existingOrdersError) throw existingOrdersError;
 
-        const existingOrderNumbers = new Set(existingOrders?.map((order) => order.productNumber));
+        const existingOrderNumbers = new Set(existingOrders?.map((order) => order.productOrderNumber));
 
-        const newOrders = json.filter(({ productNumber }) => !existingOrderNumbers.has(productNumber));
+        const newOrders = json.filter(({ productOrderNumber }) => !existingOrderNumbers.has(productOrderNumber));
 
         if (newOrders.length === 0) return;
 
