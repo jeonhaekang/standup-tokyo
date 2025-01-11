@@ -31,20 +31,6 @@ export default function SalesStatus() {
     },
   });
 
-  const groupByShippingBundleNumber = useMemo(() => {
-    return orders.reduce<Record<string, NonUndefined<typeof orders>[number][]>>((acc, item) => {
-      const { shippingBundleNumber } = item;
-
-      if (!acc[shippingBundleNumber]) {
-        acc[shippingBundleNumber] = [];
-      }
-
-      acc[shippingBundleNumber].push(item);
-
-      return acc;
-    }, {});
-  }, [orders]);
-
   // 총 매출액
   const _totalOrderAmount = useMemo(
     () => orders.reduce((acc, { totalOrderAmount }) => acc + totalOrderAmount, 0),
@@ -116,13 +102,10 @@ export default function SalesStatus() {
 
   const renderCell = useCallback(
     (item: NonUndefined<typeof orders>[number], columnKey: Key) => {
-      const { productPrice, localShippingCost, globalShippingCost, shippingBundleNumber } = item;
+      const { productPrice, localShippingCost, globalShippingCost } = item;
       const cellValue = item[columnKey as keyof typeof item];
 
-      const _totalShippingCost = calculateDiscountedAmount(
-        item.totalShippingCost / groupByShippingBundleNumber[shippingBundleNumber].length,
-        Number(naverShippingCharge)
-      );
+      const _totalShippingCost = calculateDiscountedAmount(item.totalShippingCost, Number(naverShippingCharge));
       const _totalOrderAmount = calculateDiscountedAmount(item.totalOrderAmount, Number(naverCharge));
       const _totalAmount = _totalShippingCost + _totalOrderAmount;
       const _totalAmountYen = Math.floor((_totalAmount * 100) / Number(rate));
@@ -164,7 +147,7 @@ export default function SalesStatus() {
           return <p className="whitespace-nowrap">{cellValue ?? "-"}</p>;
       }
     },
-    [groupByShippingBundleNumber, naverCharge, naverShippingCharge, rate]
+    [naverCharge, naverShippingCharge, rate]
   );
 
   return (
