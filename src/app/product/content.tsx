@@ -106,7 +106,10 @@ export const Content = () => {
 
   const { mutate: deleteProductMutate } = useMutation({
     mutationFn: deleteProduct,
-    onSuccess: () => toast("상품을 삭제하였습니다.", { type: "success" }),
+    onSuccess: () => {
+      toast("상품을 삭제하였습니다.", { type: "success" });
+      setSelectedKeys(new Set());
+    },
     onError: () => toast("상품을 삭제하는데 실패하였습니다.", { type: "error" }),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword, searchParams.uploaded] });
@@ -115,7 +118,10 @@ export const Content = () => {
 
   const { mutate: deleteProductsMutate } = useMutation({
     mutationFn: deleteProducts,
-    onSuccess: () => toast("상품을 삭제하였습니다.", { type: "success" }),
+    onSuccess: () => {
+      toast("상품을 삭제하였습니다.", { type: "success" });
+      setSelectedKeys(new Set());
+    },
     onError: () => toast("상품을 삭제하는데 실패하였습니다.", { type: "error" }),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword, searchParams.uploaded] });
@@ -126,7 +132,10 @@ export const Content = () => {
     mutationFn: async (value: boolean) => {
       await updateProducts({ ids: selectedProduct.map((product) => product.id), product: { uploaded: value } });
     },
-    onSuccess: () => toast("업로드 상태를 업데이트 하였습니다.", { type: "success" }),
+    onSuccess: () => {
+      toast("업로드 상태를 업데이트 하였습니다.", { type: "success" });
+      setSelectedKeys(new Set());
+    },
     onError: () => toast("업로드 상태 업데이트에 실패하였습니다.", { type: "error" }),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword, searchParams.uploaded] });
