@@ -39,7 +39,6 @@ const naverExcelData = {
   수취인연락처1: "recipientContact",
   우편번호: "postalCode",
   통합배송지: "deliveryAddress",
-  // 배송지: "deliveryAddress",
   주문일시: "orderDate",
   개인통관고유부호: "customsNumber",
   결제일: "paymentDate",
@@ -72,6 +71,8 @@ const excelToData = async (file: File) => {
 export default function OrderCreate() {
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
 
+  const [notConnectedProducts, setNotConnectedProducts] = useState<string[]>([]);
+
   const queryClient = useQueryClient();
   const naverUploadForm = useForm<{ file: FileList }>();
 
@@ -91,17 +92,39 @@ export default function OrderCreate() {
     mutationFn: async (file: File) => {
       const json = (await excelToData(file)) as OrderTable["Row"][];
 
+      const productNumbers = json.map((row) => row.productNumber);
+
+      const { data: naverProducts, error: naverProductError } = await supabase
+        .from("naverProducts")
+        .select("id")
+        .in("id", productNumbers);
+      if (naverProductError) throw naverProductError;
+
+      const connectedProductIds = new Set(naverProducts?.map((product) => product.id));
+      const notConnectedProducts = json.filter(({ productNumber }) => !connectedProductIds.has(productNumber));
+
+      const notConnectedProductNames = Array.from(new Set(notConnectedProducts.map(({ productName }) => productName)));
+
+      if (notConnectedProductNames.length > 0) {
+        setNotConnectedProducts(notConnectedProductNames);
+        throw new Error("미연동 상품이 존재합니다.");
+      }
+
       const { error } = await supabase.from("orders").insert(json);
       if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
+      toast.success("엑셀 업로드에 성공하였습니다.");
+      setNotConnectedProducts([]);
     },
     onError: (error) => {
-      if (error instanceof Error && error.message === "The password is incorrect") {
-        toast.error("비밀번호가 일치하지 않습니다.");
+      const _error = error as Error;
+
+      if (_error.message.includes("미연동 상품이 존재합니다.")) {
+        toast.error(_error.message);
       } else {
-        toast.error("미연동 상품이 존재할 가능성이 있습니다.");
+        toast.error("알 수 없는 오류가 발생했습니다.");
       }
     },
   });
@@ -169,6 +192,13 @@ export default function OrderCreate() {
           accept=".xls,.xlsx"
           {...naverUploadForm.register("file", { required: true })}
         />
+
+        <div className="my-2 text-xs text-red-500">
+          <p>미연동 상품이 존재합니다.</p>
+          {notConnectedProducts.map((product) => (
+            <p key={product}>{product}</p>
+          ))}
+        </div>
 
         <Button isLoading={isLoading} size="sm" type="submit" color="primary" className="mt-2">
           엑셀 업로드
