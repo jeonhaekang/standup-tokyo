@@ -100,7 +100,7 @@ export const UpdateWeightForm = ({
         placeholder="830"
         type="number"
         size="sm"
-        description={"예상 국제 배송비 : " + String(shippingCostExpected / itemsLength) + "¥"}
+        description={"예상 국제 배송비 : " + String(Math.floor(shippingCostExpected / itemsLength)) + "¥"}
         endContent={<span className="text-xs">¥</span>}
         {...form.register("globalShippingCost")}
       />
