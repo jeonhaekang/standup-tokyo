@@ -3,9 +3,22 @@
 import { useProviders } from "@/components/Providers";
 import { Wrapper } from "@/components/Wrapper";
 import { supabase } from "@/configs/supabase";
-import { Spinner, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@nextui-org/react";
+import { parseDate } from "@internationalized/date";
+import {
+  Button,
+  DateRangePicker,
+  Divider,
+  Spinner,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+} from "@nextui-org/react";
 import { useQuery } from "@tanstack/react-query";
-import { Key, useCallback, useMemo } from "react";
+import dayjs from "dayjs";
+import { Key, useCallback, useMemo, useState } from "react";
 import { NonUndefined } from "react-hook-form";
 import { BiConfused } from "react-icons/bi";
 
@@ -18,18 +31,57 @@ export default function SalesStatus() {
     constants: { rate, naverCharge, naverShippingCharge },
   } = useProviders();
 
+  const [date, setDate] = useState({
+    start: dayjs().subtract(7, "day").format("YYYY-MM-DD"),
+    end: dayjs().format("YYYY-MM-DD"),
+  });
+
   const { data: orders = [], isLoading } = useQuery({
-    queryKey: ["orders"],
+    queryKey: ["orders", date],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("orders")
         .select("*")
-        .order("orderDate", { ascending: false, nullsFirst: false });
+        .order("orderDate", { ascending: false, nullsFirst: false })
+        .gte("orderDate", date.start)
+        .lte("orderDate", date.end);
       if (error) throw error;
 
       return data;
     },
   });
+
+  const handleDateChange = useCallback((type: string) => {
+    const today = dayjs();
+    let start, end;
+
+    switch (type) {
+      case "오늘":
+        start = today.format("YYYY-MM-DD");
+        end = today.format("YYYY-MM-DD");
+        break;
+      case "어제":
+        start = today.subtract(1, "day").format("YYYY-MM-DD");
+        end = today.subtract(1, "day").format("YYYY-MM-DD");
+        break;
+      case "저번주":
+        start = today.subtract(7, "day").format("YYYY-MM-DD");
+        end = today.format("YYYY-MM-DD");
+        break;
+      case "저번달":
+        start = today.subtract(1, "month").startOf("month").format("YYYY-MM-DD");
+        end = today.subtract(1, "month").endOf("month").format("YYYY-MM-DD");
+        break;
+      case "이번달":
+        start = today.startOf("month").format("YYYY-MM-DD");
+        end = today.format("YYYY-MM-DD");
+        break;
+      default:
+        return;
+    }
+
+    setDate({ start, end });
+  }, []);
 
   // 총 매출액
   const _totalOrderAmount = useMemo(
@@ -152,8 +204,8 @@ export default function SalesStatus() {
 
   return (
     <Wrapper title="매출 현황">
-      <div>
-        <div className="text-sm p-2">
+      <div className="flex flex-col gap-4 p-2 text-sm">
+        <div>
           <div className="flex gap-4">
             <p>총 매출액 : ₩{_totalOrderAmount.toLocaleString()}</p>
             <p>총 매출액 (수수료 적용) : ₩{_totalOrderAmountWithFee.toLocaleString()}</p>
@@ -169,7 +221,7 @@ export default function SalesStatus() {
           </div>
         </div>
 
-        <div className="text-sm p-2">
+        <div>
           <div className="flex gap-4">
             <p>총 상품 구매액 : ¥{_totalProductPrice.toLocaleString()}</p>
             <p>총 국내 배송비 : ¥{_totalLocalShippingCost.toLocaleString()}</p>
@@ -181,7 +233,32 @@ export default function SalesStatus() {
           </div>
         </div>
 
-        <div className="text-sm p-2">손익 : ¥{total.toLocaleString()}</div>
+        <div>손익 : ¥{total.toLocaleString()}</div>
+
+        <Divider />
+
+        <div className="flex flex-col gap-2">
+          <DateRangePicker
+            className="max-w-xs"
+            label="날짜"
+            labelPlacement="outside"
+            value={{ start: parseDate(date.start), end: parseDate(date.end) }}
+            onChange={(date) => {
+              if (date) {
+                const { start, end } = date;
+                setDate({ start: start.toString(), end: end.toString() });
+              }
+            }}
+          />
+
+          <div className="flex gap-2">
+            {["오늘", "어제", "저번주", "저번달", "이번달"].map((value) => (
+              <Button key={value} size="sm" variant="flat" onPress={() => handleDateChange(value)}>
+                {value}
+              </Button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <Table
@@ -190,7 +267,7 @@ export default function SalesStatus() {
         removeWrapper
         isHeaderSticky
         classNames={{
-          base: "max-h-[calc(100vh-213px)] overflow-x-scroll",
+          base: "max-h-[calc(100vh-352px)] overflow-x-scroll",
         }}
       >
         <TableHeader
