@@ -213,12 +213,14 @@ export default function OrderCreate() {
           {...naverUploadForm.register("file", { required: true })}
         />
 
-        <div className="my-2 text-xs text-red-500">
-          <p>미연동 상품이 존재합니다.</p>
-          {notConnectedProducts.map((product) => (
-            <p key={product}>{product}</p>
-          ))}
-        </div>
+        {notConnectedProducts.length > 0 && (
+          <div className="my-2 text-xs text-red-500">
+            <p>미연동 상품이 존재합니다.</p>
+            {notConnectedProducts.map((product) => (
+              <p key={product}>{product}</p>
+            ))}
+          </div>
+        )}
 
         <Button isLoading={isLoading} size="sm" type="submit" color="primary" className="mt-2">
           엑셀 업로드
