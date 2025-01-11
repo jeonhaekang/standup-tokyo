@@ -9,6 +9,7 @@ import { GoLinkExternal } from "react-icons/go";
 import { toast } from "react-toastify";
 import { useProduct } from "../content";
 import { ContainerForm } from "./container-form";
+import { SearchHscode } from "./search-hscde";
 
 export const DefaultForm = () => {
   const queryClient = useQueryClient();
@@ -105,6 +106,7 @@ export const DefaultForm = () => {
 
         <div className="flex gap-2">
           <Input
+            value={form.watch("invoiceTitle") ?? ""}
             label="인보이스 영문명"
             labelPlacement="outside"
             placeholder="인보이스 영문명을 입력해 주세요."
@@ -119,12 +121,20 @@ export const DefaultForm = () => {
           />
 
           <Input
+            value={form.watch("invoiceCode") ?? ""}
             label="HSCODE"
             labelPlacement="outside"
             placeholder="HSCODE를 입력해 주세요."
             {...form.register("invoiceCode")}
           />
         </div>
+
+        <SearchHscode
+          onPress={({ code, name }) => {
+            form.setValue("invoiceCode", code);
+            form.setValue("invoiceTitle", name);
+          }}
+        />
       </ContainerForm>
 
       <Divider />

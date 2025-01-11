@@ -55,6 +55,30 @@ export type Database = {
         }
         Relationships: []
       }
+      hscode: {
+        Row: {
+          code: string
+          id: number
+          keyword: string
+          nameEn: string
+          nameKr: string
+        }
+        Insert: {
+          code: string
+          id?: number
+          keyword: string
+          nameEn: string
+          nameKr: string
+        }
+        Update: {
+          code?: string
+          id?: number
+          keyword?: string
+          nameEn?: string
+          nameKr?: string
+        }
+        Relationships: []
+      }
       margin: {
         Row: {
           id: number
@@ -281,7 +305,6 @@ export type Database = {
           originUrl: string
           price: string
           produceCompany: string | null
-          productNumber: string | null
           sale: string | null
           shopUrl: string | null
           source: string
@@ -324,7 +347,6 @@ export type Database = {
           originUrl: string
           price: string
           produceCompany?: string | null
-          productNumber?: string | null
           sale?: string | null
           shopUrl?: string | null
           source: string
@@ -367,7 +389,6 @@ export type Database = {
           originUrl?: string
           price?: string
           produceCompany?: string | null
-          productNumber?: string | null
           sale?: string | null
           shopUrl?: string | null
           source?: string
