@@ -193,7 +193,7 @@ export default function OrderCreate() {
               <Image
                 src={item.product.mainImage as string}
                 alt={cellValue as string}
-                style={{ minHeight: 60, minWidth: 60, width: 60, height: 60 }}
+                className="min-h-[60px] min-w-[60px] h-[60px] w-[60px] object-cover"
               />
             )}
             <div>
