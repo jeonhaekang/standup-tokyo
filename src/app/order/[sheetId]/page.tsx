@@ -22,6 +22,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import dayjs from "dayjs";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 import { ProductPriceForm } from "./components/productPriceForm";
@@ -37,6 +38,7 @@ interface SheetProps {
 }
 
 export default function Sheet({ params: { sheetId } }: SheetProps) {
+  const router = useRouter();
   const queryClient = useQueryClient();
 
   const { data: items = [], isLoading } = useQuery({
@@ -208,6 +210,14 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
     },
   });
 
+  const { mutate: sheetDeleteMutate } = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("orderSheets").delete().eq("id", Number(sheetId));
+      if (error) throw error;
+    },
+    onSuccess: () => router.replace("/order"),
+  });
+
   const getIsShipmentCompleteAll = (items: OrderSheetItem) => {
     return items.filter(({ isShipmentComplete }) => !isShipmentComplete).length > 0;
   };
@@ -226,6 +236,19 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
           onPress={() => updateShipmentComplete(items.map((item) => item.productOrderNumber))}
         >
           전 주문건 출고 처리
+        </Button>
+
+        <Button
+          size="sm"
+          color="danger"
+          variant="flat"
+          onPress={() => {
+            const keyword = prompt("시트를 삭제 하시겠습니까? 삭제를 입력해주세여");
+
+            if (keyword === "삭제") sheetDeleteMutate();
+          }}
+        >
+          시트 삭제
         </Button>
       </div>
 
