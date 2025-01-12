@@ -83,7 +83,7 @@ export default function OrderCreate() {
       const { data, error } = await supabase
         .from("orders")
         .select("*")
-        .order("orderDate", { ascending: false, nullsFirst: false });
+        .order("productOrderNumber", { ascending: false });
       if (error) throw error;
 
       return data;
