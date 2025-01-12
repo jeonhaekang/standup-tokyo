@@ -7,6 +7,8 @@ export type Tables = Database["public"]["Tables"];
 export type ProductTable = Database["public"]["Tables"]["products"];
 export type OrderTable = Database["public"]["Tables"]["orders"];
 
+export type SupabaseEnums = Database["public"]["Enums"];
+
 export interface NaverProductUpload {
   categoryCode: string;
   title: string;

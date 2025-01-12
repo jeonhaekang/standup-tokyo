@@ -2,11 +2,15 @@
 
 import { Wrapper } from "@/components/Wrapper";
 import { supabase } from "@/configs/supabase";
-import { NaverOrderSheet, OrderTable } from "@/types/common";
+import { NaverOrderSheet, OrderTable, SupabaseEnums } from "@/types/common";
 import {
   Button,
   Chip,
   Divider,
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
   Image,
   Input,
   Selection,
@@ -91,8 +95,6 @@ export default function OrderCreate() {
     },
   });
 
-  console.log(orders);
-
   const { mutate, isLoading } = useMutation({
     mutationFn: async (file: File) => {
       try {
@@ -167,7 +169,29 @@ export default function OrderCreate() {
       setSelectedKeys(new Set());
     },
     onError: () => {
-      toast.success("시트 생성에 실패하였습니다.");
+      toast.error("시트 생성에 실패하였습니다.");
+    },
+  });
+
+  const { mutate: updateStatusMutate } = useMutation({
+    mutationFn: async (value: SupabaseEnums["orderStatus"]) => {
+      const selectedOrderIds = selectedOrder.map((order) => order.productOrderNumber);
+
+      const { error: error } = await supabase
+        .from("orders")
+        .update({ status: value })
+        .in("productOrderNumber", selectedOrderIds);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("상태를 변경하였습니다.");
+      setSelectedKeys(new Set());
+    },
+    onError: () => {
+      toast.error("상태 변경에 실패하였습니다.");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
   });
 
@@ -202,6 +226,44 @@ export default function OrderCreate() {
             </div>
           </div>
         );
+
+      case "status":
+        switch (item.status) {
+          case "orderProcessed":
+            return (
+              <Chip variant="flat" color="default">
+                발주 완료
+              </Chip>
+            );
+
+          case "productArrived":
+            return (
+              <Chip variant="flat" color="primary">
+                상품 도착
+              </Chip>
+            );
+
+          case "packingComplete":
+            return (
+              <Chip variant="flat" color="secondary">
+                포장 완료
+              </Chip>
+            );
+
+          case "shipmentCompleted":
+            return (
+              <Chip variant="flat" color="success">
+                출고 완료
+              </Chip>
+            );
+
+          default:
+            return (
+              <Chip variant="flat" color="danger">
+                주문 접수
+              </Chip>
+            );
+        }
 
       default:
         return <p className="whitespace-nowrap">{(cellValue as string) ?? "-"}</p>;
@@ -260,10 +322,32 @@ export default function OrderCreate() {
 
       <Divider />
 
-      <div>
+      <div className="flex gap-2">
         <Button size="sm" color="primary" onPress={handleCreateSheet}>
           주문 시트 생성
         </Button>
+
+        <Dropdown>
+          <DropdownTrigger>
+            <Button color="secondary" variant="flat" size="sm">
+              상품 상태 변경
+            </Button>
+          </DropdownTrigger>
+
+          <DropdownMenu>
+            {[
+              { label: "주문 접수", key: "orderReceived" },
+              { label: "발주 완료", key: "orderProcessed" },
+              { label: "상품 도착", key: "productArrived" },
+              { label: "포장 완료", key: "packingComplete" },
+              { label: "출고 완료", key: "shipmentCompleted" },
+            ].map(({ key, label }) => (
+              <DropdownItem key={key} onPress={() => updateStatusMutate(key as SupabaseEnums["orderStatus"])}>
+                {label}
+              </DropdownItem>
+            ))}
+          </DropdownMenu>
+        </Dropdown>
       </div>
 
       <Table
@@ -280,7 +364,7 @@ export default function OrderCreate() {
       >
         <TableHeader
           columns={[
-            { key: "isShipmentComplete", label: "출고 여부" },
+            { key: "status", label: "상태" },
             { key: "orderNumber", label: "주문 번호" },
             { key: "productOrderNumber", label: "상품 주문 번호" },
             { key: "orderDate", label: "주문일" },

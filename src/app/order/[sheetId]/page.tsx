@@ -195,7 +195,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
     mutationFn: async (productOrderNumbers: string[]) => {
       const { error } = await supabase
         .from("orders")
-        .update({ isShipmentComplete: true })
+        .update({ status: "shipmentCompleted" })
         .in("productOrderNumber", productOrderNumbers);
       if (error) throw error;
     },
@@ -319,7 +319,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                       trackingNumber,
                       quantity,
                       productPrice,
-                      isShipmentComplete,
+                      status,
                       shippingBundleNumber,
                       totalShippingCost,
                     }) => {
@@ -380,7 +380,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                               color="success"
                               variant="flat"
                               onPress={() => updateShipmentComplete([productOrderNumber])}
-                              isDisabled={isShipmentComplete}
+                              isDisabled={status === "shipmentCompleted"}
                             >
                               출고
                             </Button>

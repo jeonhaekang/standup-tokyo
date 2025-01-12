@@ -150,6 +150,7 @@ export type Database = {
           recipientContact: string
           recipientName: string
           shippingBundleNumber: string
+          status: Database["public"]["Enums"]["orderStatus"]
           totalOrderAmount: number
           totalShippingCost: number
           trackingNumber: string | null
@@ -178,6 +179,7 @@ export type Database = {
           recipientContact: string
           recipientName: string
           shippingBundleNumber: string
+          status?: Database["public"]["Enums"]["orderStatus"]
           totalOrderAmount: number
           totalShippingCost: number
           trackingNumber?: string | null
@@ -206,6 +208,7 @@ export type Database = {
           recipientContact?: string
           recipientName?: string
           shippingBundleNumber?: string
+          status?: Database["public"]["Enums"]["orderStatus"]
           totalOrderAmount?: number
           totalShippingCost?: number
           trackingNumber?: string | null
@@ -457,7 +460,12 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      orderStatus:
+        | "orderReceived"
+        | "orderProcessed"
+        | "productArrived"
+        | "packingComplete"
+        | "shipmentCompleted"
     }
     CompositeTypes: {
       [_ in never]: never
