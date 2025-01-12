@@ -7,6 +7,7 @@ import {
   Button,
   Chip,
   Divider,
+  Image,
   Input,
   Selection,
   Spinner,
@@ -82,13 +83,16 @@ export default function OrderCreate() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("orders")
-        .select("*")
+        .select("*, product:naverProducts(...products(*))")
         .order("productOrderNumber", { ascending: false });
       if (error) throw error;
 
       return data;
     },
   });
+
+  console.log(orders);
+
   const { mutate, isLoading } = useMutation({
     mutationFn: async (file: File) => {
       try {
@@ -182,8 +186,25 @@ export default function OrderCreate() {
           </Chip>
         );
 
+      case "productName":
+        return (
+          <div className="flex gap-2 items-center">
+            {item.product && (
+              <Image
+                src={item.product.mainImage as string}
+                alt={cellValue as string}
+                style={{ minHeight: 60, minWidth: 60, width: 60, height: 60 }}
+              />
+            )}
+            <div>
+              <p className="text-gray-500">{item.productNumber}</p>
+              <p className="whitespace-nowrap">{cellValue as string}</p>
+            </div>
+          </div>
+        );
+
       default:
-        return <p className="whitespace-nowrap">{cellValue ?? "-"}</p>;
+        return <p className="whitespace-nowrap">{(cellValue as string) ?? "-"}</p>;
     }
   }, []);
 
@@ -246,6 +267,7 @@ export default function OrderCreate() {
       </div>
 
       <Table
+        isStriped
         aria-label="product-table"
         removeWrapper
         isHeaderSticky
@@ -263,7 +285,6 @@ export default function OrderCreate() {
             { key: "productOrderNumber", label: "상품 주문 번호" },
             { key: "orderDate", label: "주문일" },
             { key: "buyerName", label: "구매자" },
-            { key: "productNumber", label: "상품 번호" },
             { key: "productName", label: "상품명" },
             { key: "optionInfo", label: "옵션" },
             { key: "quantity", label: "수량" },
