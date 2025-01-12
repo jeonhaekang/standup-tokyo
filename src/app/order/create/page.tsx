@@ -266,6 +266,7 @@ export default function OrderCreate() {
             { key: "productNumber", label: "상품 번호" },
             { key: "productName", label: "상품명" },
             { key: "optionInfo", label: "옵션" },
+            { key: "quantity", label: "수량" },
           ]}
         >
           {(column) => (
