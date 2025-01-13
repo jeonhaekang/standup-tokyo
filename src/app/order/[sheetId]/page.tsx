@@ -92,7 +92,11 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
       }
 
       // 사용 가능한 송장 번호 가져오기
-      const { data: trackingNumbers, error } = await supabase.from("trackingNumbers").select("*").eq("used", false);
+      const { data: trackingNumbers, error } = await supabase
+        .from("trackingNumbers")
+        .select("*")
+        .eq("used", false)
+        .order("id");
       if (error) throw error;
 
       let number = 0;
