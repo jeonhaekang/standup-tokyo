@@ -71,7 +71,6 @@ export default function Order() {
           columns={[
             { key: "id", label: "시트 번호" },
             { key: "createdAt", label: "생성일" },
-            { key: "isShipmentComplete", label: "출고 완료" },
           ]}
         >
           {(column) => (
