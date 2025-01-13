@@ -25,8 +25,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
-import { ProductPriceForm } from "./components/productPriceForm";
-import { ShippingPriceForm } from "./components/shippingPriceForm";
 import { UpdateWeightForm } from "./components/updateWeightForm";
 
 type OrderSheetItem = (OrderTable["Row"] & { product: ProductTable["Row"] })[];
@@ -268,7 +266,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
         {isLoading && <Spinner label="now loading..." />}
 
         {Object.entries(groupedData).map(([orderNumber, items], index) => {
-          const { buyerName, weight, localShippingCost, globalShippingCost } = items[0];
+          const { buyerName, weight } = items[0];
 
           const invalidInvoice = items
             .filter(
@@ -305,10 +303,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                       { key: "optionInfo", label: "옵션" },
                       { key: "quantity", label: "수량" },
                       { key: "trackingNumber", label: "송장번호" },
-                      { key: "productPrice", label: "구입 가격" },
                       { key: "totalShippingCost", label: "수령 배송비" },
-                      { key: "isShipmentComplete", label: "출고 상태" },
-                      { key: "shippingBundleNumber", label: "배송묶음" },
                     ]}
                   >
                     {(column) => (
@@ -326,10 +321,8 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                       optionInfo,
                       trackingNumber,
                       quantity,
-                      productPrice,
                       status,
                       shippingBundleNumber,
-                      totalShippingCost,
                     }) => {
                       return (
                         <TableRow key={productOrderNumber}>
@@ -365,24 +358,6 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                           <TableCell>{trackingNumber ?? "-"}</TableCell>
 
                           <TableCell>
-                            <ProductPriceForm
-                              sheetId={sheetId}
-                              productOrderNumber={productOrderNumber}
-                              defaultPrice={productPrice}
-                              placeholderPrice={product.price}
-                            />
-                          </TableCell>
-
-                          <TableCell>
-                            <ShippingPriceForm
-                              sheetId={sheetId}
-                              productOrderNumber={productOrderNumber}
-                              defaultPrice={totalShippingCost}
-                              placeholderPrice={product.price}
-                            />
-                          </TableCell>
-
-                          <TableCell>
                             <Button
                               size="sm"
                               color="success"
@@ -393,8 +368,6 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                               포장
                             </Button>
                           </TableCell>
-
-                          <TableCell>{shippingBundleNumber}</TableCell>
                         </TableRow>
                       );
                     }}
@@ -405,12 +378,9 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
               <CardFooter className="flex flex-col gap-2 items-start">
                 <UpdateWeightForm
                   sheetId={sheetId}
-                  itemsLength={items.length}
                   orderNumber={orderNumber}
                   defaultValues={{
                     weight,
-                    localShippingCost,
-                    globalShippingCost,
                   }}
                 />
 

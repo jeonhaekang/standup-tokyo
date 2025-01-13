@@ -134,9 +134,7 @@ export type Database = {
           customsNumber: string | null
           deliveryAddress: string
           deliveryMessage: string | null
-          globalShippingCost: number
           isShipmentComplete: boolean
-          localShippingCost: number
           optionInfo: string | null
           orderDate: string | null
           orderNumber: string
@@ -145,7 +143,6 @@ export type Database = {
           productName: string
           productNumber: string
           productOrderNumber: string
-          productPrice: number
           quantity: number
           recipientContact: string
           recipientName: string
@@ -163,9 +160,7 @@ export type Database = {
           customsNumber?: string | null
           deliveryAddress: string
           deliveryMessage?: string | null
-          globalShippingCost?: number
           isShipmentComplete?: boolean
-          localShippingCost?: number
           optionInfo?: string | null
           orderDate?: string | null
           orderNumber: string
@@ -174,7 +169,6 @@ export type Database = {
           productName: string
           productNumber: string
           productOrderNumber: string
-          productPrice?: number
           quantity: number
           recipientContact: string
           recipientName: string
@@ -192,9 +186,7 @@ export type Database = {
           customsNumber?: string | null
           deliveryAddress?: string
           deliveryMessage?: string | null
-          globalShippingCost?: number
           isShipmentComplete?: boolean
-          localShippingCost?: number
           optionInfo?: string | null
           orderDate?: string | null
           orderNumber?: string
@@ -203,7 +195,6 @@ export type Database = {
           productName?: string
           productNumber?: string
           productOrderNumber?: string
-          productPrice?: number
           quantity?: number
           recipientContact?: string
           recipientName?: string
