@@ -24,6 +24,7 @@ import dayjs from "dayjs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
+import * as XLSX from "xlsx";
 import { ProductPriceForm } from "./components/productPriceForm";
 import { ShippingPriceForm } from "./components/shippingPriceForm";
 import { UpdateWeightForm } from "./components/updateWeightForm";
@@ -112,139 +113,82 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
             throw new Error("사용 가능한 송장 번호가 부족합니다.");
           }
           trackingNumber = trackingNumbers[number - 1].trackingNumber;
-          tracking.push({ productOrderNumber: group[0].productOrderNumber, trackingNumber });
         }
 
         const referenceNo = `A${dayjs().format("YYMMDD")}${number.toString().padStart(3, "0")}`;
         number++;
 
         // 그룹의 모든 항목에 동일한 TrackingNo와 ReferenceNo 할당
-        return group.map((item) => ({
-          ReferenceNo: referenceNo,
-          TrackingNo: trackingNumber,
-          "Rcvr Kana": item.recipientName,
-          "Rcvr Name": item.recipientName,
-          "Rcvr PostalCode": item.postalCode,
-          "Rcvr Address1": item.deliveryAddress,
-          "Rcvr Address2": "",
-          "Rcvr TelNo": item.recipientContact,
-          "Sender Code": "",
-          "Sender Name1": "",
-          "Sender Name2": "",
-          "Sender PostalCode": "",
-          "Sender Address1": "",
-          "Sender Address2": "",
-          "Sender Address3": "",
-          "Sender  TelNo": "",
-          "Carton Num": "1",
-          "G/W(kg)": item.weight,
-          Remarks: item.customsNumber,
-          Postage: "",
-          Discount: "",
-          Point: "",
-          Comment1: item.deliveryMessage,
-          Comment2: "",
-          Comment3: "",
-          Comment4: "",
-          Comment5: "",
-          Comment6: "",
-          "Item Cd": "",
-          "Item Name": item.product.invoiceTitle,
-          "Item Origin": "JP",
-          "Item Piece": 1,
-          "Item UnitPrice": item.product.invoicePrice,
-          "Item HSCODE": item.product.invoiceCode,
-        }));
+        return group.map((item) => {
+          tracking.push({ productOrderNumber: item.productOrderNumber, trackingNumber });
+
+          return {
+            ReferenceNo: referenceNo,
+            TrackingNo: trackingNumber,
+            "Rcvr Kana": item.recipientName,
+            "Rcvr Name": item.recipientName,
+            "Rcvr PostalCode": item.postalCode,
+            "Rcvr Address1": item.deliveryAddress,
+            "Rcvr Address2": "",
+            "Rcvr TelNo": item.recipientContact,
+            "Sender Code": "",
+            "Sender Name1": "",
+            "Sender Name2": "",
+            "Sender PostalCode": "",
+            "Sender Address1": "",
+            "Sender Address2": "",
+            "Sender Address3": "",
+            "Sender  TelNo": "",
+            "Carton Num": "1",
+            "G/W(kg)": item.weight,
+            Remarks: item.customsNumber,
+            Postage: "",
+            Discount: "",
+            Point: "",
+            Comment1: item.deliveryMessage,
+            Comment2: "",
+            Comment3: "",
+            Comment4: "",
+            Comment5: "",
+            Comment6: "",
+            "Item Cd": "",
+            "Item Name": item.product.invoiceTitle,
+            "Item Origin": "JP",
+            "Item Piece": 1,
+            "Item UnitPrice": item.product.invoicePrice,
+            "Item HSCODE": item.product.invoiceCode,
+          };
+        });
       });
 
       console.log(formattedItems);
 
-      // const formattedItems = items.map((item, index) => {
+      const promises = tracking.map(async ({ productOrderNumber, trackingNumber }) => {
+        const { error } = await supabase
+          .from("orders")
+          .update({ trackingNumber })
+          .eq("productOrderNumber", productOrderNumber);
 
-      //   // 송장 번호가 없는 경우 새 번호 할당
-      //   let trackingNumber = item.trackingNumber;
+        if (error) throw error;
+      });
 
-      //   if (!trackingNumber) {
-      //     if (trackingNumbers[number]?.trackingNumber) {
-      //       trackingNumber = trackingNumbers[number].trackingNumber;
-      //       tracking.push({ productOrderNumber: item.productOrderNumber, trackingNumber });
-      //     } else {
-      //       throw new Error("사용 가능한 송장 번호가 부족합니다.");
-      //     }
-      //   }
+      await Promise.all(promises);
 
-      //   if (item.orderNumber !== items[index + 1]?.orderNumber) {
-      //     number++;
-      //     // previousOrderNumber = item.orderNumber;
-      //   }
+      // 새로 할당된 송장 번호 사용 완료 상태로 갱신
+      const usedTrackingNumbers = tracking.map(({ trackingNumber }) => trackingNumber as string);
 
-      //   return {
-      //     ReferenceNo: `A${dayjs().format("YYMMDD")}${number.toString().padStart(3, "0")}`,
-      //     TrackingNo: trackingNumber,
-      //     "Rcvr Kana": item.recipientName,
-      //     "Rcvr Name": item.recipientName,
-      //     "Rcvr PostalCode": item.postalCode,
-      //     "Rcvr Address1": item.deliveryAddress,
-      //     "Rcvr Address2": "",
-      //     "Rcvr TelNo": item.recipientContact,
-      //     "Sender Code": "",
-      //     "Sender Name1": "",
-      //     "Sender Name2": "",
-      //     "Sender PostalCode": "",
-      //     "Sender Address1": "",
-      //     "Sender Address2": "",
-      //     "Sender Address3": "",
-      //     "Sender  TelNo": "",
-      //     "Carton Num": "1",
-      //     "G/W(kg)": item.weight,
-      //     Remarks: item.customsNumber,
-      //     Postage: "",
-      //     Discount: "",
-      //     Point: "",
-      //     Comment1: item.deliveryMessage,
-      //     Comment2: "",
-      //     Comment3: "",
-      //     Comment4: "",
-      //     Comment5: "",
-      //     Comment6: "",
-      //     "Item Cd": "",
-      //     "Item Name": item.product.invoiceTitle,
-      //     "Item Origin": "JP",
-      //     "Item Piece": 1,
-      //     "Item UnitPrice": item.product.invoicePrice,
-      //     "Item HSCODE": item.product.invoiceCode,
-      //   };
-      // });
+      const { error: updateTrackingNumberError } = await supabase
+        .from("trackingNumbers")
+        .update({ used: true })
+        .in("trackingNumber", usedTrackingNumbers);
+      if (updateTrackingNumberError) throw updateTrackingNumberError;
 
-      console.log(formattedItems);
+      // 엑셀 파일 생성
+      const worksheet = XLSX.utils.json_to_sheet(formattedItems);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "주문 데이터");
 
-      // 송장 번호 할당된 항목 업데이트
-      // const promises = tracking.map(async ({ productOrderNumber, trackingNumber }) => {
-      //   const { error } = await supabase
-      //     .from("orders")
-      //     .update({ trackingNumber })
-      //     .eq("productOrderNumber", productOrderNumber);
-
-      //   if (error) throw error;
-      // });
-
-      // await Promise.all(promises);
-
-      // // 새로 할당된 송장 번호 사용 완료 상태로 갱신
-      // const usedTrackingNumbers = tracking.map(({ trackingNumber }) => trackingNumber as string);
-
-      // const { error: updateTrackingNumberError } = await supabase
-      //   .from("trackingNumbers")
-      //   .update({ used: true })
-      //   .in("trackingNumber", usedTrackingNumbers);
-      // if (updateTrackingNumberError) throw updateTrackingNumberError;
-
-      // // 엑셀 파일 생성
-      // const worksheet = XLSX.utils.json_to_sheet(formattedItems);
-      // const workbook = XLSX.utils.book_new();
-      // XLSX.utils.book_append_sheet(workbook, worksheet, "주문 데이터");
-
-      // XLSX.writeFile(workbook, `라온_${dayjs().format("YYYY_MM_DD")}.xlsx`);
+      XLSX.writeFile(workbook, `라온_${dayjs().format("YYYY_MM_DD")}.xlsx`);
     },
     onError: (error) => {
       const _error = error as Error;
