@@ -314,16 +314,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                   </TableHeader>
 
                   <TableBody items={items}>
-                    {({
-                      productOrderNumber,
-                      productName,
-                      product,
-                      optionInfo,
-                      trackingNumber,
-                      quantity,
-                      status,
-                      shippingBundleNumber,
-                    }) => {
+                    {({ productOrderNumber, productName, product, optionInfo, trackingNumber, quantity, status }) => {
                       return (
                         <TableRow key={productOrderNumber}>
                           <TableCell>{productOrderNumber}</TableCell>
