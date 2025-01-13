@@ -108,7 +108,6 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
           if (trackingNumbers[number]?.trackingNumber) {
             trackingNumber = trackingNumbers[number].trackingNumber;
             tracking.push({ productOrderNumber: item.productOrderNumber, trackingNumber });
-            number++;
           } else {
             throw new Error("사용 가능한 송장 번호가 부족합니다.");
           }
