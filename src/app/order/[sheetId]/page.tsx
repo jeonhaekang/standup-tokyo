@@ -218,8 +218,11 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
     onSuccess: () => router.replace("/order"),
   });
 
-  const getIsShipmentCompleteAll = (items: OrderSheetItem) => {
-    return items.filter(({ isShipmentComplete }) => !isShipmentComplete).length > 0;
+  const getIsShipmentCompleteAll = (_items: OrderSheetItem) => {
+    return (
+      _items.filter(({ status }) => status === "shipmentCompleted" || status === "packingComplete").length !==
+      items.length
+    );
   };
 
   return (
@@ -270,7 +273,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
             .map(({ productName }) => productName);
 
           return (
-            <Card key={orderNumber} className={clsx({ "border border-red-300": getIsShipmentCompleteAll(items) })}>
+            <Card key={orderNumber}>
               <CardHeader className="flex flex-col items-start">
                 <p className="text-blue-600">#{index + 1}</p>
                 <p>주문 번호 : {orderNumber}</p>
