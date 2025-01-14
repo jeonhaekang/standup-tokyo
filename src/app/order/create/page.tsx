@@ -144,6 +144,7 @@ export default function OrderCreate() {
     const summary: Record<
       string,
       {
+        image: string | null;
         name: string;
         option: string | null;
         quantity: number;
@@ -152,10 +153,12 @@ export default function OrderCreate() {
 
     orders.forEach((item) => {
       const key = `${item.productName} / ${item.optionInfo}`;
+
       if (summary[key]) {
         summary[key].quantity += item.quantity;
       } else {
         summary[key] = {
+          image: item.product.mainImage,
           name: item.productName,
           option: item.optionInfo,
           quantity: item.quantity,
@@ -325,7 +328,7 @@ export default function OrderCreate() {
               <Image
                 src={item.product.mainImage as string}
                 alt={cellValue as string}
-                className="min-h-[60px] min-w-[60px] h-[60px] w-[60px] object-cover"
+                className="min-h-[52px] min-w-[52px] h-[52px] w-[52px] object-cover"
               />
             )}
             <div>
@@ -566,7 +569,7 @@ export default function OrderCreate() {
                   <TableHeader
                     columns={[
                       { key: "name", label: "상품명" },
-                      { key: "name", label: "옵션" },
+                      { key: "option", label: "옵션" },
                       { key: "quantity", label: "수량" },
                     ]}
                   >
@@ -574,9 +577,19 @@ export default function OrderCreate() {
                   </TableHeader>
 
                   <TableBody items={sales}>
-                    {({ name, option, quantity }) => (
+                    {({ image, name, option, quantity }) => (
                       <TableRow key={name}>
-                        <TableCell>{name}</TableCell>
+                        <TableCell className="flex gap-2 items-center">
+                          {image && (
+                            <Image
+                              src={image}
+                              alt={name}
+                              className="min-h-[40px] min-w-[40px] h-[40px] w-[40px] object-cover"
+                            />
+                          )}
+
+                          {name}
+                        </TableCell>
                         <TableCell>{option ?? "-"}</TableCell>
                         <TableCell>{quantity}</TableCell>
                       </TableRow>
