@@ -65,6 +65,17 @@ const status = [
   { label: "출고 완료", key: "shipmentCompleted" },
 ] as const;
 
+const columns = [
+  { key: "status", label: "상태" },
+  { key: "orderNumber", label: "주문 번호" },
+  { key: "productOrderNumber", label: "상품 주문 번호" },
+  { key: "orderDate", label: "주문일" },
+  { key: "buyerName", label: "구매자" },
+  { key: "productName", label: "상품명" },
+  { key: "optionInfo", label: "옵션" },
+  { key: "quantity", label: "수량" },
+];
+
 const excelToData = async (file: File) => {
   const json = await excelToJson(file);
 
@@ -92,12 +103,14 @@ export default function OrderCreate() {
   const [option, setOption] = useImmutableState<{
     date: { start: string; end: string };
     status: Partial<SupabaseEnums["orderStatus"]>[];
+    columns: string[];
   }>({
     date: {
       start: dayjs().subtract(7, "day").format("YYYY-MM-DD"),
       end: dayjs().format("YYYY-MM-DD"),
     },
     status: ["orderReceived", "orderProcessed", "productArrived", "packingComplete"],
+    columns: ["status", "orderDate", "buyerName", "productName", "optionInfo", "quantity"],
   });
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
   const [notConnectedProducts, setNotConnectedProducts] = useState<string[]>([]);
@@ -106,10 +119,8 @@ export default function OrderCreate() {
   const naverUploadForm = useForm<{ file: FileList }>();
 
   const { data: orders = [], isLoading: isOrderLoading } = useQuery({
-    queryKey: ["orders", option],
+    queryKey: ["orders", option.date, option.status],
     queryFn: async () => {
-      console.log(option);
-
       const { data, error } = await supabase
         .from("orders")
         .select("*, product:naverProducts(...products(*))")
@@ -386,7 +397,7 @@ export default function OrderCreate() {
 
       <Divider />
 
-      <div className="flex gap-4">
+      <div className="flex gap-8">
         <div className="flex flex-col gap-2">
           <DateRangePicker
             className="max-w-xs"
@@ -417,6 +428,19 @@ export default function OrderCreate() {
           onChange={(value) => setOption({ status: value as SupabaseEnums["orderStatus"][] })}
         >
           {status.map(({ label, key }) => (
+            <Checkbox key={key} value={key}>
+              {label}
+            </Checkbox>
+          ))}
+        </CheckboxGroup>
+
+        <CheckboxGroup
+          label="열"
+          orientation="horizontal"
+          defaultValue={option.columns}
+          onChange={(value) => setOption({ columns: value })}
+        >
+          {columns.map(({ label, key }) => (
             <Checkbox key={key} value={key}>
               {label}
             </Checkbox>
@@ -458,18 +482,7 @@ export default function OrderCreate() {
           base: "max-h-[calc(100vh-404px)] overflow-x-scroll",
         }}
       >
-        <TableHeader
-          columns={[
-            { key: "status", label: "상태" },
-            { key: "orderNumber", label: "주문 번호" },
-            { key: "productOrderNumber", label: "상품 주문 번호" },
-            { key: "orderDate", label: "주문일" },
-            { key: "buyerName", label: "구매자" },
-            { key: "productName", label: "상품명" },
-            { key: "optionInfo", label: "옵션" },
-            { key: "quantity", label: "수량" },
-          ]}
-        >
+        <TableHeader columns={columns.filter((column) => option.columns.includes(column.key))}>
           {(column) => (
             <TableColumn key={column.key} className=" overflow">
               {column.label}
