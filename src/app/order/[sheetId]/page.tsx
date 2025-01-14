@@ -44,9 +44,9 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("orderSheetItems")
-        .select("...orders(*, product:naverProducts(...products(*)))")
+        .select("index, ...orders(*, product:naverProducts(...products(*)))")
         .eq("sheetId", Number(sheetId))
-        .order("index", { ascending: false })
+        .order("index")
         .returns<OrderSheetItem>();
 
       if (error) throw error;
