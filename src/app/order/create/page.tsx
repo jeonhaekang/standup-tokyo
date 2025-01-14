@@ -141,18 +141,29 @@ export default function OrderCreate() {
   });
 
   const sales = useMemo(() => {
-    const summary: Record<string, number> = {};
+    const summary: Record<
+      string,
+      {
+        name: string;
+        option: string | null;
+        quantity: number;
+      }
+    > = {};
 
     orders.forEach((item) => {
       const key = `${item.productName} / ${item.optionInfo}`;
       if (summary[key]) {
-        summary[key] += item.quantity;
+        summary[key].quantity += item.quantity;
       } else {
-        summary[key] = item.quantity;
+        summary[key] = {
+          name: item.productName,
+          option: item.optionInfo,
+          quantity: item.quantity,
+        };
       }
     });
 
-    return summary;
+    return Object.values(summary);
   }, [orders]);
 
   console.log(sales);
@@ -494,7 +505,7 @@ export default function OrderCreate() {
         </Dropdown>
 
         <Button size="sm" onPress={onOpen}>
-          판매량 보기
+          주문량 보기
         </Button>
       </div>
 
@@ -542,7 +553,7 @@ export default function OrderCreate() {
           {() => (
             <>
               <ModalBody>
-                <p className="text-lg font-bold">총 판매량</p>
+                <p className="text-lg font-bold">총 주문량</p>
 
                 <Table
                   removeWrapper
@@ -555,16 +566,18 @@ export default function OrderCreate() {
                   <TableHeader
                     columns={[
                       { key: "name", label: "상품명" },
+                      { key: "name", label: "옵션" },
                       { key: "quantity", label: "수량" },
                     ]}
                   >
                     {(column) => <TableColumn key={column.key}>{column.label}</TableColumn>}
                   </TableHeader>
 
-                  <TableBody items={Object.entries(sales)}>
-                    {([name, quantity]) => (
+                  <TableBody items={sales}>
+                    {({ name, option, quantity }) => (
                       <TableRow key={name}>
                         <TableCell>{name}</TableCell>
+                        <TableCell>{option ?? "-"}</TableCell>
                         <TableCell>{quantity}</TableCell>
                       </TableRow>
                     )}
