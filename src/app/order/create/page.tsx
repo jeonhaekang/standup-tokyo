@@ -18,6 +18,9 @@ import {
   DropdownTrigger,
   Image,
   Input,
+  Modal,
+  ModalBody,
+  ModalContent,
   Selection,
   Spinner,
   Table,
@@ -26,6 +29,7 @@ import {
   TableColumn,
   TableHeader,
   TableRow,
+  useDisclosure,
 } from "@nextui-org/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
@@ -112,6 +116,7 @@ export default function OrderCreate() {
     status: ["orderReceived", "orderProcessed", "productArrived", "packingComplete"],
     columns: ["status", "orderDate", "buyerName", "productName", "optionInfo", "quantity"],
   });
+  const { isOpen, onOpen, onOpenChange } = useDisclosure();
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
   const [notConnectedProducts, setNotConnectedProducts] = useState<string[]>([]);
 
@@ -134,6 +139,23 @@ export default function OrderCreate() {
       return data;
     },
   });
+
+  const sales = useMemo(() => {
+    const summary: Record<string, number> = {};
+
+    orders.forEach((item) => {
+      const key = `${item.productName} / ${item.optionInfo}`;
+      if (summary[key]) {
+        summary[key] += item.quantity;
+      } else {
+        summary[key] = item.quantity;
+      }
+    });
+
+    return summary;
+  }, [orders]);
+
+  console.log(sales);
 
   const { mutate, isLoading } = useMutation({
     mutationFn: async (file: File) => {
@@ -424,6 +446,7 @@ export default function OrderCreate() {
         <CheckboxGroup
           label="상태"
           orientation="horizontal"
+          classNames={{ label: "text-sm text-black" }}
           defaultValue={option.status}
           onChange={(value) => setOption({ status: value as SupabaseEnums["orderStatus"][] })}
         >
@@ -437,6 +460,7 @@ export default function OrderCreate() {
         <CheckboxGroup
           label="열"
           orientation="horizontal"
+          classNames={{ label: "text-sm text-black" }}
           defaultValue={option.columns}
           onChange={(value) => setOption({ columns: value })}
         >
@@ -468,6 +492,10 @@ export default function OrderCreate() {
             ))}
           </DropdownMenu>
         </Dropdown>
+
+        <Button size="sm" onPress={onOpen}>
+          판매량 보기
+        </Button>
       </div>
 
       <Table
@@ -484,7 +512,7 @@ export default function OrderCreate() {
       >
         <TableHeader columns={columns.filter((column) => option.columns.includes(column.key))}>
           {(column) => (
-            <TableColumn key={column.key} className=" overflow">
+            <TableColumn key={column.key} className="overflow">
               {column.label}
             </TableColumn>
           )}
@@ -508,6 +536,45 @@ export default function OrderCreate() {
           )}
         </TableBody>
       </Table>
+
+      <Modal size="3xl" isOpen={isOpen} onOpenChange={onOpenChange}>
+        <ModalContent>
+          {() => (
+            <>
+              <ModalBody>
+                <p className="text-lg font-bold">총 판매량</p>
+
+                <Table
+                  removeWrapper
+                  isHeaderSticky
+                  aria-label="product-sales-table"
+                  classNames={{
+                    base: "max-h-[500px] overflow-x-scroll",
+                  }}
+                >
+                  <TableHeader
+                    columns={[
+                      { key: "name", label: "상품명" },
+                      { key: "quantity", label: "수량" },
+                    ]}
+                  >
+                    {(column) => <TableColumn key={column.key}>{column.label}</TableColumn>}
+                  </TableHeader>
+
+                  <TableBody items={Object.entries(sales)}>
+                    {([name, quantity]) => (
+                      <TableRow key={name}>
+                        <TableCell>{name}</TableCell>
+                        <TableCell>{quantity}</TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </ModalBody>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
     </Wrapper>
   );
 }
