@@ -127,7 +127,7 @@ export default function OrderCreate() {
         .gte("orderDate", option.date.start)
         .lte("orderDate", option.date.end)
         .in("status", option.status)
-        .order("productOrderNumber", { ascending: false });
+        .order("createdAt", { ascending: false });
 
       if (error) throw error;
 
@@ -479,7 +479,7 @@ export default function OrderCreate() {
         selectedKeys={selectedKeys}
         onSelectionChange={setSelectedKeys}
         classNames={{
-          base: "max-h-[calc(100vh-404px)] overflow-x-scroll",
+          base: "max-h-[calc(100vh-202px)] overflow-x-scroll",
         }}
       >
         <TableHeader columns={columns.filter((column) => option.columns.includes(column.key))}>

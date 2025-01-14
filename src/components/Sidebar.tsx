@@ -9,7 +9,7 @@ const PAGES = [
   { label: "기본 정보", href: "/default-info" },
   { label: "상품 관리", href: "/product" },
   { label: "주문 시트", href: "/order" },
-  { label: "주문 시트 생성", href: "/order/create" },
+  { label: "주문 관리", href: "/order/create" },
 ] as const;
 
 export const Sidebar = () => {
