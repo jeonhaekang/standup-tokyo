@@ -18,8 +18,6 @@ export const FileUploadButton = ({
         size="sm"
         {...buttonProps}
         onPress={() => {
-          console.log(inputRef.current);
-
           inputRef.current?.click();
         }}
       >

@@ -159,8 +159,6 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
         });
       });
 
-      console.log(formattedItems);
-
       const promises = tracking.map(async ({ productOrderNumber, trackingNumber }) => {
         const { error } = await supabase
           .from("orders")

@@ -24,8 +24,6 @@ export const ThumbnailForm = () => {
   const _subImages = subImages ? subImages.split("\n") : [];
   const [images, setImages] = useState(_subImages.length > 0 ? [mainImage, ..._subImages] : [mainImage]);
 
-  console.log(subImages, _subImages, images);
-
   // 이미지 삭제 함수
   const handleDelete = (url: string) => {
     const newImages = images.filter((image) => image !== url);

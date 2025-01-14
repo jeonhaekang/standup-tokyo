@@ -170,8 +170,6 @@ export default function OrderCreate() {
     return Object.values(summary);
   }, [orders]);
 
-  console.log(sales);
-
   const { mutate, isLoading } = useMutation({
     mutationFn: async (file: File) => {
       try {
