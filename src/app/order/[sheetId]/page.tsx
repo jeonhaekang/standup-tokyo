@@ -46,7 +46,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
         .from("orderSheetItems")
         .select("...orders(*, product:naverProducts(...products(*)))")
         .eq("sheetId", Number(sheetId))
-        .order("id", { ascending: false })
+        .order("index", { ascending: false })
         .returns<OrderSheetItem>();
 
       if (error) throw error;

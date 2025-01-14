@@ -238,7 +238,7 @@ export default function OrderCreate() {
 
       const { error: sheetItemError } = await supabase
         .from("orderSheetItems")
-        .insert(selectedOrder.map((order) => ({ sheetId: sheet.id, itemId: order.productOrderNumber })));
+        .insert(selectedOrder.map((order, index) => ({ sheetId: sheet.id, itemId: order.productOrderNumber, index })));
       if (sheetItemError) throw sheetItemError;
     },
     onSuccess: () => {

@@ -216,18 +216,21 @@ export type Database = {
         Row: {
           createdAt: string
           id: number
+          index: number | null
           itemId: string
           sheetId: number
         }
         Insert: {
           createdAt?: string
           id?: number
+          index?: number | null
           itemId: string
           sheetId: number
         }
         Update: {
           createdAt?: string
           id?: number
+          index?: number | null
           itemId?: string
           sheetId?: number
         }
