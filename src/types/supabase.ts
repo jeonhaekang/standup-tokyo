@@ -134,7 +134,6 @@ export type Database = {
           customsNumber: string | null
           deliveryAddress: string
           deliveryMessage: string | null
-          isShipmentComplete: boolean
           optionInfo: string | null
           orderDate: string | null
           orderNumber: string
@@ -160,7 +159,6 @@ export type Database = {
           customsNumber?: string | null
           deliveryAddress: string
           deliveryMessage?: string | null
-          isShipmentComplete?: boolean
           optionInfo?: string | null
           orderDate?: string | null
           orderNumber: string
@@ -186,7 +184,6 @@ export type Database = {
           customsNumber?: string | null
           deliveryAddress?: string
           deliveryMessage?: string | null
-          isShipmentComplete?: boolean
           optionInfo?: string | null
           orderDate?: string | null
           orderNumber?: string
@@ -457,6 +454,7 @@ export type Database = {
         | "productArrived"
         | "packingComplete"
         | "shipmentCompleted"
+        | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never

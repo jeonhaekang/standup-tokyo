@@ -62,6 +62,7 @@ const naverExcelData = {
 } as const;
 
 const status = [
+  { label: "주문 취소", key: "cancelled" },
   { label: "주문 접수", key: "orderReceived" },
   { label: "발주 완료", key: "orderProcessed" },
   { label: "상품 도착", key: "productArrived" },
@@ -340,6 +341,13 @@ export default function OrderCreate() {
 
       case "status":
         switch (item.status) {
+          case "cancelled":
+            return (
+              <Chip variant="flat" color="danger">
+                주문 취소
+              </Chip>
+            );
+
           case "orderProcessed":
             return (
               <Chip variant="flat" color="default">
@@ -370,7 +378,7 @@ export default function OrderCreate() {
 
           default:
             return (
-              <Chip variant="flat" color="danger">
+              <Chip variant="flat" color="warning">
                 주문 접수
               </Chip>
             );
