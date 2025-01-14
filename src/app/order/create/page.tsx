@@ -2,10 +2,13 @@
 
 import { Wrapper } from "@/components/Wrapper";
 import { supabase } from "@/configs/supabase";
+import { useImmutableState } from "@/hooks/useImmutableState";
 import { NaverOrderSheet, OrderTable, SupabaseEnums } from "@/types/common";
+import { parseDate } from "@internationalized/date";
 import {
   Button,
   Chip,
+  DateRangePicker,
   Divider,
   Dropdown,
   DropdownItem,
@@ -23,6 +26,7 @@ import {
   TableRow,
 } from "@nextui-org/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import dayjs from "dayjs";
 import { Key, useCallback, useMemo, useState } from "react";
 import { NonUndefined, useForm } from "react-hook-form";
 import { BiConfused } from "react-icons/bi";
@@ -75,20 +79,28 @@ const excelToData = async (file: File) => {
 };
 
 export default function OrderCreate() {
+  const [option, setOption] = useImmutableState({
+    date: {
+      start: dayjs().subtract(7, "day").format("YYYY-MM-DD"),
+      end: dayjs().format("YYYY-MM-DD"),
+    },
+  });
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
-
   const [notConnectedProducts, setNotConnectedProducts] = useState<string[]>([]);
 
   const queryClient = useQueryClient();
   const naverUploadForm = useForm<{ file: FileList }>();
 
   const { data: orders = [], isLoading: isOrderLoading } = useQuery({
-    queryKey: ["orders"],
+    queryKey: ["orders", option],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("orders")
         .select("*, product:naverProducts(...products(*))")
+        .gte("orderDate", option.date.start)
+        .lte("orderDate", option.date.end)
         .order("productOrderNumber", { ascending: false });
+
       if (error) throw error;
 
       return data;
@@ -194,6 +206,41 @@ export default function OrderCreate() {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
   });
+
+  const handleDateChange = useCallback(
+    (type: string) => {
+      const today = dayjs();
+      let start, end;
+
+      switch (type) {
+        case "오늘":
+          start = today.format("YYYY-MM-DD");
+          end = today.format("YYYY-MM-DD");
+          break;
+        case "어제":
+          start = today.subtract(1, "day").format("YYYY-MM-DD");
+          end = today.subtract(1, "day").format("YYYY-MM-DD");
+          break;
+        case "일주일":
+          start = today.subtract(7, "day").format("YYYY-MM-DD");
+          end = today.format("YYYY-MM-DD");
+          break;
+        case "저번달":
+          start = today.subtract(1, "month").startOf("month").format("YYYY-MM-DD");
+          end = today.subtract(1, "month").endOf("month").format("YYYY-MM-DD");
+          break;
+        case "이번달":
+          start = today.startOf("month").format("YYYY-MM-DD");
+          end = today.format("YYYY-MM-DD");
+          break;
+        default:
+          return;
+      }
+
+      setOption({ date: { start, end } });
+    },
+    [setOption]
+  );
 
   const renderCell = useCallback((item: NonUndefined<typeof orders>[number], columnKey: Key) => {
     const cellValue = item[columnKey as keyof typeof item];
@@ -322,6 +369,29 @@ export default function OrderCreate() {
 
       <Divider />
 
+      <div className="flex flex-col gap-2">
+        <DateRangePicker
+          className="max-w-xs"
+          label="날짜"
+          labelPlacement="outside"
+          value={{ start: parseDate(option.date.start), end: parseDate(option.date.end) }}
+          onChange={(date) => {
+            if (date) {
+              const { start, end } = date;
+              setOption({ date: { start: start.toString(), end: end.toString() } });
+            }
+          }}
+        />
+
+        <div className="flex gap-2">
+          {["오늘", "어제", "일주일", "저번달", "이번달"].map((value) => (
+            <Button key={value} size="sm" variant="flat" onPress={() => handleDateChange(value)}>
+              {value}
+            </Button>
+          ))}
+        </div>
+      </div>
+
       <div className="flex gap-2">
         <Button size="sm" color="primary" onPress={handleCreateSheet}>
           주문 시트 생성
@@ -359,7 +429,7 @@ export default function OrderCreate() {
         selectedKeys={selectedKeys}
         onSelectionChange={setSelectedKeys}
         classNames={{
-          base: "max-h-[calc(100vh-285px)] overflow-x-scroll",
+          base: "max-h-[calc(100vh-404px)] overflow-x-scroll",
         }}
       >
         <TableHeader
