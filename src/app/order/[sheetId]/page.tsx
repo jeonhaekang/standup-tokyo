@@ -2,7 +2,7 @@
 
 import { Wrapper } from "@/components/Wrapper";
 import { supabase } from "@/configs/supabase";
-import { OrderTable, ProductTable } from "@/types/common";
+import { OrderTable, ProductTable, SupabaseEnums } from "@/types/common";
 import {
   Button,
   Card,
@@ -194,12 +194,15 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
     },
   });
 
-  const { mutate: updateShipmentComplete } = useMutation({
-    mutationFn: async (productOrderNumbers: string[]) => {
-      const { error } = await supabase
-        .from("orders")
-        .update({ status: "packingComplete" })
-        .in("productOrderNumber", productOrderNumbers);
+  const { mutate: updateStatusMutate } = useMutation({
+    mutationFn: async ({
+      productOrderNumbers,
+      status,
+    }: {
+      productOrderNumbers: string[];
+      status: SupabaseEnums["orderStatus"];
+    }) => {
+      const { error } = await supabase.from("orders").update({ status }).in("productOrderNumber", productOrderNumbers);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -239,9 +242,14 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
           size="sm"
           color="success"
           variant="flat"
-          onPress={() => updateShipmentComplete(items.map((item) => item.productOrderNumber))}
+          onPress={() =>
+            updateStatusMutate({
+              productOrderNumbers: items.map((item) => item.productOrderNumber),
+              status: "shipmentCompleted",
+            })
+          }
         >
-          전 주문건 포장 처리
+          전 주문건 출고 처리
         </Button>
 
         <Button
@@ -353,7 +361,12 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                               size="sm"
                               color="success"
                               variant="flat"
-                              onPress={() => updateShipmentComplete([productOrderNumber])}
+                              onPress={() =>
+                                updateStatusMutate({
+                                  productOrderNumbers: [productOrderNumber],
+                                  status: "packingComplete",
+                                })
+                              }
                               isDisabled={status === "shipmentCompleted" || status === "packingComplete"}
                             >
                               포장
