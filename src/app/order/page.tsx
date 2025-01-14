@@ -33,10 +33,10 @@ export default function Order() {
       case "createdAt":
         return <p>{dayjs(item.createdAt).format("YYYY-MM-DD. HH:mm")}</p>;
 
-      case "isShipmentComplete":
+      case "status":
         return (
           <p>
-            {item.items.filter(({ isShipmentComplete }) => !isShipmentComplete).length > 0 ? (
+            {item.items.filter(({ status }) => status !== "shipmentCompleted").length > 0 ? (
               <Chip size="sm" color="danger" variant="flat">
                 미출고
               </Chip>
@@ -71,6 +71,7 @@ export default function Order() {
           columns={[
             { key: "id", label: "시트 번호" },
             { key: "createdAt", label: "생성일" },
+            { key: "status", label: "상태" },
           ]}
         >
           {(column) => (
