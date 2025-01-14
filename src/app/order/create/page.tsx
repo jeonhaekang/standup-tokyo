@@ -7,6 +7,8 @@ import { NaverOrderSheet, OrderTable, SupabaseEnums } from "@/types/common";
 import { parseDate } from "@internationalized/date";
 import {
   Button,
+  Checkbox,
+  CheckboxGroup,
   Chip,
   DateRangePicker,
   Divider,
@@ -55,6 +57,14 @@ const naverExcelData = {
   배송메세지: "deliveryMessage",
 } as const;
 
+const status = [
+  { label: "주문 접수", key: "orderReceived" },
+  { label: "발주 완료", key: "orderProcessed" },
+  { label: "상품 도착", key: "productArrived" },
+  { label: "포장 완료", key: "packingComplete" },
+  { label: "출고 완료", key: "shipmentCompleted" },
+] as const;
+
 const excelToData = async (file: File) => {
   const json = await excelToJson(file);
 
@@ -79,11 +89,15 @@ const excelToData = async (file: File) => {
 };
 
 export default function OrderCreate() {
-  const [option, setOption] = useImmutableState({
+  const [option, setOption] = useImmutableState<{
+    date: { start: string; end: string };
+    status: Partial<SupabaseEnums["orderStatus"]>[];
+  }>({
     date: {
       start: dayjs().subtract(7, "day").format("YYYY-MM-DD"),
       end: dayjs().format("YYYY-MM-DD"),
     },
+    status: ["orderReceived", "orderProcessed", "productArrived", "packingComplete"],
   });
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
   const [notConnectedProducts, setNotConnectedProducts] = useState<string[]>([]);
@@ -94,11 +108,14 @@ export default function OrderCreate() {
   const { data: orders = [], isLoading: isOrderLoading } = useQuery({
     queryKey: ["orders", option],
     queryFn: async () => {
+      console.log(option);
+
       const { data, error } = await supabase
         .from("orders")
         .select("*, product:naverProducts(...products(*))")
         .gte("orderDate", option.date.start)
         .lte("orderDate", option.date.end)
+        .in("status", option.status)
         .order("productOrderNumber", { ascending: false });
 
       if (error) throw error;
@@ -369,27 +386,42 @@ export default function OrderCreate() {
 
       <Divider />
 
-      <div className="flex flex-col gap-2">
-        <DateRangePicker
-          className="max-w-xs"
-          label="날짜"
-          labelPlacement="outside"
-          value={{ start: parseDate(option.date.start), end: parseDate(option.date.end) }}
-          onChange={(date) => {
-            if (date) {
-              const { start, end } = date;
-              setOption({ date: { start: start.toString(), end: end.toString() } });
-            }
-          }}
-        />
+      <div className="flex gap-4">
+        <div className="flex flex-col gap-2">
+          <DateRangePicker
+            className="max-w-xs"
+            label="날짜"
+            labelPlacement="outside"
+            value={{ start: parseDate(option.date.start), end: parseDate(option.date.end) }}
+            onChange={(date) => {
+              if (date) {
+                const { start, end } = date;
+                setOption({ date: { start: start.toString(), end: end.toString() } });
+              }
+            }}
+          />
 
-        <div className="flex gap-2">
-          {["오늘", "어제", "일주일", "저번달", "이번달"].map((value) => (
-            <Button key={value} size="sm" variant="flat" onPress={() => handleDateChange(value)}>
-              {value}
-            </Button>
-          ))}
+          <div className="flex gap-2">
+            {["오늘", "어제", "일주일", "저번달", "이번달"].map((value) => (
+              <Button key={value} size="sm" variant="flat" onPress={() => handleDateChange(value)}>
+                {value}
+              </Button>
+            ))}
+          </div>
         </div>
+
+        <CheckboxGroup
+          label="상태"
+          orientation="horizontal"
+          defaultValue={option.status}
+          onChange={(value) => setOption({ status: value as SupabaseEnums["orderStatus"][] })}
+        >
+          {status.map(({ label, key }) => (
+            <Checkbox key={key} value={key}>
+              {label}
+            </Checkbox>
+          ))}
+        </CheckboxGroup>
       </div>
 
       <div className="flex gap-2">
@@ -405,13 +437,7 @@ export default function OrderCreate() {
           </DropdownTrigger>
 
           <DropdownMenu>
-            {[
-              { label: "주문 접수", key: "orderReceived" },
-              { label: "발주 완료", key: "orderProcessed" },
-              { label: "상품 도착", key: "productArrived" },
-              { label: "포장 완료", key: "packingComplete" },
-              { label: "출고 완료", key: "shipmentCompleted" },
-            ].map(({ key, label }) => (
+            {status.map(({ key, label }) => (
               <DropdownItem key={key} onPress={() => updateStatusMutate(key as SupabaseEnums["orderStatus"])}>
                 {label}
               </DropdownItem>
