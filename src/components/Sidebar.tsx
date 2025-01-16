@@ -18,7 +18,7 @@ export const Sidebar = () => {
   if (pathname === "/login") return null;
 
   return (
-    <div className="flex justify-between items-center border-b-1 p-4">
+    <div className="sticky top-0 z-[9999] bg-white flex justify-between items-center border-b-1 p-4">
       <h1 className="font-bold">STANDUP TOKYO</h1>
 
       <div className="flex gap-4 text-sm">
