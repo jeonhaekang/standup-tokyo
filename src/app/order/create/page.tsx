@@ -233,18 +233,6 @@ export default function OrderCreate() {
 
   const { mutate: createSheetMutate } = useMutation({
     mutationFn: async () => {
-      const invalidOrders = selectedOrder.filter((order) => {
-        return orders.find(
-          (_order) =>
-            _order.orderNumber === order.orderNumber &&
-            (_order.status === "orderProcessed" || _order.status === "orderReceived")
-        );
-      });
-
-      if (invalidOrders.length > 0) {
-        throw new Error("미도착 상태의 상품이 남아있는 주문건이 존재합니다.");
-      }
-
       const { data: sheet, error: sheetError } = await supabase.from("orderSheets").insert({}).select("*").single();
       if (sheetError) throw sheetError;
 
