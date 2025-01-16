@@ -312,17 +312,6 @@ export default function OrderCreate() {
     const cellValue = item[columnKey as keyof typeof item];
 
     switch (columnKey) {
-      case "isShipmentComplete":
-        return cellValue ? (
-          <Chip size="sm" color="success" variant="flat">
-            완료
-          </Chip>
-        ) : (
-          <Chip size="sm" color="warning" variant="flat">
-            대기
-          </Chip>
-        );
-
       case "productName":
         return (
           <div className="flex gap-2 items-center">
@@ -344,28 +333,28 @@ export default function OrderCreate() {
         switch (item.status) {
           case "cancelled":
             return (
-              <Chip variant="flat" color="danger">
+              <Chip size="sm" variant="flat" color="danger">
                 주문 취소
               </Chip>
             );
 
           case "orderProcessed":
             return (
-              <Chip variant="flat" color="default">
+              <Chip size="sm" variant="flat" color="default">
                 발주 완료
               </Chip>
             );
 
           case "productArrived":
             return (
-              <Chip variant="flat" color="primary">
+              <Chip size="sm" variant="flat" color="primary">
                 상품 도착
               </Chip>
             );
 
           case "packingComplete":
             return (
-              <Chip variant="flat" color="secondary">
+              <Chip size="sm" variant="flat" color="secondary">
                 포장 완료
               </Chip>
             );
@@ -442,7 +431,7 @@ export default function OrderCreate() {
 
       <Divider />
 
-      <div className="flex gap-8">
+      <div className="flex flex-col gap-4 sm:flex-row">
         <div className="flex flex-col gap-2">
           <DateRangePicker
             className="max-w-xs"
@@ -468,6 +457,7 @@ export default function OrderCreate() {
 
         <CheckboxGroup
           label="상태"
+          size="sm"
           orientation="horizontal"
           classNames={{ label: "text-sm text-black" }}
           defaultValue={option.status}
@@ -482,6 +472,7 @@ export default function OrderCreate() {
 
         <CheckboxGroup
           label="열"
+          size="sm"
           orientation="horizontal"
           classNames={{ label: "text-sm text-black" }}
           defaultValue={option.columns}
