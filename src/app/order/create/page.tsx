@@ -134,7 +134,8 @@ export default function OrderCreate() {
         .lte("orderDate", option.date.end)
         .in("status", option.status)
         .order("createdAt", { ascending: false })
-        .order("buyerName");
+        .order("buyerName")
+        .order("productOrderNumber");
 
       if (error) throw error;
 
@@ -232,6 +233,18 @@ export default function OrderCreate() {
 
   const { mutate: createSheetMutate } = useMutation({
     mutationFn: async () => {
+      const invalidOrders = selectedOrder.filter((order) => {
+        return orders.find(
+          (_order) =>
+            _order.orderNumber === order.orderNumber &&
+            (_order.status === "orderProcessed" || _order.status === "orderReceived")
+        );
+      });
+
+      if (invalidOrders.length > 0) {
+        throw new Error("미도착 상태의 상품이 남아있는 주문건이 존재합니다.");
+      }
+
       const { data: sheet, error: sheetError } = await supabase.from("orderSheets").insert({}).select("*").single();
       if (sheetError) throw sheetError;
 
@@ -244,8 +257,9 @@ export default function OrderCreate() {
       toast.success("시트 생성에 성공하였습니다.");
       setSelectedKeys(new Set());
     },
-    onError: () => {
-      toast.error("시트 생성에 실패하였습니다.");
+    onError: (error) => {
+      const _error = error as Error;
+      toast.error(_error.message ?? "시트 생성에 실패하였습니다.");
     },
   });
 
