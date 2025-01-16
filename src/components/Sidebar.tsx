@@ -18,22 +18,16 @@ export const Sidebar = () => {
   if (pathname === "/login") return null;
 
   return (
-    <div className="flex flex-col min-w-64 min-h-screen border-r-1">
-      <h1 className="font-bold p-4">STANDUP TOKYO</h1>
+    <div className="flex justify-between items-center border-b-1 p-4">
+      <h1 className="font-bold">STANDUP TOKYO</h1>
 
-      <ul className="flex flex-col">
+      <div className="flex gap-4 text-sm">
         {PAGES.map(({ label, href }) => (
-          <Link
-            key={href}
-            href={href}
-            className={clsx("px-4 py-3 hover:bg-blue-100", {
-              "text-blue-500 bg-blue-100": pathname === href,
-            })}
-          >
+          <Link key={href} href={href} className={clsx("hover:text-blue-500")}>
             {label}
           </Link>
         ))}
-      </ul>
+      </div>
     </div>
   );
 };
