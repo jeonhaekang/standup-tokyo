@@ -77,7 +77,6 @@ const columns = [
   { key: "orderDate", label: "주문일" },
   { key: "buyerName", label: "구매자" },
   { key: "productName", label: "상품명" },
-  { key: "optionInfo", label: "옵션" },
   { key: "quantity", label: "수량" },
 ];
 
@@ -325,8 +324,9 @@ export default function OrderCreate() {
               />
             )}
             <div>
-              <p className="text-gray-500">{item.productNumber}</p>
+              <p className="text-gray-500 text-xs">{item.productNumber}</p>
               <p className="whitespace-nowrap">{cellValue as string}</p>
+              <p className="text-xs">{item.optionInfo}</p>
             </div>
           </div>
         );
