@@ -348,7 +348,7 @@ export default function OrderCreate() {
           shipmentCompleted: { label: "출고 완료", color: "success" },
         };
 
-        const props = statusMap[item.status];
+        const props = statusMap[item.status] ?? { label: "주문 접수", color: "warning" };
 
         return (
           <Chip size="sm" variant="flat" color={props.color}>
