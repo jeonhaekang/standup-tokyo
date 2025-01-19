@@ -8,6 +8,7 @@ import { parseDate } from "@internationalized/date";
 import {
   Button,
   Chip,
+  ChipProps,
   DateRangePicker,
   Divider,
   Dropdown,
@@ -339,49 +340,21 @@ export default function OrderCreate() {
         );
 
       case "status":
-        switch (item.status) {
-          case "cancelled":
-            return (
-              <Chip size="sm" variant="flat" color="danger">
-                주문 취소
-              </Chip>
-            );
+        const statusMap: Record<string, { label: string; color: ChipProps["color"] }> = {
+          cancelled: { label: "주문 취소", color: "danger" },
+          orderProcessed: { label: "발주 완료", color: "default" },
+          productArrived: { label: "상품 도착", color: "primary" },
+          packingComplete: { label: "포장 완료", color: "secondary" },
+          shipmentCompleted: { label: "출고 완료", color: "success" },
+        };
 
-          case "orderProcessed":
-            return (
-              <Chip size="sm" variant="flat" color="default">
-                발주 완료
-              </Chip>
-            );
+        const props = statusMap[item.status];
 
-          case "productArrived":
-            return (
-              <Chip size="sm" variant="flat" color="primary">
-                상품 도착
-              </Chip>
-            );
-
-          case "packingComplete":
-            return (
-              <Chip size="sm" variant="flat" color="secondary">
-                포장 완료
-              </Chip>
-            );
-
-          case "shipmentCompleted":
-            return (
-              <Chip variant="flat" color="success">
-                출고 완료
-              </Chip>
-            );
-
-          default:
-            return (
-              <Chip variant="flat" color="warning">
-                주문 접수
-              </Chip>
-            );
-        }
+        return (
+          <Chip size="sm" variant="flat" color={props.color}>
+            {props.label}
+          </Chip>
+        );
 
       default:
         return <p className="whitespace-nowrap">{(cellValue as string) ?? "-"}</p>;
@@ -572,7 +545,6 @@ export default function OrderCreate() {
                   <TableHeader
                     columns={[
                       { key: "name", label: "상품명" },
-                      { key: "option", label: "옵션" },
                       { key: "quantity", label: "수량" },
                     ]}
                   >
@@ -591,9 +563,11 @@ export default function OrderCreate() {
                             />
                           )}
 
-                          {name}
+                          <div>
+                            <p>{name}</p>
+                            {option && <p className="text-xs">{option}</p>}
+                          </div>
                         </TableCell>
-                        <TableCell>{option ?? "-"}</TableCell>
                         <TableCell>{quantity}</TableCell>
                       </TableRow>
                     )}
