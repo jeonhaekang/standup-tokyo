@@ -78,6 +78,7 @@ const columns = [
   { key: "productOrderNumber", label: "상품 주문 번호" },
   { key: "productName", label: "상품명" },
   { key: "quantity", label: "수량" },
+  { key: "totalOrderAmount", label: "판매액" },
   { key: "orderDate", label: "주문일" },
 ];
 
@@ -117,7 +118,7 @@ export default function OrderCreate() {
       end: dayjs().format("YYYY-MM-DD"),
     },
     status: ["orderReceived", "orderProcessed", "productArrived", "packingComplete"],
-    columns: ["status", "orderDate", "buyerName", "productName", "optionInfo", "quantity"],
+    columns: ["status", "orderDate", "buyerName", "productName", "optionInfo", "quantity", "totalOrderAmount"],
   });
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
@@ -357,7 +358,7 @@ export default function OrderCreate() {
         );
 
       default:
-        return <p className="whitespace-nowrap">{(cellValue as string) ?? "-"}</p>;
+        return <p className="whitespace-nowrap">{(cellValue?.toLocaleString() as string) ?? "-"}</p>;
     }
   }, []);
 
