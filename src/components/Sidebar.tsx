@@ -1,8 +1,16 @@
 "use client";
 
-import clsx from "clsx";
-import Link from "next/link";
+import {
+  Link,
+  Navbar,
+  NavbarBrand,
+  NavbarContent,
+  NavbarMenu,
+  NavbarMenuItem,
+  NavbarMenuToggle,
+} from "@nextui-org/react";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 const PAGES = [
   { label: "일정표", href: "/" },
@@ -13,21 +21,31 @@ const PAGES = [
 ] as const;
 
 export const Sidebar = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   const pathname = usePathname();
 
   if (pathname === "/login") return null;
 
   return (
-    <div className="sticky top-0 z-[9999] bg-white flex justify-between items-center border-b-1 p-4">
-      <h1 className="font-bold">STANDUP TOKYO</h1>
+    <Navbar onMenuOpenChange={setIsMenuOpen} maxWidth="full">
+      <NavbarContent>
+        <NavbarMenuToggle aria-label={isMenuOpen ? "close menu" : "open menu"} />
 
-      <div className="flex gap-4 text-sm">
+        <NavbarBrand>
+          <h1 className="font-bold">STANDUP TOKYO</h1>
+        </NavbarBrand>
+      </NavbarContent>
+
+      <NavbarMenu>
         {PAGES.map(({ label, href }) => (
-          <Link key={href} href={href} className={clsx("hover:text-blue-500")}>
-            {label}
-          </Link>
+          <NavbarMenuItem key={href}>
+            <Link href={href} color="foreground">
+              {label}
+            </Link>
+          </NavbarMenuItem>
         ))}
-      </div>
-    </div>
+      </NavbarMenu>
+    </Navbar>
   );
 };

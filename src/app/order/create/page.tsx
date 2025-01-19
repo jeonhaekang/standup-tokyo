@@ -134,7 +134,7 @@ export default function OrderCreate() {
         .gte("orderDate", option.date.start)
         .lte("orderDate", option.date.end)
         .in("status", option.status)
-        .order("createdAt", { ascending: false })
+        .order("orderDate", { ascending: false })
         .order("buyerName")
         .order("productOrderNumber");
 
