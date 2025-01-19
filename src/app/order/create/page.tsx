@@ -16,6 +16,7 @@ import {
   DropdownTrigger,
   Image,
   Input,
+  Link,
   Modal,
   ModalBody,
   ModalContent,
@@ -74,10 +75,9 @@ const columns = [
   { key: "status", label: "상태" },
   { key: "orderNumber", label: "주문 번호" },
   { key: "productOrderNumber", label: "상품 주문 번호" },
-  { key: "orderDate", label: "주문일" },
-  { key: "buyerName", label: "구매자" },
   { key: "productName", label: "상품명" },
   { key: "quantity", label: "수량" },
+  { key: "orderDate", label: "주문일" },
 ];
 
 interface Option {
@@ -324,8 +324,15 @@ export default function OrderCreate() {
               />
             )}
             <div>
-              <p className="text-gray-500 text-xs">{item.productNumber}</p>
-              <p className="whitespace-nowrap">{cellValue as string}</p>
+              <p>{item.buyerName}</p>
+              <Link
+                href={`https://smartstore.naver.com/standuptokyo/products/${item.productNumber}`}
+                target="_blank"
+                size="sm"
+                className="whitespace-nowrap"
+              >
+                {cellValue as string}
+              </Link>
               <p className="text-xs">{item.optionInfo}</p>
             </div>
           </div>
