@@ -7,8 +7,6 @@ import { NaverOrderSheet, OrderTable, SupabaseEnums } from "@/types/common";
 import { parseDate } from "@internationalized/date";
 import {
   Button,
-  Checkbox,
-  CheckboxGroup,
   Chip,
   DateRangePicker,
   Divider,
@@ -21,7 +19,9 @@ import {
   Modal,
   ModalBody,
   ModalContent,
+  Select,
   Selection,
+  SelectItem,
   Spinner,
   Table,
   TableBody,
@@ -81,6 +81,12 @@ const columns = [
   { key: "quantity", label: "수량" },
 ];
 
+interface Option {
+  date: { start: string; end: string };
+  status: Partial<SupabaseEnums["orderStatus"]>[];
+  columns: string[];
+}
+
 const excelToData = async (file: File) => {
   const json = await excelToJson(file);
 
@@ -105,11 +111,7 @@ const excelToData = async (file: File) => {
 };
 
 export default function OrderCreate() {
-  const [option, setOption] = useImmutableState<{
-    date: { start: string; end: string };
-    status: Partial<SupabaseEnums["orderStatus"]>[];
-    columns: string[];
-  }>({
+  const [option, setOption] = useImmutableState<Option>({
     date: {
       start: dayjs().subtract(7, "day").format("YYYY-MM-DD"),
       end: dayjs().format("YYYY-MM-DD"),
@@ -212,7 +214,7 @@ export default function OrderCreate() {
         const { error } = await supabase.from("orders").insert(newOrders);
         if (error) throw error;
       } catch (error) {
-        throw error; // Propagate error to onError handler
+        throw error;
       }
     },
     onSuccess: () => {
@@ -434,9 +436,8 @@ export default function OrderCreate() {
       <div className="flex flex-col gap-4 sm:flex-row">
         <div className="flex flex-col gap-2">
           <DateRangePicker
-            className="max-w-xs"
+            size="sm"
             label="날짜"
-            labelPlacement="outside"
             value={{ start: parseDate(option.date.start), end: parseDate(option.date.end) }}
             onChange={(date) => {
               if (date) {
@@ -455,35 +456,33 @@ export default function OrderCreate() {
           </div>
         </div>
 
-        <CheckboxGroup
+        <Select
           label="상태"
           size="sm"
-          orientation="horizontal"
-          classNames={{ label: "text-sm text-black" }}
-          defaultValue={option.status}
-          onChange={(value) => setOption({ status: value as SupabaseEnums["orderStatus"][] })}
+          selectionMode="multiple"
+          selectedKeys={option.status}
+          onSelectionChange={(option) => setOption({ status: [...option] as Option["status"] })}
         >
           {status.map(({ label, key }) => (
-            <Checkbox key={key} value={key}>
+            <SelectItem key={key} value={key}>
               {label}
-            </Checkbox>
+            </SelectItem>
           ))}
-        </CheckboxGroup>
+        </Select>
 
-        <CheckboxGroup
+        <Select
           label="열"
           size="sm"
-          orientation="horizontal"
-          classNames={{ label: "text-sm text-black" }}
-          defaultValue={option.columns}
-          onChange={(value) => setOption({ columns: value })}
+          selectionMode="multiple"
+          selectedKeys={option.columns}
+          onSelectionChange={(option) => setOption({ columns: [...option] as Option["columns"] })}
         >
           {columns.map(({ label, key }) => (
-            <Checkbox key={key} value={key}>
+            <SelectItem key={key} value={key}>
               {label}
-            </Checkbox>
+            </SelectItem>
           ))}
-        </CheckboxGroup>
+        </Select>
       </div>
 
       <div className="flex gap-2">
