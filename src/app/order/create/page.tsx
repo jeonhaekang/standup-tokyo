@@ -137,8 +137,8 @@ export default function OrderCreate() {
         .lte("orderDate", option.date.end)
         .in("status", option.status)
         .order("orderDate", { ascending: false })
-        .order("buyerName")
-        .order("productOrderNumber");
+        .order("createdAt", { ascending: false })
+        .order("buyerName");
 
       if (error) throw error;
 
