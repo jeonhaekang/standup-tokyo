@@ -18,6 +18,7 @@ const PAGES = [
   { label: "상품 관리", href: "/product" },
   { label: "주문 시트", href: "/order" },
   { label: "주문 관리", href: "/order/create" },
+  { label: "송장 관리", href: "/tracking-number" },
 ] as const;
 
 export const Sidebar = () => {

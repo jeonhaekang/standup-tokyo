@@ -210,6 +210,13 @@ export type Database = {
             referencedRelation: "naverProducts"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "orders_trackingNumber_fkey"
+            columns: ["trackingNumber"]
+            isOneToOne: false
+            referencedRelation: "trackingNumbers"
+            referencedColumns: ["trackingNumber"]
+          },
         ]
       }
       orderSheetItems: {
