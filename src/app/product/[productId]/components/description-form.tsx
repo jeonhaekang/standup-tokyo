@@ -9,7 +9,7 @@ import { useProduct } from "../content";
 import { ContainerForm } from "./container-form";
 import { Editor } from "./editor";
 
-const defaultPrompt = "html태그 구조는 변경하지 않고 이 문서를 한국어로 번역해주세요, 쇼핑몰에 설명글로 사용될 예정이에요. 어투는 친절하게 해주세요.";
+const defaultPrompt = "이 문서를 한국어로 번역해주세요, 쇼핑몰에 설명글로 사용될 예정이에요. 어투는 친절하게 해주세요.";
 const friendlyPrompt = `${defaultPrompt} 친근하게 번역하지만 존댓말을 사용하면 좋겠어요. ios이모지를 적극적으로 사용해주면 좋을 것 같아요.`;
 
 export const DescriptionForm = () => {
