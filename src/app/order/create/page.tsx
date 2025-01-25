@@ -34,6 +34,7 @@ import {
   useDisclosure,
 } from "@nextui-org/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import clsx from "clsx";
 import dayjs from "dayjs";
 import { Key, useCallback, useMemo, useState } from "react";
 import { NonUndefined, useForm } from "react-hook-form";
@@ -382,8 +383,9 @@ export default function OrderCreate() {
   }, [createSheetMutate, selectedOrder.length]);
 
   return (
-    <Wrapper title="주문 관리" className="flex flex-col gap-4 p-4">
+    <Wrapper title="주문 관리">
       <form
+        className="p-4"
         onSubmit={naverUploadForm.handleSubmit(({ file }) => {
           if (file[0]) mutate(file[0]);
         })}
@@ -414,7 +416,7 @@ export default function OrderCreate() {
 
       <Divider />
 
-      <div className="flex flex-col gap-4 sm:flex-row">
+      <div className="flex flex-col gap-4 sm:flex-row p-4">
         <div className="flex flex-col gap-2">
           <DateRangePicker
             size="sm"
@@ -466,7 +468,7 @@ export default function OrderCreate() {
         </Select>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 p-4">
         <Button size="sm" color="primary" onPress={handleCreateSheet}>
           주문 시트 생성
         </Button>
@@ -497,12 +499,10 @@ export default function OrderCreate() {
         aria-label="product-table"
         selectionMode="multiple"
         isHeaderSticky
-        isCompact
+        removeWrapper
         selectedKeys={selectedKeys}
         onSelectionChange={setSelectedKeys}
-        classNames={{
-          wrapper: "max-h-[calc(100vh-160px)] overflow-y-auto scrollbar-hide",
-        }}
+        classNames={{ base: clsx(`max-h-[calc(100vh-160px)] overflow-y-auto scrollbar-hide`) }}
       >
         <TableHeader columns={columns.filter((column) => option.columns.includes(column.key))}>
           {(column) => (
