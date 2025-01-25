@@ -382,9 +382,8 @@ export default function OrderCreate() {
   }, [createSheetMutate, selectedOrder.length]);
 
   return (
-    <Wrapper title="주문 관리">
+    <Wrapper title="주문 관리" className="flex flex-col gap-4 p-4">
       <form
-        className="p-4"
         onSubmit={naverUploadForm.handleSubmit(({ file }) => {
           if (file[0]) mutate(file[0]);
         })}
@@ -415,7 +414,7 @@ export default function OrderCreate() {
 
       <Divider />
 
-      <div className="flex flex-col gap-4 sm:flex-row p-4">
+      <div className="flex flex-col gap-4 sm:flex-row">
         <div className="flex flex-col gap-2">
           <DateRangePicker
             size="sm"
@@ -467,7 +466,7 @@ export default function OrderCreate() {
         </Select>
       </div>
 
-      <div className="flex gap-2 p-4">
+      <div className="flex gap-2">
         <Button size="sm" color="primary" onPress={handleCreateSheet}>
           주문 시트 생성
         </Button>
@@ -498,11 +497,12 @@ export default function OrderCreate() {
         aria-label="product-table"
         selectionMode="multiple"
         isHeaderSticky
-        removeWrapper
+        isCompact
         selectedKeys={selectedKeys}
         onSelectionChange={setSelectedKeys}
-        // classNames={{ base: "overflow-x-scroll" }}
-        classNames={{ base: "max-h-[calc(100vh-386px)] overflow-y-auto scrollbar-hide" }}
+        classNames={{
+          wrapper: "max-h-[calc(100vh-160px)] overflow-y-auto scrollbar-hide",
+        }}
       >
         <TableHeader columns={columns.filter((column) => option.columns.includes(column.key))}>
           {(column) => (
