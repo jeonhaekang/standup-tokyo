@@ -497,10 +497,12 @@ export default function OrderCreate() {
         isStriped
         aria-label="product-table"
         selectionMode="multiple"
+        isHeaderSticky
         removeWrapper
         selectedKeys={selectedKeys}
         onSelectionChange={setSelectedKeys}
-        classNames={{ base: "overflow-x-scroll" }}
+        // classNames={{ base: "overflow-x-scroll" }}
+        classNames={{ base: "max-h-[calc(100vh-386px)] overflow-y-auto scrollbar-hide" }}
       >
         <TableHeader columns={columns.filter((column) => option.columns.includes(column.key))}>
           {(column) => (

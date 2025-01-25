@@ -509,7 +509,7 @@ export const Content = () => {
         selectedKeys={selectedKeys}
         onSelectionChange={setSelectedKeys}
         classNames={{
-          base: "max-h-[calc(100vh-88px)] overflow-y-auto scrollbar-hide",
+          base: "max-h-[calc(100vh-152px)] overflow-y-auto scrollbar-hide",
           th: "first:w-[50px] first:rounded-none last:rounded-none",
         }}
         bottomContent={

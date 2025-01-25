@@ -19,14 +19,12 @@ export default function TrackingNumber() {
   const { data: trackingNumbers = [], isLoading } = useQuery({
     queryKey: ["trackingNumbers"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("trackingNumbers").select("*, orders(*)");
+      const { data, error } = await supabase.from("trackingNumbers").select("*, orders(*)").eq("used", true);
       if (error) throw error;
 
       return data;
     },
   });
-
-  console.log(trackingNumbers);
 
   const renderCell = useCallback((item: NonUndefined<typeof trackingNumbers>[number], columnKey: Key) => {
     const cellValue = item[columnKey as keyof typeof item];
