@@ -9,6 +9,10 @@ import {
   CardBody,
   CardFooter,
   CardHeader,
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
   Image,
   Spinner,
   Table,
@@ -23,11 +27,12 @@ import clsx from "clsx";
 import dayjs from "dayjs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BiDotsVerticalRounded } from "react-icons/bi";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 import { UpdateWeightForm } from "./components/updateWeightForm";
 
-type OrderSheetItem = (OrderTable["Row"] & { product: ProductTable["Row"] })[];
+type OrderSheetItem = (OrderTable["Row"] & { id: number; index: number; product: ProductTable["Row"] })[];
 
 interface SheetProps {
   params: {
@@ -44,7 +49,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("orderSheetItems")
-        .select("index, ...orders(*, product:naverProducts(...products(*)))")
+        .select("id, index, ...orders(*, product:naverProducts(...products(*)))")
         .eq("sheetId", Number(sheetId))
         .order("index")
         .returns<OrderSheetItem>();
@@ -222,6 +227,18 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
     onSuccess: () => router.replace("/order"),
   });
 
+  const { mutate: deleteOrderMutate } = useMutation({
+    mutationFn: async (orderId: number) => {
+      if (confirm("주문을 삭제하시겠습니까?")) {
+        const { error } = await supabase.from("orderSheetItems").delete().eq("id", orderId);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sheet", sheetId] });
+    },
+  });
+
   const getIsShipmentCompleteAll = (_items: OrderSheetItem) => {
     return (
       _items.filter(({ status }) => status === "shipmentCompleted" || status === "packingComplete").length !==
@@ -310,6 +327,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                       { key: "quantity", label: "수량" },
                       { key: "trackingNumber", label: "송장번호" },
                       { key: "totalShippingCost", label: "수령 배송비" },
+                      { key: "actions", label: "동작" },
                     ]}
                   >
                     {(column) => (
@@ -320,7 +338,16 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                   </TableHeader>
 
                   <TableBody items={items}>
-                    {({ productOrderNumber, productName, product, optionInfo, trackingNumber, quantity, status }) => {
+                    {({
+                      id,
+                      productOrderNumber,
+                      productName,
+                      product,
+                      optionInfo,
+                      trackingNumber,
+                      quantity,
+                      status,
+                    }) => {
                       return (
                         <TableRow key={productOrderNumber}>
                           <TableCell>{productOrderNumber}</TableCell>
@@ -369,6 +396,22 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                             >
                               포장
                             </Button>
+                          </TableCell>
+
+                          <TableCell>
+                            <Dropdown>
+                              <DropdownTrigger>
+                                <Button isIconOnly size="sm" variant="light" className="text-lg">
+                                  <BiDotsVerticalRounded />
+                                </Button>
+                              </DropdownTrigger>
+
+                              <DropdownMenu variant="light">
+                                <DropdownItem key="edit" color="danger" onPress={() => deleteOrderMutate(id)}>
+                                  주문 삭제
+                                </DropdownItem>
+                              </DropdownMenu>
+                            </Dropdown>
                           </TableCell>
                         </TableRow>
                       );
