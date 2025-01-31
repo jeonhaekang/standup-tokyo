@@ -47,6 +47,7 @@ const requiredKeys = [
   "brand",
   "originCode",
   "importCompany",
+  "description",
   "deliveryType",
   "deliveryCode",
   "deliveryOption",
@@ -92,6 +93,8 @@ export const Content = () => {
   );
 
   const products = useMemo(() => infiniteProducts?.pages.flatMap((page) => page) ?? [], [infiniteProducts?.pages]);
+
+  console.log(products);
 
   const selectedProduct = useMemo(() => {
     if (!products) return [];
