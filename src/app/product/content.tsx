@@ -1,6 +1,16 @@
 "use client";
 
-import { convertImageToJpg, deleteProduct, deleteProducts, getAllProduct, updateProducts } from "@/apis/product";
+import {
+  convertImageToJpg,
+  deleteProduct,
+  deleteProducts,
+  getAllProduct,
+  translateDescription,
+  translateTitle,
+  updateProducts,
+} from "@/apis/product";
+import { supabase } from "@/configs/supabase";
+import { useImmutableState } from "@/hooks/useImmutableState";
 import { useSearchParamsURL } from "@/hooks/useSearchParamsURL";
 import { getFileExtension } from "@/utils/common";
 import { setCellValues } from "@/utils/excel";
@@ -70,6 +80,12 @@ export const Content = () => {
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
+
+  const [successTranslatedCount, setSuccessTranslatedCount] = useImmutableState<{
+    state: "wait" | "processing" | "end";
+    count: number;
+  }>({ state: "wait", count: 0 });
+
   const batchProductUpdate = useDisclosure();
 
   const {
@@ -92,9 +108,18 @@ export const Content = () => {
     }
   );
 
-  const products = useMemo(() => infiniteProducts?.pages.flatMap((page) => page) ?? [], [infiniteProducts?.pages]);
+  console.log(successTranslatedCount);
 
-  console.log(products);
+  useEffect(() => {
+    if (successTranslatedCount.state === "processing") {
+      toast.success(`${successTranslatedCount.count} / ${selectedProduct.length}`);
+    } else if (successTranslatedCount.state === "end") {
+      toast.success("번역이 완료되었습니다.");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [successTranslatedCount]);
+
+  const products = useMemo(() => infiniteProducts?.pages.flatMap((page) => page) ?? [], [infiniteProducts?.pages]);
 
   const selectedProduct = useMemo(() => {
     if (!products) return [];
@@ -141,6 +166,32 @@ export const Content = () => {
     },
     onError: () => toast("업로드 상태 업데이트에 실패하였습니다.", { type: "error" }),
     onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword, searchParams.uploaded] });
+    },
+  });
+
+  const { mutate: translateMutate } = useMutation({
+    mutationFn: async () => {
+      setSuccessTranslatedCount({ state: "processing" });
+
+      const translateProductPromises = selectedProduct.map(async (product) => {
+        const translatedDescription = await translateDescription(product.originDescription);
+        const translatedTitle = await translateTitle(product.originTitle);
+
+        setSuccessTranslatedCount(({ count }) => ({ count: count + 1 }));
+
+        const promise = supabase
+          .from("products")
+          .update({ description: translatedDescription, title: translatedTitle })
+          .eq("id", product.id);
+
+        return promise;
+      });
+
+      await Promise.all(translateProductPromises);
+    },
+    onSettled: () => {
+      setSuccessTranslatedCount({ state: "end" });
       queryClient.invalidateQueries({ queryKey: ["products", searchParams.keyword, searchParams.uploaded] });
     },
   });
@@ -458,6 +509,10 @@ export const Content = () => {
               </DropdownSection>
 
               <DropdownSection title="공통">
+                <DropdownItem key="gpt" onPress={() => translateMutate()}>
+                  상품 번역
+                </DropdownItem>
+
                 <DropdownItem
                   key="deleteProduct"
                   color="danger"

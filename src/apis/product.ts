@@ -1,3 +1,4 @@
+import { openai } from "@/configs/openai";
 import { supabase } from "@/configs/supabase";
 import { ProductFormType, ProductTable } from "@/types/common";
 import { saveAs } from "file-saver";
@@ -180,4 +181,37 @@ export const uploadImages = async (files: FileList, bucketName: string, folderNa
   const results = await Promise.all(uploadPromises);
 
   return results;
+};
+
+export const translateToGPT = async ({ command, content }: { command: string; content: string }) => {
+  const { choices } = await openai.chat.completions.create({
+    model: "gpt-4o-mini",
+    messages: [
+      {
+        role: "system",
+        content: command,
+      },
+      { role: "user", content },
+    ],
+  });
+
+  return choices[0].message.content;
+};
+
+export const translateDescription = async (content: string) => {
+  const result = await translateToGPT({
+    content,
+    command: "이 문서를 한국어로 번역해주세요, 쇼핑몰에 설명글로 사용될 예정이에요. 어투는 친절하게 해주세요.",
+  });
+
+  return result;
+};
+
+export const translateTitle = async (content: string) => {
+  const result = await translateToGPT({
+    content,
+    command: "이 제목을 한국어로 번역해주세요. 쇼핑몰에 상품 제목으로 등록될 예정이에요.",
+  });
+
+  return result;
 };
