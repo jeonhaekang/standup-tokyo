@@ -61,3 +61,5 @@ export const excelDateToJSDate = (excelDate: number): Date => {
   // 밀리초로 변환
   return new Date(excelEpoch.getTime() + excelDate * 24 * 60 * 60 * 1000);
 };
+
+export const toBoolean = (str: string) => str === "true";

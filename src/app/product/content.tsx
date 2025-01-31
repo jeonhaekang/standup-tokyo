@@ -101,14 +101,12 @@ export const Content = () => {
         page: pageParam,
         limit: LIMIT,
         keyword: searchParams.keyword as string,
-        uploaded: Boolean(searchParams.uploaded),
+        uploaded: searchParams.uploaded as string,
       }),
     {
       getNextPageParam: (lastPage, allPages) => (lastPage.length === LIMIT ? allPages.length + 1 : null),
     }
   );
-
-  console.log(successTranslatedCount);
 
   useEffect(() => {
     if (successTranslatedCount.state === "processing") {

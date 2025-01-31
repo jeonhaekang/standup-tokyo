@@ -1,3 +1,4 @@
+import { toBoolean } from "@/app/order/create/utils";
 import { openai } from "@/configs/openai";
 import { supabase } from "@/configs/supabase";
 import { ProductFormType, ProductTable } from "@/types/common";
@@ -13,7 +14,7 @@ export const getAllProduct = async ({
   page: number;
   limit: number;
   keyword?: string;
-  uploaded?: boolean;
+  uploaded?: string;
 }) => {
   const query = supabase
     .from("products")
@@ -21,14 +22,14 @@ export const getAllProduct = async ({
     .order("id", { ascending: false })
     .range((page - 1) * limit, page * limit - 1);
 
+  if (uploaded) {
+    query.eq("uploaded", toBoolean(uploaded));
+  }
+
   if (keyword) {
     query.or(
       `originTitle.ilike.%${keyword}%,source.ilike.%${keyword}%,title.ilike.%${keyword}%,brand.ilike.%${keyword}%`
     );
-  }
-
-  if (uploaded) {
-    query.eq("uploaded", uploaded);
   }
 
   const { data, error } = await query;
