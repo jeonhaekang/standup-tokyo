@@ -202,7 +202,7 @@ export const translateToGPT = async ({ command, content }: { command: string; co
 export const translateDescription = async (content: string) => {
   const result = await translateToGPT({
     content,
-    command: "이 문서를 한국어로 번역해주세요, 쇼핑몰에 설명글로 사용될 예정이에요. 어투는 친절하게 해주세요.",
+    command: "이 문서를 html양식을 유지하며 한국어로 번역해주세요, 쇼핑몰에 설명글로 사용될 예정이에요. 어투는 친절하게 해주세요.",
   });
 
   return result;
