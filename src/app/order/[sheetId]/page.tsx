@@ -347,6 +347,7 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                       trackingNumber,
                       quantity,
                       status,
+                      memo,
                     }) => {
                       return (
                         <TableRow key={productOrderNumber}>
@@ -361,9 +362,12 @@ export default function Sheet({ params: { sheetId } }: SheetProps) {
                               radius="sm"
                               className="min-h-[60px] min-w-[60px] object-cover"
                             />
-                            <Link href={`/product/${product.id}`} target="_blank" className="text-blue-500">
-                              {productName}
-                            </Link>
+                            <div className="flex flex-col">
+                              <Link href={`/product/${product.id}`} target="_blank" className="text-blue-500">
+                                {productName}
+                              </Link>
+                              {memo && <p className="text-red-500">{memo}</p>}
+                            </div>
                           </TableCell>
 
                           <TableCell className="whitespace-nowrap">{optionInfo ?? "-"}</TableCell>

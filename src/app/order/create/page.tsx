@@ -38,7 +38,7 @@ import clsx from "clsx";
 import dayjs from "dayjs";
 import { Key, useCallback, useMemo, useState } from "react";
 import { NonUndefined, useForm } from "react-hook-form";
-import { BiConfused } from "react-icons/bi";
+import { BiConfused, BiDotsVerticalRounded } from "react-icons/bi";
 import { toast } from "react-toastify";
 import { excelDateToJSDate, excelToJson } from "./utils";
 
@@ -81,6 +81,7 @@ const columns = [
   { key: "quantity", label: "수량" },
   { key: "totalOrderAmount", label: "판매액" },
   { key: "orderDate", label: "주문일" },
+  { key: "actions", label: "동작" },
 ];
 
 interface Option {
@@ -119,7 +120,16 @@ export default function OrderCreate() {
       end: dayjs().format("YYYY-MM-DD"),
     },
     status: ["orderReceived", "orderProcessed", "productArrived", "packingComplete"],
-    columns: ["status", "orderDate", "buyerName", "productName", "optionInfo", "quantity", "totalOrderAmount"],
+    columns: [
+      "status",
+      "orderDate",
+      "buyerName",
+      "productName",
+      "optionInfo",
+      "quantity",
+      "totalOrderAmount",
+      "actions",
+    ],
   });
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set());
@@ -129,7 +139,7 @@ export default function OrderCreate() {
   const naverUploadForm = useForm<{ file: FileList }>();
 
   const { data: orders = [], isLoading: isOrderLoading } = useQuery({
-    queryKey: ["orders", option.date, option.status],
+    queryKey: ["orders", option],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("orders")
@@ -255,6 +265,16 @@ export default function OrderCreate() {
     },
   });
 
+  const { mutate: updateMemoMutate } = useMutation({
+    mutationFn: async ({ memo, productOrderNumber }: { memo: string; productOrderNumber: string }) => {
+      const { error } = await supabase.from("orders").update({ memo }).eq("productOrderNumber", productOrderNumber);
+      if (error) throw error;
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+    },
+  });
+
   const { mutate: updateStatusMutate } = useMutation({
     mutationFn: async (value: SupabaseEnums["orderStatus"]) => {
       const selectedOrderIds = selectedOrder.map((order) => order.productOrderNumber);
@@ -312,56 +332,83 @@ export default function OrderCreate() {
     [setOption]
   );
 
-  const renderCell = useCallback((item: NonUndefined<typeof orders>[number], columnKey: Key) => {
-    const cellValue = item[columnKey as keyof typeof item];
+  const renderCell = useCallback(
+    (item: NonUndefined<typeof orders>[number], columnKey: Key) => {
+      const cellValue = item[columnKey as keyof typeof item];
 
-    switch (columnKey) {
-      case "productName":
-        return (
-          <div className="flex gap-2 items-center">
-            {item.product && (
-              <Image
-                src={item.product.mainImage as string}
-                alt={cellValue as string}
-                className="min-h-[52px] min-w-[52px] h-[52px] w-[52px] object-cover"
-              />
-            )}
-            <div>
-              <p>{item.buyerName}</p>
-              <Link
-                href={`https://smartstore.naver.com/standuptokyo/products/${item.productNumber}`}
-                target="_blank"
-                size="sm"
-                className="whitespace-nowrap"
-              >
-                {cellValue as string}
-              </Link>
-              <p className="text-xs">{item.optionInfo}</p>
+      switch (columnKey) {
+        case "productName":
+          return (
+            <div className="flex gap-2 items-center">
+              {item.product && (
+                <Image
+                  src={item.product.mainImage as string}
+                  alt={cellValue as string}
+                  className="min-h-[52px] min-w-[52px] h-[52px] w-[52px] object-cover"
+                />
+              )}
+              <div>
+                <p>{item.buyerName}</p>
+                <Link
+                  href={`https://smartstore.naver.com/standuptokyo/products/${item.productNumber}`}
+                  target="_blank"
+                  size="sm"
+                  className="whitespace-nowrap"
+                >
+                  {cellValue as string}
+                </Link>
+                <p className="text-xs">{item.optionInfo}</p>
+                {item.memo && <p className="text-xs text-red-500">{item.memo}</p>}
+              </div>
             </div>
-          </div>
-        );
+          );
 
-      case "status":
-        const statusMap: Record<string, { label: string; color: ChipProps["color"] }> = {
-          cancelled: { label: "주문 취소", color: "danger" },
-          orderProcessed: { label: "발주 완료", color: "default" },
-          productArrived: { label: "상품 도착", color: "primary" },
-          packingComplete: { label: "포장 완료", color: "secondary" },
-          shipmentCompleted: { label: "출고 완료", color: "success" },
-        };
+        case "status":
+          const statusMap: Record<string, { label: string; color: ChipProps["color"] }> = {
+            cancelled: { label: "주문 취소", color: "danger" },
+            orderProcessed: { label: "발주 완료", color: "default" },
+            productArrived: { label: "상품 도착", color: "primary" },
+            packingComplete: { label: "포장 완료", color: "secondary" },
+            shipmentCompleted: { label: "출고 완료", color: "success" },
+          };
 
-        const props = statusMap[item.status] ?? { label: "주문 접수", color: "warning" };
+          const props = statusMap[item.status] ?? { label: "주문 접수", color: "warning" };
 
-        return (
-          <Chip size="sm" variant="flat" color={props.color}>
-            {props.label}
-          </Chip>
-        );
+          return (
+            <Chip size="sm" variant="flat" color={props.color}>
+              {props.label}
+            </Chip>
+          );
 
-      default:
-        return <p className="whitespace-nowrap">{(cellValue?.toLocaleString() as string) ?? "-"}</p>;
-    }
-  }, []);
+        case "actions":
+          return (
+            <Dropdown>
+              <DropdownTrigger>
+                <Button isIconOnly size="sm" variant="light" className="text-lg">
+                  <BiDotsVerticalRounded />
+                </Button>
+              </DropdownTrigger>
+
+              <DropdownMenu variant="light">
+                <DropdownItem
+                  key="memo"
+                  onPress={() => {
+                    const memo = prompt("메모를 입력해주세요.");
+                    updateMemoMutate({ memo: memo ?? "", productOrderNumber: item.productOrderNumber });
+                  }}
+                >
+                  메모
+                </DropdownItem>
+              </DropdownMenu>
+            </Dropdown>
+          );
+
+        default:
+          return <p className="whitespace-nowrap">{(cellValue?.toLocaleString() as string) ?? "-"}</p>;
+      }
+    },
+    [updateMemoMutate]
+  );
 
   const selectedOrder = useMemo(() => {
     if (!orders) return [];
