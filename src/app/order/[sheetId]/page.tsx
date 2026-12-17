@@ -26,7 +26,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import dayjs from "dayjs";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { BiDotsVerticalRounded } from "react-icons/bi";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
@@ -34,13 +34,8 @@ import { UpdateWeightForm } from "./components/updateWeightForm";
 
 type OrderSheetItem = (OrderTable["Row"] & { id: number; index: number; product: ProductTable["Row"] })[];
 
-interface SheetProps {
-  params: {
-    sheetId: string;
-  };
-}
-
-export default function Sheet({ params: { sheetId } }: SheetProps) {
+export default function Sheet() {
+  const { sheetId } = useParams<{ sheetId: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
 

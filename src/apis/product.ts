@@ -40,26 +40,27 @@ export const getAllProduct = async ({
 };
 
 export const insertProduct = async ({ images, ...product }: ProductFormType) => {
-  const { data, error: lastIdError } = await supabase
-    .from("products")
-    .select("id")
-    .order("id", { ascending: false })
-    .limit(1)
-    .single();
-
-  if (lastIdError) throw lastIdError;
-
-  const id = data.id + 1;
-
-  const publicUrls = await uploadImages(images, "product", `thumbnails/${id}`);
-
-  const { error } = await supabase
-    .from("products")
-    .insert({ id, ...product, mainImage: publicUrls[0], subImages: publicUrls.slice(1).join("\n") });
-
+  if (!images || images.length === 0) throw new Error("상품 이미지를 선택해 주세요.");
+  // Database identity allocation works for the first product and concurrent registrations.
+  const fields = { ...product };
+  delete fields.id;
+  const { data, error } = await supabase.from("products").insert({ ...fields, mainImage: "" }).select("id").single();
   if (error) throw error;
-
-  return id;
+  const id = data.id;
+  try {
+    const urls = await uploadImages(images, "product", `thumbnails/${id}`);
+    const { error: updateError } = await supabase.from("products").update({
+      mainImage: urls[0], subImages: urls.slice(1).join("\n")
+    }).eq("id", id);
+    if (updateError) throw updateError;
+    return id;
+  } catch (uploadError) {
+    const folder = `thumbnails/${id}`;
+    const { data: files } = await supabase.storage.from("product").list(folder);
+    if (files?.length) await supabase.storage.from("product").remove(files.map(file => `${folder}/${file.name}`));
+    await supabase.from("products").delete().eq("id", id);
+    throw uploadError;
+  }
 };
 
 export const getProduct = async (productId: number) => {

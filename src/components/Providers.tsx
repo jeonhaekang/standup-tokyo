@@ -1,6 +1,6 @@
 "use client";
 
-import { getConstants } from "@/apis/constants";
+import type { StandupConstants } from "@/apis/constants";
 import { NextUIProvider } from "@nextui-org/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
@@ -9,7 +9,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 type Props = {
-  constants: Awaited<ReturnType<typeof getConstants>>;
+  constants: StandupConstants;
 };
 
 const queryClient = new QueryClient();

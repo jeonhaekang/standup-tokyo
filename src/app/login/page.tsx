@@ -1,6 +1,7 @@
 "use client";
 
 import { supabase } from "@/configs/supabase";
+import { isStandupAdmin } from "@/configs/standup-access";
 import { Button, Card, CardBody, Input } from "@nextui-org/react";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -18,10 +19,17 @@ export default function Login() {
 
   const { mutate: loginMutate } = useMutation({
     mutationFn: async (account: Account) => {
-      const { error } = await supabase.auth.signInWithPassword(account);
+      const { data, error } = await supabase.auth.signInWithPassword(account);
       if (error) throw error;
+      if (!isStandupAdmin(data.user)) {
+        await supabase.auth.signOut();
+        throw new Error("관리자 계정이 아닙니다.");
+      }
     },
-    onSuccess: () => router.replace("/"),
+    onSuccess: () => {
+      router.replace("/");
+      router.refresh();
+    },
     onError: () => toast("로그인 실패", { type: "error" }),
   });
 

@@ -23,7 +23,9 @@ export const excelToJson = async (file: File) => {
 
   const buffer = Buffer.from(arrayBuffer);
 
-  const decryptedData = await decrypt(buffer, { password: "5525" });
+  const password = window.prompt("주문 엑셀 파일의 암호를 입력해 주세요.");
+  if (!password) throw new Error("엑셀 파일 암호 입력이 취소되었습니다.");
+  const decryptedData = await decrypt(buffer, { password });
 
   const workbook = XLSX.read(decryptedData, { type: "buffer" });
 

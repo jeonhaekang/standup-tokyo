@@ -18,6 +18,7 @@ import {
 } from "@nextui-org/react";
 import { Controller } from "react-hook-form";
 import { BiSolidCalculator } from "react-icons/bi";
+import { toast } from "react-toastify";
 import { useProduct } from "../content";
 import { ContainerForm } from "./container-form";
 
@@ -97,6 +98,10 @@ export const NaverForm = () => {
               onAction={async (percent) => {
                 const _rate = Number(rate) / 100;
                 const _margin = Number(percent) / 100;
+                if (!rate.trim() || !Number.isFinite(_rate) || _rate <= 0 || !product.price.trim() || !Number.isFinite(Number(product.price)) || Number(product.price) <= 0) {
+                  toast.error("기본 환율과 상품 가격을 먼저 설정해 주세요.");
+                  return;
+                }
 
                 const _value = Math.ceil(((Number(product.price) + Number(product.price) * _margin) * _rate) / 10) * 10;
 

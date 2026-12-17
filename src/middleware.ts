@@ -1,44 +1,37 @@
-import { createServerComponentClient } from "@supabase/auth-helpers-nextjs";
-import { cookies } from "next/headers";
+import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
+import { isStandupAdmin } from "@/configs/standup-access";
+import type { Database } from "@/types/supabase";
 
-/* middleware.ts */
 export const config = {
-  matcher: [
-    /*
-     * 아래와 같이 시작하는 것들을 제외한 모든 경로를 매치합니다:
-     * - api (API routes)
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - share (공유 페이지)
-     */
-    "/((?!api|_next/static|_next/image|favicon.ico|share).*)",
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|favicon.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };
 
 export async function middleware(request: NextRequest) {
-  const supabaseServer = createServerComponentClient({
-    cookies,
-  });
-
-  const {
-    data: { session },
-  } = await supabaseServer.auth.getSession();
-
-  const currentPath = request.nextUrl.pathname;
-
-  // 현재 경로가 /login인 경우 리다이렉션 방지
-  if (currentPath === "/login") {
-    return NextResponse.next();
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (updates) => {
+          updates.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          updates.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        },
+      },
+    }
+  );
+  const { data: { user } } = await supabase.auth.getUser();
+  const path = request.nextUrl.pathname;
+  if (path === "/login") return response;
+  if (!isStandupAdmin(user)) {
+    const denied = path.startsWith("/api/")
+      ? NextResponse.json({ error: "관리자 로그인이 필요합니다." }, { status: 401 })
+      : NextResponse.redirect(new URL("/login", request.url));
+    response.cookies.getAll().forEach((cookie) => denied.cookies.set(cookie));
+    return denied;
   }
-
-  // 세션이 없는 경우 /login으로 리다이렉션
-  if (!session) {
-    const loginUrl = new URL("/login", request.url);
-    return NextResponse.redirect(loginUrl);
-  }
-
-  // 세션이 있는 경우 요청을 그대로 진행
-  return NextResponse.next();
+  return response;
 }

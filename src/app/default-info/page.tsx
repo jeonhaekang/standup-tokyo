@@ -12,9 +12,9 @@ export default async function DefaultInfo() {
         <p>
           현재 기본 값 <span className="text-red-500">*</span>
         </p>
-        <p>환율 : {rate}원</p>
-        <p>마진율 : {margin}%</p>
-        <p>배송료 : {deliveryPrice}원</p>
+        <p>환율 : {rate ? rate + "원" : "미설정"}</p>
+        <p>마진율 : {margin ? margin + "%" : "미설정"}</p>
+        <p>배송료 : {deliveryPrice ? deliveryPrice + "원" : "미설정"}</p>
       </div>
     </Wrapper>
   );
